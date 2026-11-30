@@ -44,6 +44,7 @@ const TYPES = {
     needle: ['picture', 'measure', 'table'],
     segments: ['picture', 'measure', 'segs', 'steps'],
     bandflash: ['geo', 'top', 'bandH', 'stages'],
+    ringtint: ['r0', 'r1'],
 };
 const CLASSES = ['ambient', 'content', 'overlay', 'alert'];
 

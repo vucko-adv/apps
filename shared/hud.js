@@ -170,6 +170,17 @@
  *             Measures "econEco" / "econLoad" (Zeiger addition, Vintage Cyan's ECON bar): the engine load (torquePct)
  *             under / over ECON_MID as 0..1, the green half filling left while driving economically (coasting fills
  *             it) and the red half right under load; 0 while standing still
+ * Any widget: "modes": ["sport", "comfort", "eco"] (Zeiger 0.66, Horizon) shows only in those drive modes (none known
+ *   yet, or the demo: comfort); its layer is shown and hidden as the mode changes, no rebuild. Give a text or picture
+ *   with "modes" "own": true, so it is not packed with others. A ringtint's "alphaBy": { mode: alpha } its strength
+ *   per drive mode.
+ *   ringtint  effect layer (shaders.js ringtint; Zeiger 0.66, Horizon): a rev counter's band as shift lights: the ring
+ *             between "r0" and "r1" px from the layer's middle in yellow while the rpm is in the yellow zone, red in the
+ *             red one (the zones as _zones: lower while the oil is cold), nothing under them; "alpha" (0.85) how much
+ *             of the colour. Lies between the band's picture and its numbers'. In steps: yellow from the yellow zone,
+ *             orange halfway to the red, red from the red, and flashing red 5 times a second from "flashOver" (250) rpm
+ *             past the red zone's start. "mode": "glow": a red halo instead (r0 under the band, fading out to r1),
+ *             its strength growing with the rpm from half the yellow zone's start to the red's.
  *   bandflash effect layer (shaders.js bandflash; Zeiger addition, Apex Sport): Apex's rev band (its blocks, the shape of
  *             its pictures) flashing in one colour toward the shift point: "stages" [[rpm from the shift point, colour
  *             role], ...] in rising order ([[-500, 'fg'], [-250, 'accent'], [0, 'hot']]: white, yellow, red), the last
@@ -1098,7 +1109,8 @@ class HudApp {
                     this.log.info('drive mode ' + MODE_NAME[m] + (variant ? ' ' + variant : '') + ' (' + raw + ')');
                     this.driveMode = m; this.driveVariant = variant;
                     const lk = this.modeLook ? Object.keys(BY_MODE).find((k) => this.setting(k) === 'auto') : null;
-                    if (this._layoutName() !== this.activeName || (lk && this._look(lk) !== this.modeLook)) this._rebuild(); else this._status();
+                    if (this._layoutName() !== this.activeName || (lk && this._look(lk) !== this.modeLook)) this._rebuild();
+                    else { this._guard('drive mode widgets', () => this._modeLiveCheck(false)); this._status(); }
                 },
             },
         };
@@ -2084,6 +2096,9 @@ class HudApp {
             try { v = this._introValue(name, () => this._raw(name)); } finally { this.introLive = false; }
             if (v !== undefined) return v;
         }
+        // (0.66) where the yellow and red zones start now (rpm): the settings', lower while the oil is cold (_zones), for
+        // widgets that draw the zones live (Horizon's rev counter: an arc from the scale's end back to the zone's start)
+        if (name === 'zoneRed' || name === 'zoneYellow') return this._zones()[name === 'zoneRed' ? 'red' : 'yellow'];
         // the speed limit the camera reads (km/h; null: no sign), 80 in demo
         if (name === 'speedLimit') return isNum(this.speedLimit) ? this.speedLimit : this.car.data().demo ? 80 : null;
         // no overtaking (1 while the camera reads the sign, else 0; 1 in demo), the supplementary plate's code (null: none)
@@ -2962,6 +2977,7 @@ class HudApp {
         // (0.60.0) the layout's window onto the Waze map ("hostMap", Horizon)
         this.hostSpec = layout.hostMap && isNum(layout.hostMap.w) ? layout.hostMap : null;
         this._guard('map host', () => this._mapLiveCheck(true));
+        this._guard('drive mode widgets', () => this._modeLiveCheck(true));
         const atlasBytes = this._atlasBytes();
         px += atlasBytes;
         this.pixelBytes = px;
@@ -3474,6 +3490,7 @@ class HudApp {
             c.uniform(ref, 'u_color', rgb(color(t, w.color || 'arc')));
             c.uniform(ref, 'u_track', rgba(color(t, w.trackColor || 'track')));
             c.uniform(ref, 'u_width', [w.width || 7]);
+            c.uniform(ref, 'u_butt', [w.cap === 'butt' ? 1 : 0]);   // "cap": "butt" flat ends (default round)
             c.uniform(ref, 'u_start', [(w.start === undefined ? 225 : w.start) * Math.PI / 180]);
             c.uniform(ref, 'u_sweep', [(w.sweep === undefined ? 270 : w.sweep) * Math.PI / 180]);
         } else if (w.type === 'segbar') {
@@ -3495,6 +3512,12 @@ class HudApp {
             c.uniform(ref, 'u_track', rgba(t.track));
             c.uniform(ref, 'u_tick', rgba(t.dim));
             c.uniform(ref, 'u_fg', rgba(t.fg));
+        } else if (w.type === 'ringtint') {
+            c.uniform(ref, 'u_size', [w.w, w.h]);
+            c.uniform(ref, 'u_r', [w.r0, w.r1]);
+            c.uniform(ref, 'u_color', [1, 1, 1]);
+            c.uniform(ref, 'u_alpha', [0]);
+            c.uniform(ref, 'u_fade', [w.mode === 'glow' ? 1 : 0]);
         } else if (w.type === 'lights') {
             c.uniform(ref, 'u_size', [w.w, w.h]);
             c.uniform(ref, 'u_n', [w.count || 12]);
@@ -3852,6 +3875,20 @@ class HudApp {
      * and the "mapLive" widgets swap (the picture with the window shows, the plain one hides). force: apply even unchanged
      * (a new layout's layers).
      */
+    /** (0.66) The drive mode now for "modes" widgets: 'sport', 'comfort' or 'eco' (comfort before the car has said). */
+    _modeNow() { return this.driveMode || 'comfort'; }
+
+    /** (0.66) "modes" widgets shown in their drive modes only (force: apply even unchanged, a new layout's layers). */
+    _modeLiveCheck(force) {
+        const m = this._modeNow();
+        if (!force && m === this.modeShown) return;
+        this.modeShown = m;
+        this.widgets.forEach((x) => {
+            if (!Array.isArray(x.w.modes) || !x.c || !x.ref) return;
+            x.c.set(x.ref, { visible: x.w.modes.indexOf(m) >= 0 });
+        });
+    }
+
     _mapLiveCheck(force) {
         if (this.hostSpec && !this.mapFeed) {
             this.mapFeed = new Waze({}, this.log, () => this._guard('map feed', () => this._mapLiveCheck(false)));
@@ -4379,6 +4416,37 @@ class HudApp {
             x.c.uniform(x.ref, 'u_shift', [sp.rpm]);
             x.c.uniform(x.ref, 'u_peak', [peak]);
             x.c.uniform(x.ref, 'u_shiftNow', [sp.now ? 1 : 0]);
+        } else if (w.type === 'ringtint') {
+            if (Array.isArray(w.solid)) {   // (0.66) one colour, always: SPORT's red face over the band's picture
+                if (!force && x.last === 'solid') return;
+                x.last = 'solid';
+                x.c.uniform(x.ref, 'u_color', rgb(w.solid));
+                x.c.uniform(x.ref, 'u_alpha', [isNum(w.alpha) ? w.alpha : 1]);
+                return;
+            }
+            const rpm = this._raw('rpm'), z = this._zones(), ab = w.alphaBy && w.alphaBy[this._modeNow()];
+            const a0 = isNum(ab) ? ab : isNum(w.alpha) ? w.alpha : 0.85;
+            if (w.mode === 'glow') {
+                // (0.66) a red halo growing with the rpm
+                const lo = z.yellow / 2, f = isNum(rpm) && z.red > lo ? Math.min(1, Math.max(0, (rpm - lo) / (z.red - lo))) : 0;
+                const q = Math.round(f * 20) / 20 * a0, k = q.toFixed(3);
+                if (!force && k === x.last) return;
+                x.last = k;
+                x.c.uniform(x.ref, 'u_color', rgb([225, 34, 42]));
+                x.c.uniform(x.ref, 'u_alpha', [q]);
+                return;
+            }
+            // (0.66) shift lights: yellow in the yellow zone, orange halfway to the red, red in the red one, flashing past it
+            const mid = (z.yellow + z.red) / 2, over = z.red + (isNum(w.flashOver) ? w.flashOver : 250);
+            let st = !isNum(rpm) ? 0 : rpm >= over ? 4 : rpm >= z.red ? 3 : rpm >= mid ? 2 : rpm >= z.yellow ? 1 : 0;
+            if (st === 4) st = Math.floor(Date.now() / 100) % 2 ? 3 : 5;      // 5 times a second: red, then off
+            const key = st + '|' + a0;
+            if (!force && key === x.last) return;
+            x.last = key;
+            const cs = Array.isArray(w.colors) && w.colors.length === 3 ? w.colors : [[255, 190, 0], [255, 120, 0], [225, 34, 42]];   // "colors": yellow, orange, red steps
+            const col = [null, cs[0], cs[1], cs[2], null, null][st];
+            if (col) x.c.uniform(x.ref, 'u_color', rgb(col));
+            x.c.uniform(x.ref, 'u_alpha', [col && a0 > 0 ? a0 : 0]);
         } else if (w.type === 'lights') {
             const rpm = this._raw('rpm'), sp = this._shift(), n = w.count || 12;
             // the lights fill from "from" rpm (3000) up to the shift point; a "from" at or past it means the last 500 rpm

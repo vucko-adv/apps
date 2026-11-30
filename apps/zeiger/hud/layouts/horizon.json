@@ -6,17 +6,7 @@
  "packWaste": 1.5,
  "theme": "horizon",
  "noNightDim": true,
- "hostMap": {
-  "x": 560,
-  "y": 96,
-  "w": 800,
-  "h": 540,
-  "src_x": 188,
-  "src_y": 0,
-  "src_w": 711,
-  "src_h": 480
- },
- "_about": "Horizon (Zeiger 0.60.0): a road at sunset (Daniel Day Media, Unsplash License) behind two silver rings: speed 0-280 with the speed in the middle and the camera's limit in its opening, revs 0-8 with the range in the middle and the gear in its opening; blue sweeps and pointers that glide (spring, the Lab's Needle motion); fuel and coolant arcs; the clock and outside temperature in a tab whose ends are arcs of the rings' radius. While Waze's map streams, \"hostMap\" hosts it between the rings and the picture with the black band and the window shows (\"mapLive\"). cluster-design/horizon/build.html. Jost, Barlow Condensed, Barlow Semi Condensed (OFL).",
+ "_about": "Horizon (Zeiger 0.66 test): a background (night peaks by Luca Tettamanti, Unsplash License; bordeaux; black) behind three white rings: the rev counter big in the middle with the gear, the drive mode and the clock, a smaller speedometer left with the speed and the camera's limit, and a ring right with coolant and fuel pointers, the range and the coolant temperature. cluster-design/horizon/build.html. Krona One, Barlow Semi Condensed (OFL).",
  "widgets": [
   {
    "id": "bg_pk",
@@ -24,22 +14,6 @@
    "picture": "horizon_bg_pk",
    "own": true,
    "followsShift": true,
-   "mapLive": false,
-   "class": "content",
-   "z": 0,
-   "x": 0,
-   "y": 0,
-   "w": 1920,
-   "h": 720,
-   "toggle": "horizonPhoto=peaks"
-  },
-  {
-   "id": "bg_wz_pk",
-   "type": "picture",
-   "picture": "horizon_wz_pk",
-   "own": true,
-   "followsShift": true,
-   "mapLive": true,
    "class": "content",
    "z": 0,
    "x": 0,
@@ -54,22 +28,6 @@
    "picture": "horizon_bg_rd",
    "own": true,
    "followsShift": true,
-   "mapLive": false,
-   "class": "content",
-   "z": 0,
-   "x": 0,
-   "y": 0,
-   "w": 1920,
-   "h": 720,
-   "toggle": "horizonPhoto=bordeaux"
-  },
-  {
-   "id": "bg_wz_rd",
-   "type": "picture",
-   "picture": "horizon_wz_rd",
-   "own": true,
-   "followsShift": true,
-   "mapLive": true,
    "class": "content",
    "z": 0,
    "x": 0,
@@ -80,11 +38,14 @@
   },
   {
    "id": "bg_bk",
-   "type": "picture",
-   "picture": "horizon_bg_bk",
-   "own": true,
+   "type": "fill",
+   "color": [
+    0,
+    0,
+    0,
+    255
+   ],
    "followsShift": true,
-   "mapLive": false,
    "class": "content",
    "z": 0,
    "x": 0,
@@ -94,51 +55,323 @@
    "toggle": "horizonPhoto=black"
   },
   {
-   "id": "bg_wz_bk",
-   "type": "picture",
-   "picture": "horizon_wz_bk",
-   "own": true,
-   "followsShift": true,
-   "mapLive": true,
+   "id": "glow_t",
+   "type": "ringtint",
+   "mode": "glow",
    "class": "content",
-   "z": 0,
-   "x": 0,
-   "y": 0,
-   "w": 1920,
-   "h": 720,
-   "toggle": "horizonPhoto=black"
+   "z": 1,
+   "r0": 302,
+   "r1": 352,
+   "alpha": 0.6,
+   "x": 606,
+   "y": 8,
+   "w": 708,
+   "h": 708
   },
   {
-   "id": "ring_l_w",
+   "id": "ring_tb_white",
    "type": "picture",
-   "picture": "horizon_ring_l_w",
-   "own": true,
-   "class": "content",
-   "z": 2,
-   "x": 96,
-   "y": 77,
-   "w": 702,
-   "h": 634
-  },
-  {
-   "id": "ring_r_w",
-   "type": "picture",
-   "picture": "horizon_ring_r_w",
+   "picture": "horizon_ring_tb_white",
    "own": true,
    "class": "content",
    "z": 2,
-   "x": 1122,
-   "y": 77,
-   "w": 702,
-   "h": 634
+   "x": 624,
+   "y": 24,
+   "w": 672,
+   "h": 672,
+   "toggle": "horizonTach=white"
   },
   {
-   "id": "needle_speed_w",
+   "id": "ring_tb_black",
+   "type": "picture",
+   "picture": "horizon_ring_tb_black",
+   "own": true,
+   "class": "content",
+   "z": 2,
+   "x": 624,
+   "y": 24,
+   "w": 672,
+   "h": 672,
+   "toggle": "horizonTach=black"
+  },
+  {
+   "id": "ring_tb_red",
+   "type": "picture",
+   "picture": "horizon_ring_tb_red",
+   "own": true,
+   "class": "content",
+   "z": 2,
+   "x": 624,
+   "y": 24,
+   "w": 672,
+   "h": 672,
+   "toggle": "horizonTach=red"
+  },
+  {
+   "id": "tint_ts",
+   "type": "ringtint",
+   "colors": [
+    [
+     255,
+     190,
+     0
+    ],
+    [
+     255,
+     120,
+     0
+    ],
+    [
+     255,
+     255,
+     255
+    ]
+   ],
+   "class": "content",
+   "z": 2,
+   "r0": 172,
+   "r1": 312,
+   "alpha": 0.9,
+   "x": 646,
+   "y": 48,
+   "w": 628,
+   "h": 628,
+   "toggle": "horizonTach=red"
+  },
+  {
+   "id": "tint_t",
+   "type": "ringtint",
+   "class": "content",
+   "z": 2,
+   "r0": 172,
+   "r1": 312,
+   "alpha": 0.85,
+   "x": 646,
+   "y": 48,
+   "w": 628,
+   "h": 628,
+   "toggle": "horizonTach=white|black"
+  },
+  {
+   "id": "ring_t_white",
+   "type": "picture",
+   "picture": "horizon_ring_t_white",
+   "own": true,
+   "class": "content",
+   "z": 3,
+   "x": 624,
+   "y": 26,
+   "w": 672,
+   "h": 670,
+   "toggle": "horizonTach=white"
+  },
+  {
+   "id": "ring_t_black",
+   "type": "picture",
+   "picture": "horizon_ring_t_black",
+   "own": true,
+   "class": "content",
+   "z": 3,
+   "x": 624,
+   "y": 26,
+   "w": 672,
+   "h": 670,
+   "toggle": "horizonTach=black"
+  },
+  {
+   "id": "ring_t_red",
+   "type": "picture",
+   "picture": "horizon_ring_t_red",
+   "own": true,
+   "class": "content",
+   "z": 3,
+   "x": 624,
+   "y": 26,
+   "w": 672,
+   "h": 670,
+   "toggle": "horizonTach=red"
+  },
+  {
+   "id": "ring_s",
+   "type": "picture",
+   "picture": "horizon_ring_s",
+   "own": true,
+   "class": "content",
+   "z": 2,
+   "x": 84,
+   "y": 126,
+   "w": 492,
+   "h": 490
+  },
+  {
+   "id": "ring_g",
+   "type": "picture",
+   "picture": "horizon_ring_g",
+   "own": true,
+   "class": "content",
+   "z": 2,
+   "x": 1344,
+   "y": 126,
+   "w": 492,
+   "h": 490
+  },
+  {
+   "id": "needle_rpm",
    "type": "needle",
    "own": true,
    "class": "content",
    "z": 5,
-   "picture": "horizon_ptr_w",
+   "picture": "horizon_ptr_t",
+   "measure": "rpm",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     230.4
+    ],
+    [
+     8000,
+     489.6
+    ]
+   ],
+   "x": 934,
+   "y": 26,
+   "w": 52,
+   "h": 336,
+   "pivot": [
+    26,
+    336
+   ],
+   "toggle": "horizonTach=white|black"
+  },
+  {
+   "id": "needle_rpm_s",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 5,
+   "picture": "horizon_ptr_tw",
+   "measure": "rpm",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     230.4
+    ],
+    [
+     8000,
+     489.6
+    ]
+   ],
+   "x": 934,
+   "y": 26,
+   "w": 52,
+   "h": 336,
+   "pivot": [
+    26,
+    336
+   ],
+   "toggle": "horizonTach=red"
+  },
+  {
+   "id": "zone_y",
+   "type": "arc",
+   "class": "content",
+   "z": 2,
+   "signal": "zoneYellow",
+   "min": 8000,
+   "max": 0,
+   "start": 489.6,
+   "sweep": -259.2,
+   "width": 12,
+   "cap": "butt",
+   "color": [
+    255,
+    190,
+    0
+   ],
+   "trackColor": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "x": 650,
+   "y": 52,
+   "w": 620,
+   "h": 620
+  },
+  {
+   "id": "zone_r",
+   "type": "arc",
+   "class": "content",
+   "z": 2,
+   "signal": "zoneRed",
+   "min": 8000,
+   "max": 0,
+   "start": 489.6,
+   "sweep": -259.2,
+   "width": 12,
+   "cap": "butt",
+   "color": [
+    225,
+    34,
+    42
+   ],
+   "trackColor": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "x": 650,
+   "y": 52,
+   "w": 620,
+   "h": 620,
+   "toggle": "horizonTach=white|black"
+  },
+  {
+   "id": "zone_rs",
+   "type": "arc",
+   "class": "content",
+   "z": 2,
+   "signal": "zoneRed",
+   "min": 8000,
+   "max": 0,
+   "start": 489.6,
+   "sweep": -259.2,
+   "width": 12,
+   "cap": "butt",
+   "color": [
+    255,
+    255,
+    255
+   ],
+   "trackColor": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "x": 650,
+   "y": 52,
+   "w": 620,
+   "h": 620,
+   "toggle": "horizonTach=red"
+  },
+  {
+   "id": "needle_speed",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 5,
+   "picture": "horizon_ptr_s",
    "measure": "speed",
    "spring": {
     "f": 8,
@@ -150,27 +383,58 @@
      -129.6
     ],
     [
-     280,
+     300,
      129.6
     ]
    ],
-   "x": 454,
-   "y": 77,
+   "x": 304,
+   "y": 126,
    "w": 52,
-   "h": 318,
+   "h": 246,
    "pivot": [
     26,
-    318
+    246
    ]
   },
   {
-   "id": "needle_rpm_w",
+   "id": "needle_cool",
    "type": "needle",
    "own": true,
    "class": "content",
    "z": 5,
-   "picture": "horizon_ptr_w",
-   "measure": "rpm",
+   "picture": "horizon_ptr_s",
+   "measure": "coolant",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     50,
+     225
+    ],
+    [
+     130,
+     315
+    ]
+   ],
+   "x": 1564,
+   "y": 126,
+   "w": 52,
+   "h": 246,
+   "pivot": [
+    26,
+    246
+   ]
+  },
+  {
+   "id": "needle_fuel",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 5,
+   "picture": "horizon_ptr_s",
+   "measure": "fuel",
    "spring": {
     "f": 8,
     "z": 1
@@ -178,92 +442,26 @@
    "table": [
     [
      0,
-     -129.6
+     135
     ],
     [
-     8000,
-     129.6
+     1,
+     45
     ]
    ],
-   "x": 1414,
-   "y": 77,
+   "x": 1564,
+   "y": 126,
    "w": 52,
-   "h": 318,
+   "h": 246,
    "pivot": [
     26,
-    318
+    246
    ]
-  },
-  {
-   "id": "glass",
-   "type": "picture",
-   "picture": "horizon_glass",
-   "own": true,
-   "class": "content",
-   "z": 2,
-   "x": 726,
-   "y": 0,
-   "w": 468,
-   "h": 90
-  },
-  {
-   "id": "cool_bar",
-   "type": "arc",
-   "class": "content",
-   "z": 4,
-   "signal": "coolant",
-   "min": 50,
-   "max": 130,
-   "start": 201.6,
-   "sweep": -43.2,
-   "width": 12,
-   "color": [
-    11,
-    12,
-    14
-   ],
-   "trackColor": [
-    0,
-    0,
-    0,
-    0
-   ],
-   "x": 233,
-   "y": 148,
-   "w": 494,
-   "h": 494
-  },
-  {
-   "id": "fuel_bar",
-   "type": "arc",
-   "class": "content",
-   "z": 4,
-   "signal": "fuel",
-   "min": 0,
-   "max": 1,
-   "start": 201.6,
-   "sweep": -43.2,
-   "width": 12,
-   "color": [
-    11,
-    12,
-    14
-   ],
-   "trackColor": [
-    0,
-    0,
-    0,
-    0
-   ],
-   "x": 1193,
-   "y": 148,
-   "w": 494,
-   "h": 494
   },
   {
    "id": "limit_ring",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "horizon_limit",
    "measure": "speedLimit",
    "segs": [
@@ -279,8 +477,8 @@
    ],
    "class": "content",
    "z": 5,
-   "x": 437,
-   "y": 467,
+   "x": 287,
+   "y": 501,
    "w": 86,
    "h": 86
   },
@@ -299,10 +497,11 @@
     255
    ],
    "align": "center",
-   "x": 449,
-   "y": 499,
+   "x": 299,
+   "y": 533,
    "w": 62,
-   "h": 24
+   "h": 24,
+   "own": true
   },
   {
    "id": "speed_w",
@@ -319,10 +518,11 @@
     255
    ],
    "align": "center",
-   "x": 270,
-   "y": 363,
-   "w": 420,
-   "h": 65
+   "x": 760,
+   "y": 316,
+   "w": 400,
+   "h": 94,
+   "own": true
   },
   {
    "id": "gearbig",
@@ -339,10 +539,11 @@
     255
    ],
    "align": "center",
-   "x": 1320,
-   "y": 363,
-   "w": 240,
-   "h": 65
+   "x": 230,
+   "y": 327,
+   "w": 200,
+   "h": 49,
+   "own": true
   },
   {
    "id": "mode",
@@ -359,53 +560,14 @@
     255
    ],
    "align": "center",
-   "x": 1240,
-   "y": 453,
-   "w": 400,
-   "h": 22
-  },
-  {
-   "id": "fuel_t",
-   "type": "text",
-   "class": "content",
-   "z": 6,
-   "conn": 1,
-   "text": "$ {{range}} km",
-   "font": "hz_bar",
-   "color": [
-    11,
-    12,
-    14,
-    255
-   ],
-   "align": "center",
-   "x": 1290,
-   "y": 594,
+   "x": 180,
+   "y": 397,
    "w": 300,
-   "h": 29
+   "h": 22,
+   "own": true
   },
   {
-   "id": "cool_t",
-   "type": "text",
-   "class": "content",
-   "z": 6,
-   "conn": 1,
-   "text": "# {{coolant}}°C",
-   "font": "hz_bar",
-   "color": [
-    11,
-    12,
-    14,
-    255
-   ],
-   "align": "center",
-   "x": 330,
-   "y": 594,
-   "w": 300,
-   "h": 29
-  },
-  {
-   "id": "clockt_w",
+   "id": "clock_g",
    "type": "text",
    "class": "content",
    "z": 6,
@@ -418,14 +580,15 @@
     247,
     255
    ],
-   "align": "right",
-   "x": 744,
-   "y": 24,
-   "w": 200,
-   "h": 39
+   "align": "center",
+   "x": 1470,
+   "y": 183,
+   "w": 240,
+   "h": 39,
+   "own": true
   },
   {
-   "id": "clocka_w",
+   "id": "temp_g",
    "type": "text",
    "class": "content",
    "z": 6,
@@ -438,23 +601,33 @@
     247,
     255
    ],
-   "align": "left",
-   "x": 976,
-   "y": 24,
-   "w": 200,
-   "h": 39
+   "align": "center",
+   "x": 1470,
+   "y": 527,
+   "w": 240,
+   "h": 39,
+   "own": true
   },
   {
-   "id": "mbadge",
-   "type": "picture",
-   "picture": "horizon_mbadge",
-   "own": true,
+   "id": "fuel_t",
+   "type": "text",
    "class": "content",
-   "z": 3,
-   "x": 894,
-   "y": 610,
-   "w": 132,
-   "h": 60
+   "z": 6,
+   "conn": 1,
+   "text": "$ {{range}} km",
+   "font": "hz_bar",
+   "color": [
+    242,
+    244,
+    247,
+    255
+   ],
+   "align": "center",
+   "x": 1440,
+   "y": 354,
+   "w": 300,
+   "h": 36,
+   "own": true
   }
  ]
 }

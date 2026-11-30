@@ -3,7 +3,7 @@
 <p align="center"><b>Custom instrument cluster themes for BMW iDrive 7 (MGU) with the 12.3" Live Cockpit Professional digital cluster.</b><br>
 Hand-drawn gauges, speedometer and rev counter skins that replace the stock cluster graphics, installed from the community MGU Store. No coding, no cables, nothing flashed: an app on the head unit.</p>
 
-<p align="center"><img src="docs/images/zeiger-horizon.png" width="900" alt="Zeiger's Horizon theme on a BMW digital instrument cluster: white speedometer and rev counter over mountain peaks at night"></p>
+<p align="center"><img src="docs/images/zeiger-horizon.png" width="900" alt="Zeiger's Horizon theme on a BMW digital instrument cluster: a big white rev counter in the middle, a black speedometer left, fuel and coolant right"></p>
 
 <p align="center">
 <a href="#install">Install</a> · <a href="#themes">Themes</a> · <a href="#which-cars">Which cars</a> · <a href="apps/zeiger/README.md">Settings and details</a> · <a href="CHANGELOG.md">Changelog</a>
@@ -11,9 +11,9 @@ Hand-drawn gauges, speedometer and rev counter skins that replace the stock clus
 
 ## Horizon
 
-The newest theme, and the one Zeiger grows from now on. A white speedometer and rev counter as two whole, machined rings with bold numbers, over mountain peaks at night. A red pointer that glides; the speed big in the left ring, the gear and the drive mode in the right; the coolant temperature and the fuel with the range on curved bars in the bottom of the rings; the camera's speed limit, the clock and outside temperature in a slim glass bar on top, and the M stripes at the bottom. Customise picks the background: the mountains, bordeaux or plain black. While Waze (Maps on cluster) shows the map on the cluster, it sits between the two rings on black that fades into the photo.
+The newest theme, and the one Zeiger grows from now on. A big rev counter in the middle with long ticks and the M at its bottom, the speed big inside it; a black speedometer to 300 on the left with the gear, the drive mode and the camera's speed limit; on the right a ring with fuel and coolant pointers, the range, the clock and the outside temperature. The yellow and red zones start lower while the oil is cold and move up as it warms, and the rev counter's band turns yellow, orange and red toward the redline like shift lights, flashing past it. Customise picks the rev counter (white, black, or red with white numbers) and the background (black, mountains at night or bordeaux).
 
-<p align="center"><img src="docs/images/zeiger-horizon-waze.png" width="900" alt="Horizon with the Waze map between the rings"></p>
+<p align="center"><img src="docs/images/zeiger-horizon-red.png" width="900" alt="Horizon with the red rev counter: white numbers and a white pointer"></p>
 
 ## Themes
 

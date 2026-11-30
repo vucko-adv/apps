@@ -100,7 +100,7 @@ const CUSTOM = {
     // 0.51.0: Dark Moon, Mist and Underpass in one theme, the photo a switch; the font and the bottom middle as Ember's
     dark_moon: { key: 'darkMoon', rows: [['Font', 'Font', 'the speed and the selector letter'], ['Mid', 'Bottom middle', 'the clock or the M badge'], ['Photo', 'Photo', 'Dark Moon, Mist or Underpass']], switch: 'Photo', switchLabel: 'Photo' },
     // 0.66.0: Horizon's background: the night peaks, bordeaux from the sides, or plain black
-    horizon: { key: 'horizon', rows: [['Photo', 'Background', 'mountains at night, bordeaux, or black']] },
+    horizon: { key: 'horizon', rows: [['Photo', 'Background', 'mountains at night, bordeaux, or black'], ['Tach', 'Rev counter', 'white, black or red']] },
     // 0.49.0: the rev counter's face, pearl or black (lit as the side dials)
     concours: { key: 'concours', rows: [['Face', 'Middle dial', 'pearl, or dark green as the others'], ['Mids', 'Small speed numbers', '30, 90, 150 .. on the speedometer'], ['Left', 'Left dial', 'turbo, oil and fuel, or an analog clock']] },   // (0.50.13: no night look, no Lighting)
     // 0.50.4: Vintage Green and Vintage Cyan in one theme, the colour a switch
@@ -117,10 +117,10 @@ const WATCH_ROW = 64, WATCH_LH = 22;
 // the gallery's groups (0.44.0), in this order; a swipe goes on into the next group at a group's end. A theme in none
 // goes to MORE at the end, so a new theme shows before it is given a group. Groups with no theme don't show.
 const THEME_GROUPS = [
-    ['CLASSIC', ['concours']],
+    ['CLASSIC', ['concours', 'horizon']],   // (0.66: Horizon's three rings, the user)
     ['VINTAGE', ['vintage', 'vfd']],
     ['SPORT', ['apex']],
-    ['PHOTO', ['dark_moon', 'ember', 'horizon']],
+    ['PHOTO', ['dark_moon', 'ember']],
 ];
 // the calibration layouts (hudLayout values), for the row in BMW's cluster
 // (0.58.0) Car test: a theme of every reading Zeiger has, the new ones lit when on (hud.js _cdField), to try in the car

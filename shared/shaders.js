@@ -75,6 +75,7 @@ uniform float u_start;
 uniform float u_sweep;
 uniform float u_peak;    // peak hold 0..1 of the sweep, a bright dot on the stroke (below 0: none)
 uniform vec3 u_peakC;
+uniform float u_butt;   // 1: flat ends, square at the start and end angles (Horizon's zones: no overhang past 8000)
 
 const float PI = 3.14159265359;
 
@@ -87,6 +88,12 @@ float arcDist(vec2 p, float r, float a0, float s) {
     if (rel <= s) return abs(length(p * (1.0 / 256.0)) * 256.0 - r);
     vec2 e0 = r * vec2(sin(a0), cos(a0));
     vec2 e1 = r * vec2(sin(a0 + s), cos(a0 + s));
+    if (u_butt > 0.5) {   // flat ends: past an end, the distance to its radial line (the caller takes the half width off)
+        float d0 = abs(p.x * cos(a0) - p.y * sin(a0)), d1 = abs(p.x * cos(a0 + s) - p.y * sin(a0 + s));
+        if (dot(p * (1.0 / 256.0), e0 * (1.0 / 256.0)) < 0.0) d0 = 1e4;   // (mediump-safe; the ray's own side only, not the line's far half across the dial)
+        if (dot(p * (1.0 / 256.0), e1 * (1.0 / 256.0)) < 0.0) d1 = 1e4;
+        return max(abs(length(p * (1.0 / 256.0)) * 256.0 - r), min(d0, d1) + u_width * 0.5);
+    }
     return min(length(p - e0), length(p - e1));   // round end caps
 }
 
@@ -1422,4 +1429,27 @@ void main() {
 }
 `;
 
-module.exports = { texpic: TEXPIC, texpatch: TEXPATCH, curtain: CURTAIN, bandflash: BANDFLASH, shiftbar: SHIFTBAR, arc: ARC, revbar: REVBAR, lights: LIGHTS, fill: FILL, box: BOX, grid: GRID, segbar: SEGBAR, mdash: MDASH, mtach: MTACH, sdash: SDASH, boxes: BOXES, atext: ATEXT, dial: DIAL, meter: METER, gmeter: GMETER, revarc: REVARC, tiles: TILES };
+const RINGTINT = `// A rev counter's band tinted as shift lights (Zeiger 0.66, Horizon), a cluster-render "effect" layer (GLSL ES 1.00):
+// the ring between u_r.x and u_r.y px from the layer's middle in u_color at u_alpha, soft 1 px edges, nothing elsewhere.
+// The distance is taken on the point scaled down first: mediump tops out at 65504, under a 256 px radius squared.
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 v_uv;
+uniform vec2 u_size;
+uniform vec2 u_r;
+uniform vec3 u_color;
+uniform float u_alpha;
+uniform float u_fade;   // 1: a halo, fading from u_r.x out to u_r.y (squared), else a ring with 1 px edges
+void main() {
+    vec2 p = (v_uv - 0.5) * u_size;
+    float d = length(p * (1.0 / 256.0)) * 256.0;
+    float a = smoothstep(u_r.x - 1.0, u_r.x + 1.0, d) * (1.0 - smoothstep(u_r.y - 1.0, u_r.y + 1.0, d));
+    if (u_fade > 0.5) { float t = clamp((d - u_r.x) / (u_r.y - u_r.x), 0.0, 1.0); a = step(u_r.x, d) * (1.0 - t) * (1.0 - t); }
+    gl_FragColor = vec4(u_color, a * u_alpha);
+}
+`;
+
+module.exports = { ringtint: RINGTINT, texpic: TEXPIC, texpatch: TEXPATCH, curtain: CURTAIN, bandflash: BANDFLASH, shiftbar: SHIFTBAR, arc: ARC, revbar: REVBAR, lights: LIGHTS, fill: FILL, box: BOX, grid: GRID, segbar: SEGBAR, mdash: MDASH, mtach: MTACH, sdash: SDASH, boxes: BOXES, atext: ATEXT, dial: DIAL, meter: METER, gmeter: GMETER, revarc: REVARC, tiles: TILES };

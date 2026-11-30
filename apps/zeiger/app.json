@@ -2,8 +2,8 @@
   "id": "zeiger",
   "title": "Zeiger",
   "description": "Zeiger is in beta: custom themes for the BMW instrument cluster, from 80s LCD dashes to photo themes. A hobby project by an enthusiast, made to make every drive a little nicer and to give back to the community that keeps custom iDrive apps going. Not made by or connected with BMW. Improved all the time.",
-  "whatsNew": "The black box in the top-right corner is gone for good: the Lab test that made it is removed, so every theme covers that corner. The rev needle's glide comes down to idle without hesitating, and Horizon's drive mode no longer comes up slanted with a stray number beside it. Lab is tidier: Rain and snow and Hide BMW's black boxes are gone. Horizon, as in 0.65: two whole white rings, a red pointer, coolant and fuel with the range in the rings, and Customise picks the background: mountains at night, bordeaux or black.",
-  "version": "0.65.1",
+  "whatsNew": "Horizon is new: a big rev counter in the middle with the speed inside, a black speedometer to 300 on the left with the gear and the speed limit, and fuel, coolant, clock and outside temperature on the right. The red zone starts lower while the engine is cold and moves up as it warms, and the rev counter's ring lights up like shift lights near the redline. Customise picks a white, black or red rev counter and the background. Horizon is now in the CLASSIC group.",
+  "version": "0.66.0",
   "vendor": "custom",
   "loggingId": "OAZG",
   "maxDiskUsage": 67108864,
@@ -956,7 +956,7 @@
       "key": "horizonPhoto",
       "label": "Horizon: background",
       "type": "choice",
-      "default": "peaks",
+      "default": "black",
       "options": [
         [
           "peaks",
@@ -969,6 +969,26 @@
         [
           "black",
           "Black"
+        ]
+      ]
+    },
+    {
+      "key": "horizonTach",
+      "label": "Horizon: rev counter",
+      "type": "choice",
+      "default": "white",
+      "options": [
+        [
+          "white",
+          "White"
+        ],
+        [
+          "black",
+          "Black"
+        ],
+        [
+          "red",
+          "Red"
         ]
       ]
     },
