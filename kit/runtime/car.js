@@ -211,17 +211,21 @@ class Car {
      * Read one of the watched fields with its getter every ms too, between the car's notifications (a car notifies
      * the rpm only 10-20 times a second): one read waiting at a time, given up after timeoutMs, none in the demo or
      * while on() says no. The value goes where a notification would. false: the field is not watched.
+     * (Zeiger 0.65.1) A read the car notified the field during is dropped: its answer can be older than the notification
+     * and took the value back (a falling rpm went up again for a moment: the glide needle stopped and went on, in a car).
      */
     pollField(iface, field, ms, timeoutMs, on) {
         const fn = this.watches && this.watches[iface] && this.watches[iface][field];
         if (!fn) return false;
-        const st = (this.polls = this.polls || {})[field] = { ok: 0, fail: 0, at: Date.now(), busy: false };
+        const st = (this.polls = this.polls || {})[field] = { ok: 0, fail: 0, stale: 0, at: Date.now(), busy: false, seq: 0 };
+        this.watches[iface][field] = (v) => { st.seq++; fn(v); };   // the car's notifications counted (signals.js looks the handler up each time)
         setInterval(() => {
             const s = this.subBy && this.subBy[iface];
             if (st.busy || !s || !s.available || !s.proxy || this.demoActive || (on && !on())) return;
             st.busy = true;
+            const seq0 = st.seq;
             setImmediate(() => Promise.resolve().then(() => s.proxy.getValue(field, timeoutMs || 300))
-                .then((v) => { st.ok++; fn(v); }, () => { st.fail++; })
+                .then((v) => { st.ok++; if (st.seq !== seq0) st.stale++; else fn(v); }, () => { st.fail++; })
                 .then(() => { st.busy = false; }));
         }, ms);
         return true;
@@ -232,8 +236,8 @@ class Car {
         const st = this.polls && this.polls[field];
         if (!st) return null;
         const now = Date.now(), s = Math.max(0.001, (now - st.at) / 1000);
-        const t = (st.ok / s).toFixed(1) + ' a second, ' + st.fail + ' failed';
-        st.ok = 0; st.fail = 0; st.at = now;
+        const t = (st.ok / s).toFixed(1) + ' a second, ' + st.fail + ' failed, ' + st.stale + ' older than a notification (dropped)';
+        st.ok = 0; st.fail = 0; st.stale = 0; st.at = now;
         return t;
     }
     /** The demo drive's rev limit (the app's redline). */

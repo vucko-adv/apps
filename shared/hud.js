@@ -83,7 +83,6 @@
  *             emptyX, emptyY], "strip" [left end x, y, h, slant], "topEnd" x; the middle is black, and the map
  *             window is cut see-through while "holeWhen" is on ("hole", "holeInset", "holeRadius" as fill)
  *   segbar    effect layer; "max" segments, the first round(signal) lit (e.g. "setupLevel:engine"), "slant" px
- *   precip    effect layer (time); rain or snow falling over the theme (0.50.6, a test: Lab's weatherFx), "amount" 0..1
  *   icon      image layer; a line icon from icons.js ("icon": gauge, shock, wheel, cog, stack, therm, oilcan, fuel)
  *   arc also takes "start" and "sweep" in degrees (clockwise from 12 o'clock; negative = anticlockwise)
  *   grid      calibration: effect layer of lines every "step" px (brighter every "major" steps)
@@ -361,11 +360,8 @@ const CONN_LAYERS = 64;          // cluster-render's limit a client connection (
 // that go round it (above, left, right; _gearCut), a sheet's box never reaches over it (_plan, _steadySheets), and the
 // curtain is three pieces too. The window: x 1380-1460, y 660 down.
 const GEAR_LETTER = [1380, 660, 80, 60];
-// BMW's Auto Hold / parking brake lamp, top right (Zeiger 0.62.0, setting "holdLamp", a test): car photos (Nov 27 and
-// Nov 30 2026) show a black box about x 1848-1906, y 177-262 over every theme while Auto Hold holds the car, gone when
-// it is switched off. Taken to be the gear letter's case again, so this window is left open the same way (generous,
-// every edge a multiple of 4 so compressed pictures cut cleanly).
-const HOLD_LAMP = [1836, 160, 84, 116];
+// BMW's Auto Hold lamp, top right: 0.62.0 left it open as the gear letter (Lab "holdLamp"); the car (Nov 30 2026)
+// then showed BMW's black box there bigger, and gone with the window shut. 0.65.1 removed the test: the corner stays covered.
 const REBUILD_SOON_MS = 30;      // setting changes this close together make one rebuild (_rebuildSoon)
 const HOLD_Z = 200, HOLD_MAX_MS = 5000, HOLD_PX_FRAC = 0.96, HOLD_CONN_LAYERS = 64, HOLD_ALL_LAYERS = 90;
 const CURTAIN_CONN = 3, CURTAIN_Z = 90, CURTAIN_MAX_MS = 4000, CURTAIN_FADE_MS = 350, CURTAIN_LINE = [960, 360, 240, 3];
@@ -523,7 +519,7 @@ function shiftPixels(rgba, w, h, dx) {
     return out;
 }
 // settings that only change what a text shows (the next tick paints it), no rebuild
-const LIVE_KEYS = ['weatherFx', 'slotWatch', 'warnOil', 'warnCoolant', 'warnBoost', 'warnTyre', 'badge', 'badgeBMW', 'gFlipLat', 'gFlipLong', 'gRange', 'gTrail'];
+const LIVE_KEYS = ['slotWatch', 'warnOil', 'warnCoolant', 'warnBoost', 'warnTyre', 'badge', 'badgeBMW', 'gFlipLat', 'gFlipLong', 'gRange', 'gTrail'];
 // g (after cauliflowermossgrape's G-Force, MIT, idea only): a sample over G_BAD is a bad reading, not a corner;
 // the rest are averaged over G_AVG_MS so kerbs and potholes don't throw the dot about
 const G_BAD = 3;
@@ -1545,7 +1541,7 @@ class HudApp {
 
     /** Every layer of the layout now (effects, sheets and own image layers), each once: { c, ci, ref, key }. */
     /**
-     * "Hide BMW's black boxes" (cluster, Zeiger addition, a test): BMW's KOMBI draws some of the stock HMI's own
+     * BMW's black boxes (cluster, Zeiger addition): BMW's KOMBI draws some of the stock HMI's own
      * slots over our panel as solid black boxes (on a G20 at about x 796-1037 y 267-369 and x 1224-1395 y 300-375).
      * cluster-render's guide hold hides the CarPlay maneuver box's slot, but only while its "map" target is shown,
      * which is why Waze on the map shows no boxes. So while a theme is up we keep a see-through 16x16 image on
@@ -1556,7 +1552,7 @@ class HudApp {
         // on the curtain's connection, which no layout uses (0.37.0; before, on the second: Apex fills it with 8 layers,
         // so the hold was a 9th, never drawn, and BMW's boxes showed on Apex)
         if (this.guideRef) { const g = this.guideC, r = this.guideRef; this._guard('guide hold', () => g.drop(r)); this.guideRef = 0; }
-        if (!on || this.target !== 'panel' || this.setting('hideBoxes') === false || !this.client.ready) return;
+        if (!on || this.target !== 'panel' || !this.client.ready) return;
         const c = this.guideC = this._clientAt(CURTAIN_CONN);
         const ref = c.image({ target: 'map', klass: 'ambient', z: 0, x: 0, y: 0, w: 16, h: 16, iw: 16, ih: 16, contend: 1 });
         if (!ref) { this.log.warn('guide hold: the map layer was refused'); return; }
@@ -2888,8 +2884,7 @@ class HudApp {
         this.cut = this._stripCut();
         if (this.cut) layout = this._cutLayout(layout, this.cut);
         // BMW's gear letter left open (0.39.0): every widget over it cut in pieces round it
-        // ... and its Auto Hold lamp (0.62.0, HOLD_LAMP): the same, each window in turn
-        this.openWins = this.target !== 'panel' ? [] : [this.setting('gearLetter') !== false ? GEAR_LETTER : null, this.setting('holdLamp') !== false ? HOLD_LAMP : null].filter(Boolean);
+        this.openWins = this.target !== 'panel' ? [] : [this.setting('gearLetter') !== false ? GEAR_LETTER : null].filter(Boolean);
         this.openWins.forEach((g) => { layout = this._gearCut(layout, g); });
         this.assetFor = new Map();       // a compressed picture's asset, shared by its pieces: connection:picture -> ref
         this.patchFor = new Map();       // ... and its patch assets (0.52.0): connection:picture -> { idx, atl }
@@ -3032,6 +3027,19 @@ class HudApp {
             if (!sheet) { sheet = { kind: 'sheet', klass, z, conn, x: w.x, y: w.y, w: w.w, h: w.h, members: [], ref: 0, c: null, ci: conn, buf: null }; plan.push(sheet); }
             else { sheet.x = box.x; sheet.y = box.y; sheet.w = box.w; sheet.h = box.h; }
             sheet.members.push(w);
+        });
+        // (0.65.1) every sheet a multiple of 8 px wide, its new columns see-through: on a car Horizon's sheet of the limit and
+        // the drive mode (1191 px wide) came up sheared, each row a pixel further left (the mode's text slanted, the limit's
+        // "40" wrapped round to the sheet's right end), as R8 atlases did before 0.58.0. Padded to the right, else to the left,
+        // never over the panel's edge or one of BMW's open windows
+        const [pw0] = TARGET_SIZES[this.target] || TARGET_SIZES.panel;
+        plan.forEach((s) => {
+            if (s.kind !== 'sheet' || s.w % 8 === 0) return;
+            const pw = Math.ceil(s.w / 8) * 8;
+            const free = (x) => x >= 0 && x + pw <= pw0 && !(this.openWins || []).some((g) => hit({ x, y: s.y, w: pw, h: s.h }, { x: g[0], y: g[1], w: g[2], h: g[3] }));
+            const x = free(s.x) ? s.x : free(s.x + s.w - pw) ? s.x + s.w - pw : null;
+            if (x === null) return;
+            s.x = x; s.w = pw;
         });
         return plan;
     }
@@ -3262,7 +3270,7 @@ class HudApp {
                 }
             } else if (IMAGE_TYPES[w.type]) ref = c.image(Object.assign({ iw: sp ? (w.crop ? w.crop[2] : sp.w) : w.w, ih: sp ? (w.crop ? w.crop[3] : sp.h) : w.h },
                 base, w.type === 'needle' ? { sampling: 'bilinear' } : {}));      // a needle turned: filtered, not stair-stepped (0.50.8)
-            else ref = c.effect(Object.assign({ fs: w.type === 'swatch' ? calibration.SWATCH : shaders[w.type] }, base, w.type === 'precip' ? { time: true } : {}));
+            else ref = c.effect(Object.assign({ fs: w.type === 'swatch' ? calibration.SWATCH : shaders[w.type] }, base));
             if (!ref) { this.log.warn('widget "' + w.id + '": layer refused'); return; }
             this.placed.push({ c, ref, x: w.x, y: w.y, w: w.w, h: w.h });
         }
@@ -4381,18 +4389,6 @@ class HudApp {
             x.last = key;
             x.c.uniform(x.ref, 'u_lit', [lit]);
             x.c.uniform(x.ref, 'u_strobe', [sp.now ? 1 : 0]);
-        } else if (w.type === 'precip') {
-            // rain or snow over the theme (0.50.6, a test): Lab's "Rain and snow" setting, off by default
-            const pick = this.setting('weatherFx'), kind = pick === 'rain' ? 1 : pick === 'snow' ? 2 : 0;
-            const amt = isNum(w.amount) ? w.amount : 0.7, key = kind + '|' + amt;
-            // "fade": { rain: [from, to], snow: [from, to] } px down the layer where it fades out (else its lower 60 %)
-            const fd = w.fade && w.fade[kind === 2 ? 'snow' : 'rain'], fade = Array.isArray(fd) && fd.length === 2 ? fd : [w.h * 0.4, w.h];
-            if (!force && key === x.last) return;
-            x.last = key;
-            x.c.uniform(x.ref, 'u_size', [w.w, w.h]);
-            x.c.uniform(x.ref, 'u_kind', [kind]);
-            x.c.uniform(x.ref, 'u_amount', [amt]);
-            x.c.uniform(x.ref, 'u_fade', fade, { type: 'vec2' });
         } else if (w.type === 'bandflash') {
             // the last stage the rpm has reached (its "at" is rpm from the shift point: -500, -250, 0), its colour on and
             // off "hz" times a second (5: a 100 ms half, two of the 50 ms ticks, so every flash is the same length)

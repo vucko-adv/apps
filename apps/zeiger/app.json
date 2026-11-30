@@ -2,8 +2,8 @@
   "id": "zeiger",
   "title": "Zeiger",
   "description": "Zeiger is in beta: custom themes for the BMW instrument cluster, from 80s LCD dashes to photo themes. A hobby project by an enthusiast, made to make every drive a little nicer and to give back to the community that keeps custom iDrive apps going. Not made by or connected with BMW. Improved all the time.",
-  "whatsNew": "Horizon has one look now: two whole white rings with bold numbers, a red pointer, the speed on the left and the gear with the drive mode on the right, coolant and fuel with the range on curved bars in the bottom of the rings, the clock in a slim glass bar and a white M at the bottom. Customise picks the background: mountains at night, bordeaux or black. The top-right corner is covered again: leaving it open only made BMW's black box bigger.",
-  "version": "0.65.0",
+  "whatsNew": "The black box in the top-right corner is gone for good: the Lab test that made it is removed, so every theme covers that corner. The rev needle's glide comes down to idle without hesitating, and Horizon's drive mode no longer comes up slanted with a stray number beside it. Lab is tidier: Rain and snow and Hide BMW's black boxes are gone. Horizon, as in 0.65: two whole white rings, a red pointer, coolant and fuel with the range in the rings, and Customise picks the background: mountains at night, bordeaux or black.",
+  "version": "0.65.1",
   "vendor": "custom",
   "loggingId": "OAZG",
   "maxDiskUsage": 67108864,
@@ -737,12 +737,6 @@
       "default": true
     },
     {
-      "key": "holdLamp",
-      "label": "Leave BMW's Auto Hold lamp open (test)",
-      "type": "bool",
-      "default": false
-    },
-    {
       "key": "stripClear",
       "label": "Leave BMW's bottom strip clear",
       "type": "bool",
@@ -867,26 +861,6 @@
         [
           "none",
           "Empty"
-        ]
-      ]
-    },
-    {
-      "key": "weatherFx",
-      "label": "Rain and snow over the theme (test)",
-      "type": "choice",
-      "default": "off",
-      "options": [
-        [
-          "off",
-          "Off"
-        ],
-        [
-          "rain",
-          "Rain"
-        ],
-        [
-          "snow",
-          "Snow"
         ]
       ]
     },
@@ -1101,12 +1075,6 @@
           "Clock"
         ]
       ]
-    },
-    {
-      "key": "hideBoxes",
-      "label": "Hide BMW's black boxes (test)",
-      "type": "bool",
-      "default": true
     },
     {
       "key": "slotWatch",

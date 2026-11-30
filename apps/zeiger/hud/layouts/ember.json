@@ -106,27 +106,6 @@
    "h": 720
   },
   {
-   "id": "precip",
-   "type": "precip",
-   "class": "content",
-   "z": 2,
-   "x": 0,
-   "y": 0,
-   "w": 1920,
-   "h": 440,
-   "amount": 0.7,
-   "fade": {
-    "rain": [
-     180,
-     440
-    ],
-    "snow": [
-     128,
-     320
-    ]
-   }
-  },
-  {
    "id": "rev_track",
    "type": "picture",
    "picture": "ember_track",

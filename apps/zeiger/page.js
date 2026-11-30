@@ -79,10 +79,7 @@ const GROUPS = [
     { name: 'Lab', lab: true, about: 'Tests on the cluster for the people who help develop Zeiger.', rows: [
         ['demo', 'Demo data', 'made-up values while the car sends none'],
         ['gearLetter', 'Leave BMW\'s gear letter open', 'keeps BMW\'s black gear box away'],
-        ['holdLamp', 'Leave BMW\'s Auto Hold lamp open', 'top right: keeps the black box away while Auto Hold holds'],
-        ['hideBoxes', 'Hide BMW\'s black boxes', 'test'],
         ['calib', 'Calibration', 'a grid, the map frame or the car test theme on the cluster'],
-        ['weatherFx', 'Rain and snow', 'test: falling over the theme (Ember)'],
         // (0.59.0) the needles' motion, to compare in the car (shared/hud.js _move)
         ['needleMotion', 'Needle motion', 'glide, raw, or classic as in 0.58'],
         ['rpmPoll', 'Read the revs every 20 ms', 'between the car\'s own updates'],
@@ -375,7 +372,7 @@ class Page {
         if (g.name === 'Rev range') return this.valueText('engine') + ' · yellow ' + num(this.hud.setting('yellowLine')) + ' · red ' + num(this.hud.setting('redline'));
         if (g.name === 'Units and time') return (this.us() ? 'mph' : 'km/h') + ' · ' + this.valueText('clock') + ' · ' + this.valueText('timeZone');
         if (g.name === 'Home-screen widget') return this.valueText('widgetShows') + ' · tap: ' + (this.get('widgetTap') === 'open' ? 'opens Zeiger' : 'next view');
-        if (g.name === 'Lab') return 'demo data ' + this.valueText('demo').replace(/ \(.*\)$/, '').toLowerCase() + (this.calibNow() ? ' · calibrating' : '') + (['hideBoxes', 'gearLetter', 'holdLamp'].some(on) ? ' · tests on' : '');
+        if (g.name === 'Lab') return 'demo data ' + this.valueText('demo').replace(/ \(.*\)$/, '').toLowerCase() + (this.calibNow() ? ' · calibrating' : '') + (on('gearLetter') ? '' : ' · gear letter covered');
         if (g.name === 'Lab tools') { const t = [['slotWatch', 'slot watch'], ['probe', 'probe'], ['logView', 'log']].filter((x) => on(x[0])).map((x) => x[1]); return t.length ? t.join(' · ') + ' on' : 'all off'; }
         return 'version ' + ((this.ctx.spec && this.ctx.spec.version) || '?') + ' · credits';
     }
