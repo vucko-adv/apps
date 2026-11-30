@@ -1,8 +1,19 @@
 <h1 align="center">Zeiger</h1>
 
-<p align="center">Hand-drawn instrument cluster themes for BMW iDrive 7 head units (MGU), installed through the community MGU Store.</p>
+<p align="center"><b>Custom instrument cluster themes for BMW iDrive 7 (MGU) with the 12.3" Live Cockpit Professional digital cluster.</b><br>
+Hand-drawn gauges, speedometer and rev counter skins that replace the stock cluster graphics, installed from the community MGU Store. No coding, no cables, nothing flashed: an app on the head unit.</p>
 
-<p align="center"><img src="docs/images/zeiger-vintage-green.png" width="900" alt="The Vintage theme on the instrument cluster"></p>
+<p align="center"><img src="docs/images/zeiger-horizon.png" width="900" alt="Zeiger's Horizon theme on a BMW digital instrument cluster: white speedometer and rev counter over mountain peaks at night"></p>
+
+<p align="center">
+<a href="#install">Install</a> · <a href="#themes">Themes</a> · <a href="#which-cars">Which cars</a> · <a href="apps/zeiger/README.md">Settings and details</a> · <a href="CHANGELOG.md">Changelog</a>
+</p>
+
+## Horizon
+
+The newest theme, and the one Zeiger grows from now on. A white speedometer and rev counter as two whole, machined rings with bold numbers, over mountain peaks at night. A red pointer that glides; the speed big in the left ring, the gear and the drive mode in the right; the coolant temperature and the fuel with the range on curved bars in the bottom of the rings; the camera's speed limit, the clock and outside temperature in a slim glass bar on top, and the M stripes at the bottom. Customise picks the background: the mountains, bordeaux or plain black. While Waze (Maps on cluster) shows the map on the cluster, it sits between the two rings on black that fades into the photo.
+
+<p align="center"><img src="docs/images/zeiger-horizon-waze.png" width="900" alt="Horizon with the Waze map between the rings"></p>
 
 ## Themes
 
@@ -39,6 +50,10 @@
 **Concours**: three classic round gauges set in a leather dash. In the middle a pearl rev counter in a deep gold bezel with raised green numbers; on the left boost, oil and fuel seen through windows in the face; on the right the speedometer to 300 km/h with gold marks and the gear in a small digital screen. By day polished metal; at night the light comes from behind the bezels and falls in over the dials. BMW's M badge pressed into the middle dial; the needles move on a spring, as a real gauge's. Customise: a dark green middle dial, the speedometer's small numbers, and day, night or by the sun.
 
 <p align="center"><img src="docs/images/zeiger-concours.png" width="900" alt="The Concours theme"></p>
+
+## Which cars
+
+BMW models with the **iDrive 7 head unit (MGU)** and the **12.3" Live Cockpit Professional** digital instrument cluster (1920x720), for example the G20 / G21 3 Series, G22 / G26 4 Series, G30 / G31 5 Series, G01 X3, G02 X4, G05 X5, G07 X7 and the cars of that generation. Built and tested on a **G20 3 Series**; reports from other models are welcome in the [issues](https://github.com/vucko-adv/apps/issues).
 
 ## Install
 

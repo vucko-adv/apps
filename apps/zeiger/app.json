@@ -2,8 +2,8 @@
   "id": "zeiger",
   "title": "Zeiger",
   "description": "Zeiger is in beta: custom themes for the BMW instrument cluster, from 80s LCD dashes to photo themes. A hobby project by an enthusiast, made to make every drive a little nicer and to give back to the community that keeps custom iDrive apps going. Not made by or connected with BMW. Improved all the time.",
-  "whatsNew": "Horizon has a second look: Customise, Rings, White. White rings with bold black numbers, the speed and the range in the same bold face, a red pointer and a slim red zone; the silver rings stay as they were.",
-  "version": "0.63.0",
+  "whatsNew": "Horizon has one look now: two whole white rings with bold numbers, a red pointer, the speed on the left and the gear with the drive mode on the right, coolant and fuel with the range on curved bars in the bottom of the rings, the clock in a slim glass bar and a white M at the bottom. Customise picks the background: mountains at night, bordeaux or black. The top-right corner is covered again: leaving it open only made BMW's black box bigger.",
+  "version": "0.65.0",
   "vendor": "custom",
   "loggingId": "OAZG",
   "maxDiskUsage": 67108864,
@@ -740,7 +740,7 @@
       "key": "holdLamp",
       "label": "Leave BMW's Auto Hold lamp open (test)",
       "type": "bool",
-      "default": true
+      "default": false
     },
     {
       "key": "stripClear",
@@ -979,46 +979,22 @@
       ]
     },
     {
-      "key": "horizonFont",
-      "label": "Horizon: font",
+      "key": "horizonPhoto",
+      "label": "Horizon: background",
       "type": "choice",
-      "default": "classic",
+      "default": "peaks",
       "options": [
         [
-          "classic",
-          "Classic"
+          "peaks",
+          "Peaks"
         ],
         [
-          "outfit",
-          "Outfit"
+          "bordeaux",
+          "Bordeaux"
         ],
         [
-          "exo",
-          "Exo"
-        ],
-        [
-          "redhat",
-          "Red Hat"
-        ],
-        [
-          "oxanium",
-          "Oxanium"
-        ]
-      ]
-    },
-    {
-      "key": "horizonRings",
-      "label": "Horizon: rings",
-      "type": "choice",
-      "default": "silver",
-      "options": [
-        [
-          "silver",
-          "Silver"
-        ],
-        [
-          "white",
-          "White"
+          "black",
+          "Black"
         ]
       ]
     },

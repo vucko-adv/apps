@@ -19,9 +19,9 @@
  "_about": "Horizon (Zeiger 0.60.0): a road at sunset (Daniel Day Media, Unsplash License) behind two silver rings: speed 0-280 with the speed in the middle and the camera's limit in its opening, revs 0-8 with the range in the middle and the gear in its opening; blue sweeps and pointers that glide (spring, the Lab's Needle motion); fuel and coolant arcs; the clock and outside temperature in a tab whose ends are arcs of the rings' radius. While Waze's map streams, \"hostMap\" hosts it between the rings and the picture with the black band and the window shows (\"mapLive\"). cluster-design/horizon/build.html. Jost, Barlow Condensed, Barlow Semi Condensed (OFL).",
  "widgets": [
   {
-   "id": "bg",
+   "id": "bg_pk",
    "type": "picture",
-   "picture": "horizon_bg",
+   "picture": "horizon_bg_pk",
    "own": true,
    "followsShift": true,
    "mapLive": false,
@@ -30,12 +30,13 @@
    "x": 0,
    "y": 0,
    "w": 1920,
-   "h": 720
+   "h": 720,
+   "toggle": "horizonPhoto=peaks"
   },
   {
-   "id": "bg_wz",
+   "id": "bg_wz_pk",
    "type": "picture",
-   "picture": "horizon_wz",
+   "picture": "horizon_wz_pk",
    "own": true,
    "followsShift": true,
    "mapLive": true,
@@ -44,101 +45,71 @@
    "x": 0,
    "y": 0,
    "w": 1920,
-   "h": 720
+   "h": 720,
+   "toggle": "horizonPhoto=peaks"
   },
   {
-   "id": "ring_l",
-   "toggle": "horizonRings=silver",
+   "id": "bg_rd",
    "type": "picture",
-   "picture": "horizon_ring_l",
+   "picture": "horizon_bg_rd",
    "own": true,
+   "followsShift": true,
+   "mapLive": false,
    "class": "content",
-   "z": 2,
-   "x": 96,
-   "y": 77,
-   "w": 702,
-   "h": 593
+   "z": 0,
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 720,
+   "toggle": "horizonPhoto=bordeaux"
   },
   {
-   "id": "ring_r",
-   "toggle": "horizonRings=silver",
+   "id": "bg_wz_rd",
    "type": "picture",
-   "picture": "horizon_ring_r",
+   "picture": "horizon_wz_rd",
    "own": true,
+   "followsShift": true,
+   "mapLive": true,
    "class": "content",
-   "z": 2,
-   "x": 1122,
-   "y": 77,
-   "w": 702,
-   "h": 593
+   "z": 0,
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 720,
+   "toggle": "horizonPhoto=bordeaux"
   },
   {
-   "id": "needle_speed",
-   "toggle": "horizonRings=silver",
-   "type": "needle",
+   "id": "bg_bk",
+   "type": "picture",
+   "picture": "horizon_bg_bk",
    "own": true,
+   "followsShift": true,
+   "mapLive": false,
    "class": "content",
-   "z": 5,
-   "picture": "horizon_ptr",
-   "measure": "speed",
-   "spring": {
-    "f": 8,
-    "z": 1
-   },
-   "table": [
-    [
-     0,
-     -129.6
-    ],
-    [
-     280,
-     129.6
-    ]
-   ],
-   "x": 460,
-   "y": 77,
-   "w": 40,
-   "h": 318,
-   "pivot": [
-    20,
-    318
-   ]
+   "z": 0,
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 720,
+   "toggle": "horizonPhoto=black"
   },
   {
-   "id": "needle_rpm",
-   "toggle": "horizonRings=silver",
-   "type": "needle",
+   "id": "bg_wz_bk",
+   "type": "picture",
+   "picture": "horizon_wz_bk",
    "own": true,
+   "followsShift": true,
+   "mapLive": true,
    "class": "content",
-   "z": 5,
-   "picture": "horizon_ptr",
-   "measure": "rpm",
-   "spring": {
-    "f": 8,
-    "z": 1
-   },
-   "table": [
-    [
-     0,
-     -129.6
-    ],
-    [
-     8000,
-     129.6
-    ]
-   ],
-   "x": 1420,
-   "y": 77,
-   "w": 40,
-   "h": 318,
-   "pivot": [
-    20,
-    318
-   ]
+   "z": 0,
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 720,
+   "toggle": "horizonPhoto=black"
   },
   {
    "id": "ring_l_w",
-   "toggle": "horizonRings=white",
    "type": "picture",
    "picture": "horizon_ring_l_w",
    "own": true,
@@ -147,11 +118,10 @@
    "x": 96,
    "y": 77,
    "w": 702,
-   "h": 593
+   "h": 634
   },
   {
    "id": "ring_r_w",
-   "toggle": "horizonRings=white",
    "type": "picture",
    "picture": "horizon_ring_r_w",
    "own": true,
@@ -160,11 +130,10 @@
    "x": 1122,
    "y": 77,
    "w": 702,
-   "h": 593
+   "h": 634
   },
   {
    "id": "needle_speed_w",
-   "toggle": "horizonRings=white",
    "type": "needle",
    "own": true,
    "class": "content",
@@ -185,18 +154,17 @@
      129.6
     ]
    ],
-   "x": 456,
+   "x": 454,
    "y": 77,
-   "w": 48,
+   "w": 52,
    "h": 318,
    "pivot": [
-    24,
+    26,
     318
    ]
   },
   {
    "id": "needle_rpm_w",
-   "toggle": "horizonRings=white",
    "type": "needle",
    "own": true,
    "class": "content",
@@ -217,134 +185,42 @@
      129.6
     ]
    ],
-   "x": 1416,
+   "x": 1414,
    "y": 77,
-   "w": 48,
+   "w": 52,
    "h": 318,
    "pivot": [
-    24,
+    26,
     318
    ]
   },
   {
-   "id": "tab",
+   "id": "glass",
    "type": "picture",
-   "picture": "horizon_tab",
+   "picture": "horizon_glass",
    "own": true,
    "class": "content",
    "z": 2,
-   "x": 604,
+   "x": 726,
    "y": 0,
-   "w": 712,
+   "w": 468,
    "h": 90
   },
   {
-   "id": "sweep_speed",
-   "type": "arc",
-   "class": "content",
-   "z": 4,
-   "measure": "speed",
-   "min": 0,
-   "max": 280,
-   "spring": {
-    "f": 8,
-    "z": 1
-   },
-   "start": 230.4,
-   "sweep": 259.2,
-   "width": 6,
-   "color": [
-    61,
-    139,
-    255
-   ],
-   "trackColor": [
-    0,
-    0,
-    0,
-    0
-   ],
-   "x": 268,
-   "y": 183,
-   "w": 424,
-   "h": 424,
-   "toggle": "horizonRings=silver"
-  },
-  {
-   "id": "sweep_rpm",
-   "type": "arc",
-   "class": "content",
-   "z": 4,
-   "measure": "rpm",
-   "min": 0,
-   "max": 8000,
-   "spring": {
-    "f": 8,
-    "z": 1
-   },
-   "start": 230.4,
-   "sweep": 259.2,
-   "width": 6,
-   "color": [
-    61,
-    139,
-    255
-   ],
-   "trackColor": [
-    0,
-    0,
-    0,
-    0
-   ],
-   "x": 1228,
-   "y": 183,
-   "w": 424,
-   "h": 424,
-   "toggle": "horizonRings=silver"
-  },
-  {
-   "id": "fuel",
-   "type": "arc",
-   "class": "content",
-   "z": 4,
-   "signal": "fuel",
-   "min": 0,
-   "max": 1,
-   "start": 249.37,
-   "sweep": 41.25,
-   "width": 8,
-   "color": [
-    61,
-    139,
-    255
-   ],
-   "trackColor": [
-    0,
-    0,
-    0,
-    0
-   ],
-   "x": 155,
-   "y": 70,
-   "w": 650,
-   "h": 650,
-   "toggle": "horizonRings=silver"
-  },
-  {
-   "id": "coolant",
+   "id": "cool_bar",
    "type": "arc",
    "class": "content",
    "z": 4,
    "signal": "coolant",
    "min": 50,
    "max": 130,
-   "start": 110.63,
-   "sweep": -41.25,
-   "width": 8,
+   "start": 201.6,
+   "sweep": -43.2,
+   "width": 12,
    "color": [
-    61,
-    139,
-    255
+    11,
+    12,
+    14
    ],
    "trackColor": [
     0,
@@ -352,27 +228,26 @@
     0,
     0
    ],
-   "x": 1115,
-   "y": 70,
-   "w": 650,
-   "h": 650,
-   "toggle": "horizonRings=silver"
+   "x": 233,
+   "y": 148,
+   "w": 494,
+   "h": 494
   },
   {
-   "id": "fuel_w",
+   "id": "fuel_bar",
    "type": "arc",
    "class": "content",
    "z": 4,
    "signal": "fuel",
    "min": 0,
    "max": 1,
-   "start": 249.37,
-   "sweep": 41.25,
-   "width": 8,
+   "start": 201.6,
+   "sweep": -43.2,
+   "width": 12,
    "color": [
-    236,
-    239,
-    243
+    11,
+    12,
+    14
    ],
    "trackColor": [
     0,
@@ -380,39 +255,10 @@
     0,
     0
    ],
-   "x": 155,
-   "y": 70,
-   "w": 650,
-   "h": 650,
-   "toggle": "horizonRings=white"
-  },
-  {
-   "id": "coolant_w",
-   "type": "arc",
-   "class": "content",
-   "z": 4,
-   "signal": "coolant",
-   "min": 50,
-   "max": 130,
-   "start": 110.63,
-   "sweep": -41.25,
-   "width": 8,
-   "color": [
-    236,
-    239,
-    243
-   ],
-   "trackColor": [
-    0,
-    0,
-    0,
-    0
-   ],
-   "x": 1115,
-   "y": 70,
-   "w": 650,
-   "h": 650,
-   "toggle": "horizonRings=white"
+   "x": 1193,
+   "y": 148,
+   "w": 494,
+   "h": 494
   },
   {
    "id": "limit_ring",
@@ -434,7 +280,7 @@
    "class": "content",
    "z": 5,
    "x": 437,
-   "y": 505,
+   "y": 467,
    "w": 86,
    "h": 86
   },
@@ -454,474 +300,9 @@
    ],
    "align": "center",
    "x": 449,
-   "y": 537,
+   "y": 499,
    "w": 62,
    "h": 24
-  },
-  {
-   "id": "speed",
-   "type": "text",
-   "class": "content",
-   "z": 6,
-   "conn": 1,
-   "text": "{{speed}}",
-   "font": "hz_speed",
-   "color": [
-    255,
-    255,
-    255,
-    255
-   ],
-   "align": "center",
-   "x": 280,
-   "y": 328,
-   "w": 400,
-   "h": 118,
-   "toggle": [
-    "horizonFont=classic",
-    "horizonRings=silver"
-   ]
-  },
-  {
-   "id": "range",
-   "type": "text",
-   "class": "content",
-   "z": 6,
-   "conn": 1,
-   "text": "{{range}}",
-   "font": "hz_range",
-   "color": [
-    255,
-    255,
-    255,
-    255
-   ],
-   "align": "center",
-   "x": 1280,
-   "y": 343,
-   "w": 320,
-   "h": 91,
-   "toggle": [
-    "horizonFont=classic",
-    "horizonRings=silver"
-   ]
-  },
-  {
-   "id": "gear",
-   "type": "text",
-   "class": "content",
-   "z": 6,
-   "conn": 1,
-   "text": "{{stageOrGear}}",
-   "font": "hz_gear",
-   "color": [
-    255,
-    255,
-    255,
-    255
-   ],
-   "align": "center",
-   "x": 1380,
-   "y": 529,
-   "w": 120,
-   "h": 46,
-   "toggle": "horizonFont=classic"
-  },
-  {
-   "id": "clock",
-   "type": "text",
-   "class": "content",
-   "z": 6,
-   "conn": 1,
-   "text": "{{time}}   |   {{ambientN}}°C",
-   "font": "hz_clock",
-   "color": [
-    223,
-    229,
-    238,
-    255
-   ],
-   "align": "center",
-   "x": 660,
-   "y": 11,
-   "w": 600,
-   "h": 43,
-   "toggle": [
-    "horizonFont=classic",
-    "horizonRings=silver"
-   ]
-  },
-  {
-   "id": "speed_outfit",
-   "type": "text",
-   "class": "content",
-   "z": 6,
-   "conn": 1,
-   "text": "{{speed}}",
-   "font": "hz_outfit_speed",
-   "color": [
-    255,
-    255,
-    255,
-    255
-   ],
-   "align": "center",
-   "x": 280,
-   "y": 327,
-   "w": 400,
-   "h": 120,
-   "toggle": [
-    "horizonFont=outfit",
-    "horizonRings=silver"
-   ]
-  },
-  {
-   "id": "range_outfit",
-   "type": "text",
-   "class": "content",
-   "z": 6,
-   "conn": 1,
-   "text": "{{range}}",
-   "font": "hz_outfit_range",
-   "color": [
-    255,
-    255,
-    255,
-    255
-   ],
-   "align": "center",
-   "x": 1280,
-   "y": 343,
-   "w": 320,
-   "h": 92,
-   "toggle": [
-    "horizonFont=outfit",
-    "horizonRings=silver"
-   ]
-  },
-  {
-   "id": "gear_outfit",
-   "type": "text",
-   "class": "content",
-   "z": 6,
-   "conn": 1,
-   "text": "{{stageOrGear}}",
-   "font": "hz_outfit_gear",
-   "color": [
-    255,
-    255,
-    255,
-    255
-   ],
-   "align": "center",
-   "x": 1380,
-   "y": 529,
-   "w": 120,
-   "h": 47,
-   "toggle": "horizonFont=outfit"
-  },
-  {
-   "id": "clock_outfit",
-   "type": "text",
-   "class": "content",
-   "z": 6,
-   "conn": 1,
-   "text": "{{time}}   |   {{ambientN}}°C",
-   "font": "hz_outfit_clock",
-   "color": [
-    223,
-    229,
-    238,
-    255
-   ],
-   "align": "center",
-   "x": 660,
-   "y": 13,
-   "w": 600,
-   "h": 43,
-   "toggle": [
-    "horizonFont=outfit",
-    "horizonRings=silver"
-   ]
-  },
-  {
-   "id": "speed_exo",
-   "type": "text",
-   "class": "content",
-   "z": 6,
-   "conn": 1,
-   "text": "{{speed}}",
-   "font": "hz_exo_speed",
-   "color": [
-    255,
-    255,
-    255,
-    255
-   ],
-   "align": "center",
-   "x": 280,
-   "y": 328,
-   "w": 400,
-   "h": 119,
-   "toggle": [
-    "horizonFont=exo",
-    "horizonRings=silver"
-   ]
-  },
-  {
-   "id": "range_exo",
-   "type": "text",
-   "class": "content",
-   "z": 6,
-   "conn": 1,
-   "text": "{{range}}",
-   "font": "hz_exo_range",
-   "color": [
-    255,
-    255,
-    255,
-    255
-   ],
-   "align": "center",
-   "x": 1280,
-   "y": 344,
-   "w": 320,
-   "h": 91,
-   "toggle": [
-    "horizonFont=exo",
-    "horizonRings=silver"
-   ]
-  },
-  {
-   "id": "gear_exo",
-   "type": "text",
-   "class": "content",
-   "z": 6,
-   "conn": 1,
-   "text": "{{stageOrGear}}",
-   "font": "hz_exo_gear",
-   "color": [
-    255,
-    255,
-    255,
-    255
-   ],
-   "align": "center",
-   "x": 1380,
-   "y": 529,
-   "w": 120,
-   "h": 47,
-   "toggle": "horizonFont=exo"
-  },
-  {
-   "id": "clock_exo",
-   "type": "text",
-   "class": "content",
-   "z": 6,
-   "conn": 1,
-   "text": "{{time}}   |   {{ambientN}}°C",
-   "font": "hz_exo_clock",
-   "color": [
-    223,
-    229,
-    238,
-    255
-   ],
-   "align": "center",
-   "x": 660,
-   "y": 13,
-   "w": 600,
-   "h": 45,
-   "toggle": [
-    "horizonFont=exo",
-    "horizonRings=silver"
-   ]
-  },
-  {
-   "id": "speed_redhat",
-   "type": "text",
-   "class": "content",
-   "z": 6,
-   "conn": 1,
-   "text": "{{speed}}",
-   "font": "hz_redhat_speed",
-   "color": [
-    255,
-    255,
-    255,
-    255
-   ],
-   "align": "center",
-   "x": 280,
-   "y": 326,
-   "w": 400,
-   "h": 121,
-   "toggle": [
-    "horizonFont=redhat",
-    "horizonRings=silver"
-   ]
-  },
-  {
-   "id": "range_redhat",
-   "type": "text",
-   "class": "content",
-   "z": 6,
-   "conn": 1,
-   "text": "{{range}}",
-   "font": "hz_redhat_range",
-   "color": [
-    255,
-    255,
-    255,
-    255
-   ],
-   "align": "center",
-   "x": 1280,
-   "y": 343,
-   "w": 320,
-   "h": 92,
-   "toggle": [
-    "horizonFont=redhat",
-    "horizonRings=silver"
-   ]
-  },
-  {
-   "id": "gear_redhat",
-   "type": "text",
-   "class": "content",
-   "z": 6,
-   "conn": 1,
-   "text": "{{stageOrGear}}",
-   "font": "hz_redhat_gear",
-   "color": [
-    255,
-    255,
-    255,
-    255
-   ],
-   "align": "center",
-   "x": 1380,
-   "y": 528,
-   "w": 120,
-   "h": 48,
-   "toggle": "horizonFont=redhat"
-  },
-  {
-   "id": "clock_redhat",
-   "type": "text",
-   "class": "content",
-   "z": 6,
-   "conn": 1,
-   "text": "{{time}}   |   {{ambientN}}°C",
-   "font": "hz_redhat_clock",
-   "color": [
-    223,
-    229,
-    238,
-    255
-   ],
-   "align": "center",
-   "x": 660,
-   "y": 16,
-   "w": 600,
-   "h": 43,
-   "toggle": [
-    "horizonFont=redhat",
-    "horizonRings=silver"
-   ]
-  },
-  {
-   "id": "speed_oxanium",
-   "type": "text",
-   "class": "content",
-   "z": 6,
-   "conn": 1,
-   "text": "{{speed}}",
-   "font": "hz_oxanium_speed",
-   "color": [
-    255,
-    255,
-    255,
-    255
-   ],
-   "align": "center",
-   "x": 280,
-   "y": 327,
-   "w": 400,
-   "h": 118,
-   "toggle": [
-    "horizonFont=oxanium",
-    "horizonRings=silver"
-   ]
-  },
-  {
-   "id": "range_oxanium",
-   "type": "text",
-   "class": "content",
-   "z": 6,
-   "conn": 1,
-   "text": "{{range}}",
-   "font": "hz_oxanium_range",
-   "color": [
-    255,
-    255,
-    255,
-    255
-   ],
-   "align": "center",
-   "x": 1280,
-   "y": 343,
-   "w": 320,
-   "h": 90,
-   "toggle": [
-    "horizonFont=oxanium",
-    "horizonRings=silver"
-   ]
-  },
-  {
-   "id": "gear_oxanium",
-   "type": "text",
-   "class": "content",
-   "z": 6,
-   "conn": 1,
-   "text": "{{stageOrGear}}",
-   "font": "hz_oxanium_gear",
-   "color": [
-    255,
-    255,
-    255,
-    255
-   ],
-   "align": "center",
-   "x": 1380,
-   "y": 529,
-   "w": 120,
-   "h": 46,
-   "toggle": "horizonFont=oxanium"
-  },
-  {
-   "id": "clock_oxanium",
-   "type": "text",
-   "class": "content",
-   "z": 6,
-   "conn": 1,
-   "text": "{{time}}   |   {{ambientN}}°C",
-   "font": "hz_oxanium_clock",
-   "color": [
-    223,
-    229,
-    238,
-    255
-   ],
-   "align": "center",
-   "x": 660,
-   "y": 14,
-   "w": 600,
-   "h": 45,
-   "toggle": [
-    "horizonFont=oxanium",
-    "horizonRings=silver"
-   ]
   },
   {
    "id": "speed_w",
@@ -939,19 +320,18 @@
    ],
    "align": "center",
    "x": 270,
-   "y": 357,
+   "y": 363,
    "w": 420,
-   "h": 77,
-   "toggle": "horizonRings=white"
+   "h": 65
   },
   {
-   "id": "range_w",
+   "id": "gearbig",
    "type": "text",
    "class": "content",
    "z": 6,
    "conn": 1,
-   "text": "{{range}}",
-   "font": "hz_kr_num",
+   "text": "{{stageOrGear}}",
+   "font": "hz_kr_gear",
    "color": [
     255,
     255,
@@ -959,20 +339,19 @@
     255
    ],
    "align": "center",
-   "x": 1230,
-   "y": 357,
-   "w": 420,
-   "h": 77,
-   "toggle": "horizonRings=white"
+   "x": 1320,
+   "y": 363,
+   "w": 240,
+   "h": 65
   },
   {
-   "id": "clock_w",
+   "id": "mode",
    "type": "text",
    "class": "content",
    "z": 6,
    "conn": 1,
-   "text": "{{time}}  |  {{ambientN}}°C",
-   "font": "hz_kr_clock",
+   "text": "{{mode}}",
+   "font": "hz_mode",
    "color": [
     223,
     229,
@@ -980,11 +359,102 @@
     255
    ],
    "align": "center",
-   "x": 660,
-   "y": 16,
-   "w": 600,
-   "h": 39,
-   "toggle": "horizonRings=white"
+   "x": 1240,
+   "y": 453,
+   "w": 400,
+   "h": 22
+  },
+  {
+   "id": "fuel_t",
+   "type": "text",
+   "class": "content",
+   "z": 6,
+   "conn": 1,
+   "text": "$ {{range}} km",
+   "font": "hz_bar",
+   "color": [
+    11,
+    12,
+    14,
+    255
+   ],
+   "align": "center",
+   "x": 1290,
+   "y": 594,
+   "w": 300,
+   "h": 29
+  },
+  {
+   "id": "cool_t",
+   "type": "text",
+   "class": "content",
+   "z": 6,
+   "conn": 1,
+   "text": "# {{coolant}}°C",
+   "font": "hz_bar",
+   "color": [
+    11,
+    12,
+    14,
+    255
+   ],
+   "align": "center",
+   "x": 330,
+   "y": 594,
+   "w": 300,
+   "h": 29
+  },
+  {
+   "id": "clockt_w",
+   "type": "text",
+   "class": "content",
+   "z": 6,
+   "conn": 1,
+   "text": "{{time}}",
+   "font": "hz_kr_clock",
+   "color": [
+    242,
+    244,
+    247,
+    255
+   ],
+   "align": "right",
+   "x": 744,
+   "y": 24,
+   "w": 200,
+   "h": 39
+  },
+  {
+   "id": "clocka_w",
+   "type": "text",
+   "class": "content",
+   "z": 6,
+   "conn": 1,
+   "text": "{{ambientN}}°C",
+   "font": "hz_kr_clock",
+   "color": [
+    242,
+    244,
+    247,
+    255
+   ],
+   "align": "left",
+   "x": 976,
+   "y": 24,
+   "w": 200,
+   "h": 39
+  },
+  {
+   "id": "mbadge",
+   "type": "picture",
+   "picture": "horizon_mbadge",
+   "own": true,
+   "class": "content",
+   "z": 3,
+   "x": 894,
+   "y": 610,
+   "w": 132,
+   "h": 60
   }
  ]
 }
