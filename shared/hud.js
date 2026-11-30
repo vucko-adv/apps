@@ -361,6 +361,11 @@ const CONN_LAYERS = 64;          // cluster-render's limit a client connection (
 // that go round it (above, left, right; _gearCut), a sheet's box never reaches over it (_plan, _steadySheets), and the
 // curtain is three pieces too. The window: x 1380-1460, y 660 down.
 const GEAR_LETTER = [1380, 660, 80, 60];
+// BMW's Auto Hold / parking brake lamp, top right (Zeiger 0.62.0, setting "holdLamp", a test): car photos (Nov 27 and
+// Nov 30 2026) show a black box about x 1848-1906, y 177-262 over every theme while Auto Hold holds the car, gone when
+// it is switched off. Taken to be the gear letter's case again, so this window is left open the same way (generous,
+// every edge a multiple of 4 so compressed pictures cut cleanly).
+const HOLD_LAMP = [1836, 160, 84, 116];
 const REBUILD_SOON_MS = 30;      // setting changes this close together make one rebuild (_rebuildSoon)
 const HOLD_Z = 200, HOLD_MAX_MS = 5000, HOLD_PX_FRAC = 0.96, HOLD_CONN_LAYERS = 64, HOLD_ALL_LAYERS = 90;
 const CURTAIN_CONN = 3, CURTAIN_Z = 90, CURTAIN_MAX_MS = 4000, CURTAIN_FADE_MS = 350, CURTAIN_LINE = [960, 360, 240, 3];
@@ -2555,7 +2560,7 @@ class HudApp {
         }
         const [w, h] = this.size;
         // round BMW's gear letter when it is left open (0.39.0): the pieces of the panel outside it
-        const g = this.gearWin, rects = g ? rectsOutside([0, 0, w, h], g) : [[0, 0, w, h]], refs = [];
+        const rects = (this.openWins || []).reduce((rs, g) => [].concat(...rs.map((r) => rectsOutside(r, g))), [[0, 0, w, h]]), refs = [];
         rects.forEach(([x, y, rw, rh]) => {
             const ref = c.effect({ fs: shaders.curtain, target: this.target, klass: 'content', z: CURTAIN_Z, x, y, w: rw, h: rh });
             if (!ref) return;
@@ -2703,8 +2708,7 @@ class HudApp {
             // the growth kept within the target, the sheet's own box never cut (a member past the edge stays whole)
             x0 = Math.min(s.x, Math.max(0, x0)); y0 = Math.min(s.y, Math.max(0, y0));
             x1 = Math.max(s.x + s.w, Math.min(W, x1)); y1 = Math.max(s.y + s.h, Math.min(H, y1));
-            const gw = this.gearWin;
-            if (gw && x0 < gw[0] + gw[2] && gw[0] < x1 && y0 < gw[1] + gw[3] && gw[1] < y1) return;     // never over the gear letter
+            if ((this.openWins || []).some((gw) => x0 < gw[0] + gw[2] && gw[0] < x1 && y0 < gw[1] + gw[3] && gw[1] < y1)) return;     // never over BMW's open windows
             s.x = x0; s.y = y0; s.w = x1 - x0; s.h = y1 - y0;
         });
     }
@@ -2884,8 +2888,9 @@ class HudApp {
         this.cut = this._stripCut();
         if (this.cut) layout = this._cutLayout(layout, this.cut);
         // BMW's gear letter left open (0.39.0): every widget over it cut in pieces round it
-        this.gearWin = this.target === 'panel' && this.setting('gearLetter') !== false ? GEAR_LETTER : null;
-        if (this.gearWin) layout = this._gearCut(layout, this.gearWin);
+        // ... and its Auto Hold lamp (0.62.0, HOLD_LAMP): the same, each window in turn
+        this.openWins = this.target !== 'panel' ? [] : [this.setting('gearLetter') !== false ? GEAR_LETTER : null, this.setting('holdLamp') !== false ? HOLD_LAMP : null].filter(Boolean);
+        this.openWins.forEach((g) => { layout = this._gearCut(layout, g); });
         this.assetFor = new Map();       // a compressed picture's asset, shared by its pieces: connection:picture -> ref
         this.patchFor = new Map();       // ... and its patch assets (0.52.0): connection:picture -> { idx, atl }
         const shown = layout.widgets.filter((w) => !(w.toggle && !this._toggleOn(w.toggle)) && !(w.themes && w.themes.indexOf(this.themeName) < 0));
@@ -3020,7 +3025,7 @@ class HudApp {
                 const s = plan[i];
                 if (s.kind !== 'sheet' || s.klass !== klass || s.z !== z || s.conn !== conn) continue;
                 const u = union(s, w);
-                if (this.gearWin && hit(u, { x: this.gearWin[0], y: this.gearWin[1], w: this.gearWin[2], h: this.gearWin[3] })) continue;
+                if ((this.openWins || []).some((g) => hit(u, { x: g[0], y: g[1], w: g[2], h: g[3] }))) continue;
                 const own = s.members.reduce((a, m) => a + m.w * m.h, 0) + w.w * w.h;
                 if (u.w * u.h <= maxPx && u.w * u.h <= waste * own) { sheet = s; box = u; }
             }

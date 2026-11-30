@@ -2,6 +2,10 @@
 
 Newest first. Dates are when the build was pushed.
 
+## Nov 30 2026
+
+- **Zeiger 0.62.0:** the small black box top right (car photos Nov 27 and 30: about x 1848-1906, y 177-262, over every theme while Auto Hold holds the car, gone when Auto Hold is switched off). Nobody upstream documents it (cluster-render 0.8.18, bimmer-lab, idrive7-custom checked); taken to be the gear letter's case again (BMW draws a black box when a layer's rect covers its lamp), so every theme now leaves `HOLD_LAMP` [1836, 160, 84, 116] open the same way: shared/hud.js `openWins` (the gear letter and this) replaces `gearWin`, `_gearCut` runs once a window, the curtain, the sheets and their growth go round both. Lab: "Leave BMW's Auto Hold lamp open" (`holdLamp`, on). Effects over the corner (Ember's rain, the calibration grid's labels) are left as they are, logged. Checked on the bench (every theme builds, nothing refused); not yet on a car.
+
 ## Nov 27 2026
 
 - **Zeiger 0.61.0:** Horizon after the user's first look in the car (the rings looked small and sat high): the photo zoomed 11 % and moved so the road's centre line runs down the middle of the cluster; the rings' radius 248 -> 294 and the band 64 -> 78, centred at y 395 so their body sits midway between the visible top edge (~36, under the hood) and the BMW gear row (~680); the side arcs' square boxes now end exactly at 720 (at y 416 the fuel arc ran off the display and the layout was refused). Scale numbers 22 -> 30 px, ticks longer; the big readouts' cap heights speed 92 -> 110, range 68 -> 82, gear 32 -> 36; the limit sign 27 -> 31 px. The gear is one glyph centred in the rev ring's opening (the user: no "D3"): the new `{{stageOrGear}}` (shared/hud.js) is P R N, D or S, and the gear's number in manual (M); the hz_*_gnum fonts are gone.
