@@ -103,7 +103,7 @@ const CUSTOM = {
     // 0.51.0: Dark Moon, Mist and Underpass in one theme, the photo a switch; the font and the bottom middle as Ember's
     dark_moon: { key: 'darkMoon', rows: [['Font', 'Font', 'the speed and the selector letter'], ['Mid', 'Bottom middle', 'the clock or the M badge'], ['Photo', 'Photo', 'Dark Moon, Mist or Underpass']], switch: 'Photo', switchLabel: 'Photo' },
     // 0.60.0: Horizon's big readouts and clock in one of five fonts (Barlow, the default, and four new ones)
-    horizon: { key: 'horizon', rows: [['Font', 'Font', 'the speed, range, gear and clock']] },
+    horizon: { key: 'horizon', rows: [['Font', 'Font', 'the speed, range, gear and clock'], ['Rings', 'Rings', 'silver with blue sweeps, or white with black numbers']] },
     // 0.49.0: the rev counter's face, pearl or black (lit as the side dials)
     concours: { key: 'concours', rows: [['Face', 'Middle dial', 'pearl, or dark green as the others'], ['Mids', 'Small speed numbers', '30, 90, 150 .. on the speedometer'], ['Left', 'Left dial', 'turbo, oil and fuel, or an analog clock']] },   // (0.50.13: no night look, no Lighting)
     // 0.50.4: Vintage Green and Vintage Cyan in one theme, the colour a switch

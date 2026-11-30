@@ -2,8 +2,8 @@
   "id": "zeiger",
   "title": "Zeiger",
   "description": "Zeiger is in beta: custom themes for the BMW instrument cluster, from 80s LCD dashes to photo themes. A hobby project by an enthusiast, made to make every drive a little nicer and to give back to the community that keeps custom iDrive apps going. Not made by or connected with BMW. Improved all the time.",
-  "whatsNew": "Horizon's fuel and coolant gauges draw whole again (in the car only their ends showed). Also from 0.62.0: the themes leave the top-right corner open, to keep away the small black box that comes while Auto Hold holds the car (Lab: Leave BMW's Auto Hold lamp open).",
-  "version": "0.62.1",
+  "whatsNew": "Horizon has a second look: Customise, Rings, White. White rings with bold black numbers, the speed and the range in the same bold face, a red pointer and a slim red zone; the silver rings stay as they were.",
+  "version": "0.63.0",
   "vendor": "custom",
   "loggingId": "OAZG",
   "maxDiskUsage": 67108864,
@@ -1003,6 +1003,22 @@
         [
           "oxanium",
           "Oxanium"
+        ]
+      ]
+    },
+    {
+      "key": "horizonRings",
+      "label": "Horizon: rings",
+      "type": "choice",
+      "default": "silver",
+      "options": [
+        [
+          "silver",
+          "Silver"
+        ],
+        [
+          "white",
+          "White"
         ]
       ]
     },
