@@ -4,6 +4,7 @@ Newest first. Dates are when the build was pushed.
 
 ## Nov 30 2026
 
+- **Zeiger 0.62.1:** Horizon's fuel and coolant arcs (radius 320) showed in the car only as their round ends, a dot at E / C and a dash at the level (photo Nov 30). The arc shader (shared/shaders.js ARC, mediump) squared the pixel's distance from the centre, over mediump's 65504 past a radius of ~250 px, so the stroke's body overflowed; it now scales the point down before `length`. The rings' sweeps (radius 214) were under the limit. The bench's desktop GPU computes in high precision, so it never showed.
 - **Zeiger 0.62.0:** the small black box top right (car photos Nov 27 and 30: about x 1848-1906, y 177-262, over every theme while Auto Hold holds the car, gone when Auto Hold is switched off). Nobody upstream documents it (cluster-render 0.8.18, bimmer-lab, idrive7-custom checked); taken to be the gear letter's case again (BMW draws a black box when a layer's rect covers its lamp), so every theme now leaves `HOLD_LAMP` [1836, 160, 84, 116] open the same way: shared/hud.js `openWins` (the gear letter and this) replaces `gearWin`, `_gearCut` runs once a window, the curtain, the sheets and their growth go round both. Lab: "Leave BMW's Auto Hold lamp open" (`holdLamp`, on). Effects over the corner (Ember's rain, the calibration grid's labels) are left as they are, logged. Checked on the bench (every theme builds, nothing refused); not yet on a car.
 
 ## Nov 27 2026

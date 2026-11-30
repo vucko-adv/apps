@@ -82,7 +82,9 @@ const float PI = 3.14159265359;
 float arcDist(vec2 p, float r, float a0, float s) {
     float a = atan(p.x, p.y);           // clockwise from 12 o'clock, -PI..PI
     float rel = mod(a - a0 + 4.0 * PI, 2.0 * PI);
-    if (rel <= s) return abs(length(p) - r);
+    // length(p) scaled down first: mediump tops out at 65504, so a radius over ~250 px squared overflowed and the
+    // stroke vanished but for its round ends (Horizon's fuel and coolant arcs, r 320, car photo Nov 30 2026)
+    if (rel <= s) return abs(length(p * (1.0 / 256.0)) * 256.0 - r);
     vec2 e0 = r * vec2(sin(a0), cos(a0));
     vec2 e1 = r * vec2(sin(a0 + s), cos(a0 + s));
     return min(length(p - e0), length(p - e1));   // round end caps
