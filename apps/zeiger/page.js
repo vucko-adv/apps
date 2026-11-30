@@ -132,7 +132,7 @@ const CREDITS = [
     'Zeiger by vucko-adv. Every theme is drawn by vucko-adv.',
     'MGU App Kit by cauliflowermossgrape (MIT).',
     'cluster-render client by Robert Nisipeanu (MPL 2.0).',
-    'Fonts: Barlow, Michroma, Inter Tight, Jost, Saira, Outfit, Exo 2, Red Hat Display, Oxanium (SIL Open Font License).',
+    'Fonts: Barlow, Michroma, Inter Tight, Jost, Saira, Outfit, Exo 2, Red Hat Display, Oxanium, Krona One (SIL Open Font License).',
     'Horizon\'s photo: Daniel Day Media on Unsplash (Unsplash License). Details: NOTICE.',
 ];
 
