@@ -60,6 +60,8 @@ A sunrise seen from orbit, drawn in code by `cluster-design/darkmoon/build.html`
 
 ## Corsa (0.73.0)
 
+**0.76.1**: the fuel pointer (`consNow`) from the engine unit's fuel rate (hud.js `FUEL_RATE`, read every second while shown): l/100 km while moving, l/h standing.
+
 **0.76.0**: the two right rings are each a Customise pick (`corsaRing1`, `corsaRing2`; build.html RING_SLOTS, RING_KINDS): power, torque, average speed, fuel (`consNow` pointer, `consAvg` number), G-force (`gLong` pointer from -1 to 1 g, a `gmeter` in the middle), tyres (`{{tyreP:..}}` on the band) or boost; each kind's face one ETC2 picture (`corsa_ring_<kind>`, power and torque one per scale end) placed at either ring.
 
 **0.74.0** (after the first car test): the speed back in the rev counter's middle (with its red line and KM/H), the gear and the drive mode in the speedometer's (build.html SPEED_MID). the shift light is a `ringtint` `"zoom": true`: solid colour fills the band from its inner edge out to the bezel, yellow through orange over the yellow zone, then red over it from the red zone's start to ZOOM_RED_SPAN (750) rpm past it (the calm tint read pink). The bottom line is 42 px lower (BOT_Y 662), in two pieces (bottom_l, bottom_r) with BMW's gear letter window between them. A diesel layout `corsa_diesel` (to 6000, red numbers from 5000; pictures `corsa_d_ring_t_*`). The power and torque scale ends are kept in engine.json `ends`, move only when the learned peak clearly leaves them, and show at the next stop: in 0.73 a peak near a scale end flipped it back and forth, each flip a rebuild (the blinking in the car).

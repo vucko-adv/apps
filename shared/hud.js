@@ -613,6 +613,15 @@ const HV_SOC = { ecu: 0x07, did: 'DDBC', bytes: 2, at: 0, factor: 0.1, offset: 0
 // gauge falls back to litres / the "tankLitres" setting.
 const FUEL_OBD = { obd: '2F', bytes: 1, at: 0, factor: 100 / 255, offset: 0, min: 0, max: 100, timeoutMs: 1000 };
 const FUEL_EVERY_MS = 10000, FUEL_RETRY_MS = 300000, FUEL_STALE_MS = 60000;
+// (0.76.1) The fuel rate from the engine unit, l/h, for the consumption now (Corsa's fuel ring): ResetLogic
+// currentConsumption gave the needle nothing in the car (Dec 2 2026). The candidates and scales as Redline's fuel.js
+// (UDS 5656 ml/s, OBD 5E, UDS 4521 kg/h over petrol's density), the first that answers wins; every second while shown.
+const FUEL_RATE = [
+    { did: '5656', bytes: 2, at: 0, factor: 0.00119209 * 3.6, offset: 0, min: 0, max: 150, timeoutMs: 800 },
+    { obd: '5E', bytes: 2, at: 0, factor: 0.05, offset: 0, min: 0, max: 150, timeoutMs: 800 },
+    { did: '4521', bytes: 2, at: 0, factor: 0.1 / 0.745, offset: 0, min: 0, max: 150, timeoutMs: 800 },
+];
+const RATE_EVERY_MS = 1000, RATE_RETRY_MS = 60000, RATE_STALE_MS = 3000, RATE_TAU_MS = 2000;
 const HV_EVERY_MS = 5000, HV_RETRY_MS = 60000, HV_STALE_MS = 20000;
 // BMW's speed scale: even steps to 120 mph (180 km/h), then wider ones to 200 mph (320 km/h)
 const SPEED_SCALE = { us: [0, 20, 40, 60, 80, 100, 120, 160, 200], metric: [0, 30, 60, 90, 120, 150, 180, 250, 320] };
@@ -928,6 +937,7 @@ class HudApp {
         this.needsIntake = /intake/.test(j);
         this.needsHv = /hvSoc/.test(j);
         this.needsFuel = /fuel/i.test(j);
+        this.needsRate = /consNow/.test(j);
     }
     /** A sensor's value now, as its slot shows it ('--' without one). */
     sensorValue(sn) { return sn ? this._token(sn.tok) : '--'; }
@@ -1340,7 +1350,7 @@ class HudApp {
         const dme = this.config.dme;
         const hasBoost = !!(dme && Array.isArray(dme.boost) && dme.boost.length);
         const hasIntake = !!(dme && Array.isArray(dme.intake) && dme.intake.length);
-        let rd = null, busy = false, baro = 101.3, baroAt = 0, intakeAsk = 0, hvAsk = 0, hvMiss = 0, fuelAsk = 0, fuelMiss = 0;
+        let rd = null, busy = false, baro = 101.3, baroAt = 0, intakeAsk = 0, hvAsk = 0, hvMiss = 0, fuelAsk = 0, fuelMiss = 0, rateAsk = 0, rateMiss = 0;
         try {
             // the kit's read-only link: anything but a read (22 / OBD 01) is refused before it leaves the head unit.
             // silentAfter Infinity: never skip a unit that stopped answering; the retry timers below pace that.
@@ -1357,9 +1367,23 @@ class HudApp {
             const wantIntake = hasIntake && this.needsIntake && now - intakeAsk >= 2000;   // a temperature: every 2 s is plenty
             const wantHv = this.needsHv && now - hvAsk >= (hvMiss >= 3 ? HV_RETRY_MS : HV_EVERY_MS);
             const wantFuel = this.needsFuel && now - fuelAsk >= (fuelMiss >= 3 ? FUEL_RETRY_MS : FUEL_EVERY_MS);
-            if (busy || this.car.data().demo || (!wantBoost && !wantIntake && !wantHv && !wantFuel)) return;
+            const wantRate = this.needsRate && now - rateAsk >= (rateMiss >= 3 ? RATE_RETRY_MS : RATE_EVERY_MS);
+            if (busy || this.car.data().demo || (!wantBoost && !wantIntake && !wantHv && !wantFuel && !wantRate)) return;
             busy = true;
             (async () => {
+                if (wantRate) {
+                    rateAsk = now;
+                    const v = await rd.value('fuelRate', FUEL_RATE);
+                    if (isNum(v)) {
+                        const t = Date.now(), dt = t - (this.rateAt || 0);
+                        if (rateMiss >= 3 || !isNum(this.rateLph)) this.log.info('fuel rate: ' + v.toFixed(2) + ' l/h from the engine unit');
+                        // smoothed (about 2 s) so the needle doesn't twitch; a long gap starts again
+                        this.rateLph = isNum(this.rateLph) && dt < 5000 ? this.rateLph + (v - this.rateLph) * (1 - Math.exp(-dt / RATE_TAU_MS)) : v;
+                        this.rateAt = t; rateMiss = 0;
+                    } else if (++rateMiss === 3) {
+                        this.log.info('fuel rate: the engine unit gives none (5656, OBD 5E, 4521); asked once a minute');
+                    }
+                }
                 if (wantFuel) {
                     fuelAsk = now;
                     const v = await rd.read(FUEL_OBD);
@@ -2229,6 +2253,11 @@ class HudApp {
         // the consumption now: a number, or the first number in the car's message; 0.1 l/100 km (a guess: KombiIF's
         // average's scale); past 99 l/100 km, or none: the average instead
         if (name === 'consNow') {
+            // (0.76.1) first the engine unit's fuel rate: l/100 km while moving, the l/h itself under 5 km/h (idle)
+            if (isNum(this.rateLph) && Date.now() - this.rateAt < RATE_STALE_MS) {
+                const kmh = this._raw('speed');
+                return Math.min(99, isNum(kmh) && kmh >= 5 ? this.rateLph / kmh * 100 : this.rateLph);
+            }
             const d = this.cdata && this.cdata.consNow, v = d ? d.v : null;
             const n = isNum(v) ? v : v && typeof v === 'object' ? Object.keys(v).map((k) => v[k]).find((x) => isNum(x)) : null;
             if (isNum(n) && n >= 0 && n / 10 <= 99) return n / 10;
