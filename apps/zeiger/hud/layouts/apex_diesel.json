@@ -49,13 +49,12 @@
    "id": "face1_clean",
    "type": "picture",
    "picture": "apex_diesel_face1",
-   "own": false,
    "class": "content",
    "z": 1,
    "x": 240,
-   "y": 63,
+   "y": 60,
    "w": 1440,
-   "h": 137,
+   "h": 140,
    "toggle": [
     "apexStyle=clean"
    ]
@@ -64,7 +63,6 @@
    "id": "face1_sport",
    "type": "picture",
    "picture": "apex_sport_diesel_face1",
-   "own": false,
    "class": "content",
    "z": 1,
    "x": 240,
@@ -79,13 +77,12 @@
    "id": "face2_clean",
    "type": "picture",
    "picture": "apex_diesel_face2",
-   "own": false,
    "class": "content",
    "z": 2,
    "x": 109,
-   "y": 147,
-   "w": 131,
-   "h": 173,
+   "y": 144,
+   "w": 132,
+   "h": 176,
    "toggle": [
     "apexStyle=clean"
    ]
@@ -94,13 +91,12 @@
    "id": "face2_sport",
    "type": "picture",
    "picture": "apex_sport_diesel_face2",
-   "own": false,
    "class": "content",
    "z": 2,
    "x": 109,
-   "y": 135,
-   "w": 131,
-   "h": 185,
+   "y": 132,
+   "w": 132,
+   "h": 188,
    "toggle": [
     "apexStyle=sport"
    ]
@@ -109,13 +105,12 @@
    "id": "face3_clean",
    "type": "picture",
    "picture": "apex_diesel_face3",
-   "own": false,
    "class": "content",
    "z": 3,
    "x": 1680,
-   "y": 147,
-   "w": 134,
-   "h": 206,
+   "y": 145,
+   "w": 136,
+   "h": 208,
    "toggle": [
     "apexStyle=clean"
    ]
@@ -124,13 +119,12 @@
    "id": "face3_sport",
    "type": "picture",
    "picture": "apex_sport_diesel_face3",
-   "own": false,
    "class": "content",
    "z": 3,
    "x": 1680,
-   "y": 135,
-   "w": 134,
-   "h": 218,
+   "y": 133,
+   "w": 136,
+   "h": 220,
    "toggle": [
     "apexStyle=sport"
    ]
@@ -139,13 +133,12 @@
    "id": "face4_clean",
    "type": "picture",
    "picture": "apex_diesel_face4",
-   "own": false,
    "class": "content",
    "z": 4,
    "x": 1198,
-   "y": 461,
-   "w": 289,
-   "h": 2,
+   "y": 459,
+   "w": 292,
+   "h": 4,
    "toggle": [
     "apexStyle=clean"
    ]
@@ -154,13 +147,12 @@
    "id": "face4_sport",
    "type": "picture",
    "picture": "apex_sport_diesel_face4",
-   "own": false,
    "class": "content",
    "z": 4,
    "x": 1198,
-   "y": 461,
-   "w": 27,
-   "h": 2,
+   "y": 459,
+   "w": 28,
+   "h": 4,
    "toggle": [
     "apexStyle=sport"
    ]
@@ -169,13 +161,12 @@
    "id": "face5_clean",
    "type": "picture",
    "picture": "apex_diesel_face5",
-   "own": false,
    "class": "content",
    "z": 5,
    "x": 294,
-   "y": 497,
-   "w": 906,
-   "h": 62,
+   "y": 495,
+   "w": 908,
+   "h": 64,
    "toggle": [
     "apexStyle=clean"
    ]
@@ -184,12 +175,11 @@
    "id": "face5_sport",
    "type": "picture",
    "picture": "apex_sport_diesel_face5",
-   "own": false,
    "class": "content",
    "z": 5,
    "x": 1440,
    "y": 461,
-   "w": 186,
+   "w": 188,
    "h": 72,
    "toggle": [
     "apexStyle=sport"
@@ -199,13 +189,12 @@
    "id": "face6_clean",
    "type": "picture",
    "picture": "apex_diesel_face6",
-   "own": false,
    "class": "content",
    "z": 6,
    "x": 1200,
-   "y": 497,
-   "w": 426,
-   "h": 62,
+   "y": 495,
+   "w": 428,
+   "h": 64,
    "toggle": [
     "apexStyle=clean"
    ]
@@ -214,13 +203,12 @@
    "id": "face6_sport",
    "type": "picture",
    "picture": "apex_sport_diesel_face6",
-   "own": false,
    "class": "content",
    "z": 6,
    "x": 294,
-   "y": 483,
-   "w": 1146,
-   "h": 90,
+   "y": 481,
+   "w": 1148,
+   "h": 92,
    "toggle": [
     "apexStyle=sport"
    ]
@@ -229,13 +217,12 @@
    "id": "face7_clean",
    "type": "picture",
    "picture": "apex_diesel_face7",
-   "own": false,
    "class": "content",
    "z": 7,
    "x": 113,
-   "y": 602,
-   "w": 1694,
-   "h": 59,
+   "y": 601,
+   "w": 1696,
+   "h": 60,
    "toggle": [
     "apexStyle=clean"
    ]
@@ -244,13 +231,12 @@
    "id": "face7_sport",
    "type": "picture",
    "picture": "apex_sport_diesel_face7",
-   "own": false,
    "class": "content",
    "z": 7,
    "x": 113,
-   "y": 602,
-   "w": 1694,
-   "h": 62,
+   "y": 600,
+   "w": 1696,
+   "h": 64,
    "toggle": [
     "apexStyle=sport"
    ]

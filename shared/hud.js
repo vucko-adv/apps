@@ -2722,7 +2722,8 @@ class HudApp {
      *  all sent again in _create); else null. */
     _ownKey(w, conn, cut) {
         if (w.type !== 'picture' && w.type !== 'fill' && w.type !== 'bandflash') return null;
-        if (w.type === 'picture') { const p = pictures.get(w.picture); if (p && p.etc) return null; }   // its asset goes with it
+        // a compressed one (0.72): kept with its asset (assetAdopt, _create); a patched one's assets still go with it
+        if (w.type === 'picture') { const p = pictures.get(w.picture); if (p && p.etc && (p.patch || this.noEtc)) return null; }
         return [conn, w.class || 'content', w.z || 0, w.x, w.y, w.w, w.h, w.type, w.picture || '', w.stretch ? 1 : 0, w.pixelShift || 0, cut ? 1 : 0, w.crop ? w.crop.join(',') : ''].join('|');
     }
 
@@ -2796,7 +2797,7 @@ class HudApp {
         old.assets = [];
         this.widgets.forEach((x) => {
             if (!x.sheet && x.ref && x.c) old.own.push({ w: x.w, c: x.c, ci: x.ci, ref: x.ref });
-            if (x.asset && x.c) old.assets.push({ c: x.c, ci: x.ci, ref: x.asset });
+            if (x.asset && x.c) old.assets.push({ c: x.c, ci: x.ci, ref: x.asset, ak: x.ci + ':' + x.w.picture, patch: !!x.patchAssets });
             if (x.patchAssets && x.c) x.patchAssets.forEach((r) => old.assets.push({ c: x.c, ci: x.ci, ref: r }));
         });
         this.oldPending = old;
@@ -2979,6 +2980,25 @@ class HudApp {
             }
         }
         this.zLift = hold ? HOLD_Z : 0;
+        // (0.72) a compressed picture the new layout shows again on the same connection: its asset stays on the cluster
+        // and the new layer samples it, nothing sent again. A Customise pick (Horizon's background, Concours's face) then
+        // only sends what changed; before, every ETC2 picture went with its layer and came back whole (_ownKey). The
+        // first widget to use it owns it from then on (x.asset: dropped with it, or kept again the same way)
+        this.assetAdopt = new Map();
+        if (!this.noEtc) {
+            const want = {};
+            plan.forEach((e) => {
+                if (e.kind !== 'layer' || e.w.type !== 'picture') return;
+                const p = pictures.get(e.w.picture);
+                if (p && p.etc && !p.patch) want[e.conn + ':' + e.w.picture] = true;
+            });
+            old.assets = (old.assets || []).filter((a) => {
+                if (!a.ak || a.patch || !want[a.ak] || this.assetFor.has(a.ak) || a.c !== this.clients[a.ci]) return true;
+                this.assetFor.set(a.ak, a.ref);
+                this.assetAdopt.set(a.ak, a);
+                return false;
+            });
+        }
         if (hold) {
             this.held = { old, at: Date.now() };
             this.oldPending = null;
@@ -2998,6 +3018,9 @@ class HudApp {
         this.keep = null;
         this.keepOwn.forEach((o) => o.c.drop(o.ref));
         this.keepOwn = null;
+        // an asset kept for the new layout that no widget took after all (its layer refused): it goes now
+        this.assetAdopt.forEach((a, ak) => { this.assetFor.delete(ak); this._guard('asset drop', () => a.c.drop(a.ref)); });
+        this.assetAdopt = null;
         this.plan = plan;
         pictures.keepOnly(shown.filter((w) => w.picture).map((w) => w.picture));   // only this layout's stay decoded
         bytes -= this.keptBytes;
@@ -3269,7 +3292,7 @@ class HudApp {
 
     /** A widget: on its own layer (sheet null: an effect, or an image widget with "own": true), or a member of a sheet. */
     _create(w, sheet, asText) {
-        let ref, c, keptOwn = false, tfont = null, etc = null, assetRef = 0, usedAsset = 0, usedPatch = null, madePatch = null, decoded = false;
+        let ref, c, keptOwn = false, tfont = null, etc = null, assetRef = 0, usedAsset = 0, usedPatch = null, madePatch = null, decoded = false, adopted = false, ak = null;
         if (sheet) { ref = sheet.ref; c = sheet.c; }
         else {
             c = this._clientAt(this._connOf(w));
@@ -3279,7 +3302,8 @@ class HudApp {
             // a compressed picture (0.38.0): an ETC2 asset, drawn by an effect layer that samples it (shaders.js TEXPIC)
             const ep = w.type === 'picture' && !this.noEtc ? pictures.get(w.picture) : null;
             etc = ep && ep.etc ? ep : null;
-            const ak = etc ? this._connOf(w) + ':' + w.picture : null, shared = ak && this.assetFor ? this.assetFor.get(ak) : 0;
+            ak = etc ? this._connOf(w) + ':' + w.picture : null;
+            const shared = ak && this.assetFor ? this.assetFor.get(ak) : 0;
             // the layout before had this very layer (_keepableOwn): it stays, a picture's pixels with it
             const ok = this.keepOwn ? this._ownKey(w, this._connOf(w), !!this.cut) : null, was = ok ? this.keepOwn.get(ok) : null;
             if (asText) {
@@ -3287,12 +3311,18 @@ class HudApp {
                 tfont = this._tfont(w.font, this._connOf(w));
                 ref = c.text(Object.assign({ font: tfont.ref, max: TEXT_MAX_GLYPHS, align: w.align || 'left', spacing: w.spacing || 0,
                     size: tfont.size, color: rgba(color(this.theme, w.color || 'fg')), text: '' }, base));
-            } else if (was && was.c === c) {
+            } else if (was && was.c === c && (!etc || shared)) {
                 this.keepOwn.delete(ok); ref = was.ref; keptOwn = true;
                 if (was.state) this.layerStates.set(was.ci + ':' + ref, was.state);
+                // (0.72) a compressed picture's layer kept: its asset (kept too, assetAdopt) stays bound to it
+                if (etc) { usedAsset = shared; if (this.assetAdopt && this.assetAdopt.has(ak)) { adopted = true; this.assetAdopt.delete(ak); } }
             } else if (etc) {
                 // the pieces of one picture (round BMW's gear letter) sample one asset, made by the first
-                if (shared) { usedAsset = shared; usedPatch = this.patchFor && this.patchFor.get(ak) || null; }
+                if (shared) {
+                    usedAsset = shared; usedPatch = this.patchFor && this.patchFor.get(ak) || null;
+                    // (0.72) the layout before's asset, kept (assetAdopt): this widget owns it now
+                    if (this.assetAdopt && this.assetAdopt.has(ak)) { adopted = true; this.assetAdopt.delete(ak); }
+                }
                 else {
                     assetRef = c.asset({ target: this.target, format: etc.format, w: etc.tw || etc.w, h: etc.th || etc.h, sampling: w.stretch ? 'bilinear' : 'nearest' });
                     usedAsset = assetRef;
@@ -3325,7 +3355,8 @@ class HudApp {
         // x.asset: the asset this widget made (dropped with it); a piece using another's has x.texRef only
         if (assetRef) { x.asset = assetRef; c.pixels(assetRef, null, etc.etc); }
         if (madePatch) { x.patchAssets = [madePatch.idx, madePatch.atl]; c.pixels(madePatch.idx, null, etc.patch.index); c.pixels(madePatch.atl, null, etc.patch.atlas); }
-        if (usedAsset) { x.texRef = usedAsset; c.bind(ref, 'u_tex', usedAsset); }
+        if (adopted) x.asset = usedAsset;
+        if (usedAsset) { x.texRef = usedAsset; if (!keptOwn) c.bind(ref, 'u_tex', usedAsset); }
         if (usedPatch) { x.patch = usedPatch; c.bind(ref, 'u_idx', usedPatch.idx); c.bind(ref, 'u_atl', usedPatch.atl); }
         if (decoded) x.decoded = true;
         const t = this.theme;

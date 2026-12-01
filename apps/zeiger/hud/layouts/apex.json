@@ -48,13 +48,12 @@
    "id": "face1_clean",
    "type": "picture",
    "picture": "apex_face1",
-   "own": false,
    "class": "content",
    "z": 1,
    "x": 109,
-   "y": 63,
-   "w": 371,
-   "h": 257,
+   "y": 60,
+   "w": 372,
+   "h": 260,
    "toggle": [
     "apexStyle=clean"
    ]
@@ -63,13 +62,12 @@
    "id": "face1_sport",
    "type": "picture",
    "picture": "apex_sport_face1",
-   "own": false,
    "class": "content",
    "z": 1,
    "x": 240,
-   "y": 52,
+   "y": 51,
    "w": 240,
-   "h": 171,
+   "h": 172,
    "toggle": [
     "apexStyle=sport"
    ]
@@ -78,13 +76,12 @@
    "id": "face2_clean",
    "type": "picture",
    "picture": "apex_face2",
-   "own": false,
    "class": "content",
    "z": 2,
    "x": 480,
-   "y": 63,
+   "y": 62,
    "w": 960,
-   "h": 115,
+   "h": 116,
    "toggle": [
     "apexStyle=clean"
    ]
@@ -93,13 +90,12 @@
    "id": "face2_sport",
    "type": "picture",
    "picture": "apex_sport_face2",
-   "own": false,
    "class": "content",
    "z": 2,
    "x": 480,
-   "y": 52,
+   "y": 50,
    "w": 960,
-   "h": 126,
+   "h": 128,
    "toggle": [
     "apexStyle=sport"
    ]
@@ -108,7 +104,6 @@
    "id": "face3_clean",
    "type": "picture",
    "picture": "apex_face3",
-   "own": false,
    "class": "content",
    "z": 3,
    "x": 1440,
@@ -123,13 +118,12 @@
    "id": "face3_sport",
    "type": "picture",
    "picture": "apex_sport_face3",
-   "own": false,
    "class": "content",
    "z": 3,
    "x": 1440,
-   "y": 52,
+   "y": 51,
    "w": 240,
-   "h": 171,
+   "h": 172,
    "toggle": [
     "apexStyle=sport"
    ]
@@ -138,13 +132,12 @@
    "id": "face4_clean",
    "type": "picture",
    "picture": "apex_face4",
-   "own": false,
    "class": "content",
    "z": 4,
    "x": 1680,
-   "y": 154,
-   "w": 134,
-   "h": 199,
+   "y": 153,
+   "w": 136,
+   "h": 200,
    "toggle": [
     "apexStyle=clean"
    ]
@@ -153,13 +146,12 @@
    "id": "face4_sport",
    "type": "picture",
    "picture": "apex_sport_face4",
-   "own": false,
    "class": "content",
    "z": 4,
    "x": 109,
-   "y": 142,
-   "w": 131,
-   "h": 178,
+   "y": 140,
+   "w": 132,
+   "h": 180,
    "toggle": [
     "apexStyle=sport"
    ]
@@ -168,13 +160,12 @@
    "id": "face5_clean",
    "type": "picture",
    "picture": "apex_face5",
-   "own": false,
    "class": "content",
    "z": 5,
    "x": 1198,
-   "y": 461,
-   "w": 289,
-   "h": 2,
+   "y": 459,
+   "w": 292,
+   "h": 4,
    "toggle": [
     "apexStyle=clean"
    ]
@@ -183,13 +174,12 @@
    "id": "face5_sport",
    "type": "picture",
    "picture": "apex_sport_face5",
-   "own": false,
    "class": "content",
    "z": 5,
    "x": 1680,
-   "y": 142,
-   "w": 134,
-   "h": 211,
+   "y": 141,
+   "w": 136,
+   "h": 212,
    "toggle": [
     "apexStyle=sport"
    ]
@@ -198,13 +188,12 @@
    "id": "face6_clean",
    "type": "picture",
    "picture": "apex_face6",
-   "own": false,
    "class": "content",
    "z": 6,
    "x": 294,
-   "y": 497,
+   "y": 495,
    "w": 1332,
-   "h": 62,
+   "h": 64,
    "toggle": [
     "apexStyle=clean"
    ]
@@ -213,7 +202,6 @@
    "id": "face6_sport",
    "type": "picture",
    "picture": "apex_sport_face6",
-   "own": false,
    "class": "content",
    "z": 6,
    "x": 294,
@@ -228,13 +216,12 @@
    "id": "face7_clean",
    "type": "picture",
    "picture": "apex_face7",
-   "own": false,
    "class": "content",
    "z": 7,
    "x": 113,
-   "y": 602,
-   "w": 1694,
-   "h": 59,
+   "y": 601,
+   "w": 1696,
+   "h": 60,
    "toggle": [
     "apexStyle=clean"
    ]
@@ -243,13 +230,12 @@
    "id": "face7_sport",
    "type": "picture",
    "picture": "apex_sport_face7",
-   "own": false,
    "class": "content",
    "z": 7,
    "x": 113,
-   "y": 602,
-   "w": 1694,
-   "h": 62,
+   "y": 600,
+   "w": 1696,
+   "h": 64,
    "toggle": [
     "apexStyle=sport"
    ]

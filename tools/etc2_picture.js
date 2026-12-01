@@ -37,8 +37,15 @@ let rgba = zlib.inflateSync(Buffer.from(src.z, 'base64'));
 if (rgba.length !== src.w * src.h * 4) throw new Error(name + ': not ' + src.w + 'x' + src.h + ' RGBA');
 let note = '';
 // ETC2 is 4x4 blocks: a height that isn't gets see-through rows on top (the layout's widget must then start that many
-// rows higher and be that much taller: said below); a width that isn't is refused
-if (src.w % 4) throw new Error(name + ': ' + src.w + ' px wide, not a multiple of 4');
+// rows higher and be that much taller: said below)
+// (Zeiger 0.72) a width that isn't gets see-through columns on the right (the widget then that much wider)
+const padW = (4 - src.w % 4) % 4;
+if (padW) {
+    const nw = src.w + padW, wide = Buffer.alloc(nw * src.h * 4, 0);
+    for (let y = 0; y < src.h; y++) rgba.copy(wide, y * nw * 4, y * src.w * 4, (y + 1) * src.w * 4);
+    rgba = wide; src.w = nw;
+    note += ', ' + padW + ' see-through column(s) added on the right: make its widget ' + padW + ' wider';
+}
 const pad = (4 - src.h % 4) % 4;
 if (pad) {
     rgba = Buffer.concat([Buffer.alloc(src.w * pad * 4, 0), rgba]);
