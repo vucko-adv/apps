@@ -63,10 +63,6 @@ const GROUPS = [
         ['timeZone', 'Time zone', 'the head unit\'s clock runs on UTC'],
         ['tankLitres', 'Fuel tank', 'for the fuel level, where the engine unit doesn\'t give it'],
     ] },
-    { name: 'Home-screen widget', about: 'Hold a finger on an iDrive home-screen tile and pick Zeiger to place it. Place a few for an overview: a tap on one changes only that one.', rows: [
-        ['widgetShows', 'Shows', 'every widget: oil, water and turbo; the weather; or the cluster\'s theme'],
-        ['widgetTap', 'Tap on a widget', 'the next view on that widget, or open Zeiger'],
-    ] },
     // About (0.44.0): what Zeiger is, as app.json "description" says it at install (lines: the panel's width)
     { name: 'About', about: [
         'Zeiger is in beta: custom themes for the BMW instrument cluster, from 80s LCD dashes to photo themes.',
@@ -264,7 +260,7 @@ class Page {
             if (this.tab !== 0) return;
             // in Customise a swipe changes the part it started on, in that part's direction; else it goes through the gallery
             if (this.custom && this.draft) {
-                const r = at && (this.cParts || []).find((q) => at.x >= q.x && at.x < q.x + q.w && at.y >= q.y && at.y < q.y + q.h);
+                const r = at && (this.cParts || []).filter((q) => at.x >= q.x && at.x < q.x + q.w && at.y >= q.y && at.y < q.y + q.h).sort((p, q) => p.w * p.h - q.w * q.h)[0];   // (0.72: the smallest, a part inside another)
                 if (r && at.axis === r.axis) this.stepDraft(r.key, d);
                 return;
             }
@@ -357,8 +353,6 @@ class Page {
         if (k === 'shiftBefore') return v ? num(v) + ' rpm' : 'At the redline';
         if (k === 'tankLitres') return v + ' L';
         if (k === 'timeZone') return tz.name(v);
-        if (k === 'widgetTap') return v === 'open' ? 'Opens Zeiger' : 'Next view';
-        if (k === 'widgetShows') return { engine: 'Engine', mist: 'Weather, Mist', sunrise: 'Weather, Sunrise', theme: 'Cluster theme', test: 'Test pattern' }[v] || this.optLabel(k, v);
         if (it.type === 'bool') return v ? 'On' : 'Off';
         return this.optLabel(k, v);
     }
@@ -371,7 +365,6 @@ class Page {
         }
         if (g.name === 'Rev range') return this.valueText('engine') + ' · yellow ' + num(this.hud.setting('yellowLine')) + ' · red ' + num(this.hud.setting('redline'));
         if (g.name === 'Units and time') return (this.us() ? 'mph' : 'km/h') + ' · ' + this.valueText('clock') + ' · ' + this.valueText('timeZone');
-        if (g.name === 'Home-screen widget') return this.valueText('widgetShows') + ' · tap: ' + (this.get('widgetTap') === 'open' ? 'opens Zeiger' : 'next view');
         if (g.name === 'Lab') return 'demo data ' + this.valueText('demo').replace(/ \(.*\)$/, '').toLowerCase() + (this.calibNow() ? ' · calibrating' : '') + (on('gearLetter') ? '' : ' · gear letter covered');
         if (g.name === 'Lab tools') { const t = [['slotWatch', 'slot watch'], ['probe', 'probe'], ['logView', 'log']].filter((x) => on(x[0])).map((x) => x[1]); return t.length ? t.join(' · ') + ' on' : 'all off'; }
         return 'version ' + ((this.ctx.spec && this.ctx.spec.version) || '?') + ' · credits';
@@ -812,24 +805,13 @@ class Page {
                     cv.noclip();
                 } else if (o) cv.image(o.id, x, y, w, h);
             });
-            // the parts: a quiet frame, small arrows, taps and swipes
+            // (0.72, the user: the arrows on the preview overlapped, Horizon's rev counter could not be picked) the
+            // parts only take swipes (the smallest under the finger), no frames (the user); the picks are made in the
+            // panel on the left
             Object.keys(prev.keys).forEach((key) => {
                 if (!(key in this.draft)) return;
-                const r = prev.keys[key], x = gx + Math.round(r.x * k) - 6, y = gy + Math.round(r.y * k) - 6, w = Math.round(r.w * k) + 12, h = Math.round(r.h * k) + 12;
-                const changed = this.draft[key] !== this.get(key), ax = partAxis(key);
-                this.cParts.push({ key, x, y, w, h, axis: ax });
-                cv.strokeRoundRect(x, y, w, h, 12, 1, changed ? A(C.acc, 0.75) : A('#ffffff', 0.16));
-                const col = A('#ffffff', 0.5);
-                if (ax === 'y') {
-                    smallChevron(cv, x + w / 2, y - 12, -1, col); smallChevron(cv, x + w / 2, y + h + 12, 1, col);
-                    cv.target(x + w / 2 - 44, y - 34, 88, 32, () => this.stepDraft(key, -1), 'cup:' + key, 12, true);
-                    cv.target(x + w / 2 - 44, y + h + 2, 88, 32, () => this.stepDraft(key, 1), 'cdown:' + key, 12, true);
-                } else {
-                    smallArrow(cv, x - 14, y + h / 2, -1, col); smallArrow(cv, x + w + 14, y + h / 2, 1, col);
-                    cv.target(x - 40, y + h / 2 - 30, 38, 60, () => this.stepDraft(key, -1), 'cprev:' + key, 12, true);
-                    cv.target(x + w + 2, y + h / 2 - 30, 38, 60, () => this.stepDraft(key, 1), 'cnext:' + key, 12, true);
-                }
-                cv.target(x, y, w, h, () => this.stepDraft(key, 1), 'cpart:' + key, 12, true);
+                const r = prev.keys[key], x = gx + Math.round(r.x * k), y = gy + Math.round(r.y * k), w = Math.round(r.w * k), h = Math.round(r.h * k);
+                this.cParts.push({ key, x, y, w, h, axis: partAxis(key) });
             });
         } else this.picture(cv, v, 'hero', gx, gy, pw, ph, 18);
         if (moving) setTimeout(() => this.kick(), 16);
@@ -840,54 +822,45 @@ class Page {
         cv.strokeRoundRect(cx, gy - 2, cw, ph + 4, 18, 1, C.faint);
         cv.text('Customise', cx + 22, gy + 38, 30, C.text, { font: B, literal: true });
         cv.text(this.name(v), cx + 22, gy + 66, 20, C.dim, { font: B, literal: true });
-        const hint = ch.length ? ['A preview: the cluster', 'changes when you Apply.'] : ['Swipe a part, or tap', 'it or its arrows.'];
         const bw = cw - 44, bx = cx + 22, by = gy + ph - 2 - 22 - 50 - 12 - 58;   // (0.50.5: Reset and Back on one row)
-        if (c.switch) {
-            // a setting picked beside the preview (Concours' Lighting): its options side by side, the pick lit
-            const sk = c.key + c.switch, opts = this.steps(sk), sw = bw / opts.length, sy = gy + 112;
-            cv.text(c.switchLabel || 'Lighting', bx, gy + 100, 16, C.dim, { font: M, literal: true });
-            cv.roundRect(bx, sy, bw, 46, 23, A('#ffffff', 0.08));
-            // (0.56.0, the user: Ember's four photos squeezed the row) more than three options: the pick's name between
-            // a back and a next arrow, a dot per option under it (the pick a longer dot), so any number of photos fits
-            if (opts.length > 3) {
-                const at = Math.max(0, opts.indexOf(this.draft[sk])), n = opts.length;
-                const step = (d) => () => { this.draft[sk] = opts[(at + d + n) % n]; this.kick(); };
-                const changed = this.draft[sk] !== this.get(sk), name = String(this.optLabel(sk, opts[at])).replace(/ \(.*\)$/, '');
-                [[-1, bx + 5], [1, bx + bw - 41]].forEach(([d, ax]) => {
+        // (0.72) every part: its name, then its options side by side, one tap picks one (the switch's look, 0.50.4);
+        // more than three (Ember's photos): the pick's name between back and next, a dot per option under it
+        let py = gy + 92;
+        // (too many parts for a name over each, Apex's four: the name left of its options on one line)
+        const needOf = (end, cmp) => { const many = this.steps(c.key + end).length > 3; return cmp ? 46 + (many ? 16 : 0) + 10 : 24 + 46 + (many ? 16 : 0) + 12; };
+        const compact = c.rows.reduce((a, [end]) => a + needOf(end, false), 0) > by - 4 - py, lw = compact ? 104 : 0;
+        c.rows.forEach(([end, label]) => {
+            const key = c.key + end, opts = this.steps(key), many = opts.length > 3, need = needOf(end, compact);
+            if (!opts.length || py + need > by - 4) return;
+            const changed = this.draft[key] !== this.get(key);
+            if (compact) cv.text(fit(cv, label, 16, lw - 8, M), bx, py + 29, 16, changed ? C.accSoft : C.dim, { font: M, literal: true });
+            else cv.text(label, bx, py + 16, 16, changed ? C.accSoft : C.dim, { font: M, literal: true });
+            const sy = compact ? py : py + 24, at = Math.max(0, opts.indexOf(this.draft[key])), n = opts.length, qx = cx + 22 + lw, qw = cw - 44 - lw;
+            const pick = (i) => () => { const d = i > at ? 1 : -1; if (i !== at) { this.cAnim = this.cAnim || {}; this.cAnim[key] = { from: this.draft[key], d, t: Date.now() }; this.draft[key] = opts[i]; } this.kick(); };
+            const name = (o) => String(this.optLabel(key, o)).replace(/ \(.*\)$/, '');
+            cv.roundRect(qx, sy, qw, 46, 23, A('#ffffff', 0.08));
+            if (many) {
+                [[-1, qx + 5], [1, qx + qw - 41]].forEach(([d, ax]) => {
                     cv.roundRect(ax, sy + 5, 36, 36, 18, A('#ffffff', 0.10));
                     cv.text(d < 0 ? '‹' : '›', ax + 18, sy + 32, 26, C.soft, { font: B, align: 'center', literal: true });
-                    cv.target(ax - 5, sy, 46, 46, step(d), 'cswitch' + (d < 0 ? 'Prev' : 'Next'), 20);
+                    cv.target(ax - 5, sy, 46, 46, pick((at + d + n) % n), 'cpick' + (d < 0 ? 'Prev:' : 'Next:') + key, 20);
                 });
-                cv.text(fit(cv, name, 19, bw - 100, B), bx + bw / 2, sy + 30, 19, changed ? C.acc : '#ffffff', { font: B, align: 'center', literal: true });
-                cv.target(bx + 46, sy, bw - 92, 46, step(1), 'cswitchName', 20);
+                cv.text(fit(cv, name(opts[at]), 19, qw - 100, B), qx + qw / 2, sy + 30, 19, changed ? C.acc : '#ffffff', { font: B, align: 'center', literal: true });
+                cv.target(qx + 46, sy, qw - 92, 46, pick((at + 1) % n), 'cpickName:' + key, 20);
                 const dw = opts.reduce((a, o, i) => a + (i === at ? 18 : 6) + 6, -6);
-                let dx = bx + (bw - dw) / 2;
-                opts.forEach((o, i) => { const w = i === at ? 18 : 6; cv.roundRect(dx, sy + 56, w, 6, 3, i === at ? C.acc : A('#ffffff', 0.25)); dx += w + 6; });
-            } else opts.forEach((o, i) => {
-                const on = this.draft[sk] === o, ox = bx + i * sw;
-                if (on) cv.roundRect(ox + 3, sy + 3, sw - 6, 40, 20, this.draft[sk] !== this.get(sk) ? C.acc : A('#ffffff', 0.22));
-                cv.text(String(this.optLabel(sk, o)).replace(/ \(.*\)$/, ''), ox + sw / 2, sy + 30, 18, on ? '#ffffff' : C.soft, { font: B, align: 'center', literal: true });
-                cv.target(ox, sy, sw, 46, () => { this.draft[sk] = o; this.kick(); }, 'cswitch:' + o, 20);
-            });
-        } else hint.forEach((l, i) => cv.text(l, cx + 22, gy + 104 + i * 24, 18, ch.length ? C.accSoft : C.dim, { font: M, literal: true }));
-        // 0.50.5 (the design review): every part listed with its pick, so it reads without looking at the preview and
-        // the controller reaches it; a tap goes on to the next pick (as a tap on the part), changed ones in the accent
-        {
-            const parts = c.rows.filter(([end]) => end !== c.switch).map(([end, label]) => [c.key + end, label]);
-            let ry0 = c.switch ? (this.steps(c.key + c.switch).length > 3 ? gy + 184 : gy + 168) : gy + 150;
-            const rh0 = 44;
-            parts.forEach(([key, label]) => {
-                if (ry0 + rh0 > by - 6) return;
-                const changed = this.draft[key] !== this.get(key), val = String(this.optLabel(key, this.draft[key])).replace(/ \(.*\)$/, '');
-                cv.fillRect(bx, ry0, bw, 1, C.faint);
-                cv.text(label, bx, ry0 + 29, 17, C.dim, { font: M, literal: true });
-                const vx = bx + bw - 26;
-                cv.text(fit(cv, val, 20, bw - 150, B), vx, ry0 + 30, 20, changed ? C.acc : C.text, { font: B, align: 'right', literal: true });
-                cv.text("›", bx + bw - 6, ry0 + 30, 24, C.dim, { font: B, align: 'right', literal: true });
-                cv.target(bx, ry0 + 2, bw, rh0 - 4, () => this.stepDraft(key, 1), 'cpartrow:' + key, 10);
-                ry0 += rh0;
-            });
-        }
+                let dx = qx + (qw - dw) / 2;
+                opts.forEach((o, i) => { const w = i === at ? 18 : 6; cv.roundRect(dx, sy + 54, w, 6, 3, i === at ? C.acc : A('#ffffff', 0.25)); dx += w + 6; });
+            } else {
+                const sw = qw / n;
+                opts.forEach((o, i) => {
+                    const on = i === at, ox = qx + i * sw;
+                    if (on) cv.roundRect(ox + 3, sy + 3, sw - 6, 40, 20, changed ? C.acc : A('#ffffff', 0.22));
+                    cv.text(fit(cv, name(o), 18, sw - 14, B), ox + sw / 2, sy + 30, 18, on ? '#ffffff' : C.soft, { font: B, align: 'center', literal: true });
+                    cv.target(ox, sy, sw, 46, pick(i), 'cpick:' + key + '=' + o, 20);
+                });
+            }
+            py += need;
+        });
         if (ch.length) {
             cv.roundRect(bx, by, bw, 58, 29, C.acc);
             cv.text('Apply', bx + bw / 2, by + 38, 25, '#ffffff', { font: B, align: 'center', literal: true });
@@ -1007,15 +980,6 @@ function pill(cv, xr, y, s, c) {
     cv.roundRect(xr - w, y, w, 40, 20, A('#000000', 0.66));
     cv.circle(xr - w + 22, y + 20, 5, c);
     cv.text(s, xr - w + 36, y + 26, 17, c, { font: B, spacing: 2, literal: true });
-}
-/** small, quiet arrows on Customise's parts: up (d -1) or down (d 1); left (d -1) or right (d 1) */
-function smallChevron(cv, x, y, d, c) {
-    cv.line(x - 11, y - 5 * d, x, y + 5 * d, 2.5, c);
-    cv.line(x, y + 5 * d, x + 11, y - 5 * d, 2.5, c);
-}
-function smallArrow(cv, x, y, d, c) {
-    cv.line(x - 5 * d, y - 11, x + 5 * d, y, 2.5, c);
-    cv.line(x + 5 * d, y, x - 5 * d, y + 11, 2.5, c);
 }
 /** a plain chevron at the screen's edge, pointing d (-1 left, 1 right) */
 function arrow(cv, x, y, d) {

@@ -65,7 +65,7 @@ The weather needs the Store's **Internet uplink** online. Remove any other clust
 
 Installing apps that don't come from BMW on your head unit is done at your own risk and may affect your warranty.
 
-Settings, the start animation, the home-screen widget and black boxes on the cluster: [apps/zeiger/README.md](apps/zeiger/README.md).
+Settings, the start animation and black boxes on the cluster: [apps/zeiger/README.md](apps/zeiger/README.md).
 
 ## Author
 

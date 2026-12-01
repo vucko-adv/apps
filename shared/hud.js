@@ -493,7 +493,9 @@ const DIAL_SPEED = { us: { max: 160, ticks: 8 }, metric: { max: 240, ticks: 8 } 
 // the HUD's place (the page's Position tab): settings that move / scale the layers already there, no rebuild
 const PLACE_KEYS = ['hudX', 'hudY', 'hudScale'];
 // settings that change nothing on the cluster (the home-screen widget's, Zeiger's probe): no rebuild
-const QUIET_KEYS = ['widgetShows', 'widgetPicks', 'widgetTap', 'probe', 'labOn', 'logView', 'needleMotion', 'rpmPoll'];   // (labOn: the page's Lab group shown)
+// (0.71) fields the car only notifies on change, re-read this often; the fuel level's mean and its smallest step
+const FIELD_REFRESH_MS = 60000, FUEL_MEAN_MS = 10000, FUEL_STEP_L = 0.6, FUEL_REFILL_L = 5;
+const QUIET_KEYS = ['probe', 'labOn', 'logView', 'needleMotion', 'rpmPoll'];   // (labOn: the page's Lab group shown)
 // "Leave BMW's bottom strip clear" (cluster, issues #5 / #1): BMW's own strip (range, clock, belt light, P) starts at
 // y 662. Since Zeiger 0.32.0 the theme stays as it is and is cut there (it used to be squeezed to 662 / 720 of its
 // height): every image layer's pixels in the strip see-through as they are sent (_punch), a fill over it given the
@@ -858,6 +860,8 @@ class HudApp {
             pk.forEach((k) => st.set(k, 'ember'));
             this.log.info('Sunrise and Peaks are photos of Ember now: ' + pk.join(', ') + ' set to Ember, ' + st.get('emberPhoto'));
         });
+        // (0.72) Ember's "Horizon" photo had no picture since Horizon became a theme of its own: Ember's own photo
+        if (st.item('emberPhoto') && st.get('emberPhoto') === 'horizon') this._guard('ember horizon', () => { st.set('emberPhoto', 'ember'); this.log.info('Ember photo Horizon is gone: set to Ember'); });
         const dk = st.item('darkMoonPhoto') ? themes.filter((k) => DARK_MOON_PHOTO[st.get(k)]) : [];
         if (dk.length) this._guard('dark moon migrate', () => {
             st.set('darkMoonPhoto', DARK_MOON_PHOTO[st.get(dk[0])]);
@@ -1006,15 +1010,35 @@ class HudApp {
         };
     }
 
+    /**
+     * (0.71) The tank's litres as shown: the mean of the last FUEL_MEAN_MS of readings, changed only once it moves
+     * FUEL_STEP_L or more, so fuel sloshing in corners and on hills doesn't make the gauge twitch (after
+     * barinOdUa/bmwcluster's tank.js, MIT). The first reading, a refill (a jump of FUEL_REFILL_L) or no value shows at once.
+     */
+    _fuelSmooth(l) {
+        const now = Date.now();
+        if (l === null) { this.fuelHist = []; return null; }
+        const h = this.fuelHist || (this.fuelHist = []);
+        if (this.fuelL !== null && this.fuelL !== undefined && Math.abs(l - this.fuelL) >= FUEL_REFILL_L) h.length = 0;
+        h.push({ t: now, l });
+        while (h.length > 1 && now - h[0].t > FUEL_MEAN_MS) h.shift();
+        const mean = h.reduce((a, x) => a + x.l, 0) / h.length;
+        if (this.fuelL === null || this.fuelL === undefined || h.length === 1 || Math.abs(mean - this.fuelL) >= FUEL_STEP_L) return Math.round(mean * 10) / 10;
+        return this.fuelL;
+    }
+
     _setupVehicleData() {
         if (!this.cdata) this.cdata = {};
         const cd = (k) => this._cdField(k);
         const extra = {
             // fuel and range (cauliflowermossgrape's live_data, MIT): litres (255 = none) and km (4095 = none)
             'de.bmw.infotainment.KombiIF': {
+                // (0.71) re-read every minute: the car notifies changes only, and one missed leaves a value stale
+                // (after barinOdUa/bmwcluster's REFRESH_MS, MIT); its fields are readable ("rs")
+                $pollMs: FIELD_REFRESH_MS,
                 statusRangeTankStatus: (v) => {
                     const f = v && v.fluidLevelFuelTank, r = v && v.range;
-                    this.fuelL = isNum(f) && f >= 0 && f < 255 ? f : null;
+                    this.fuelL = this._fuelSmooth(isNum(f) && f >= 0 && f < 255 ? f : null);
                     this.rangeKm = isNum(r) && r >= 0 && r < 4095 ? r : null;
                 },
                 statusBordcomputerAverage: cd('avg'),
@@ -1048,7 +1072,7 @@ class HudApp {
             'de.bmw.body.Light': { StatusFunctionsIndicators: cd('ind'), StatusFunctionsIndicators2: cd('ind2'), LowBeam: cd('low'), LampExterior: cd('lamp1'), LampExterior2: cd('lamp2') },
             // the accelerator pedal, raw x 0.025 % (sent on change)
             'de.bmw.powertrain.AcceleratorPedal': { AngleAcceleratorPedal: cd('pedal') },
-            'de.bmw.infotainment.vehicle.CDS': { statusHandBrake: cd('hb') },
+            'de.bmw.infotainment.vehicle.CDS': { $pollMs: FIELD_REFRESH_MS, statusHandBrake: cd('hb') },   // (0.71: the temperatures re-read every minute too)
             'de.bmw.infotainment.vehicle.Vehicle2': { statusStandstillFunctions: cd('still') },
             // the speed limit the front camera reads (Zeiger 0.50.0; found by the probe on a G20, Nov 17 2026):
             // presentClassLimitSpeed in 5 km/h steps (10 read at a 50 sign; to be checked at more signs), 0 / 254 / 255 none

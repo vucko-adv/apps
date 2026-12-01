@@ -12,7 +12,6 @@ const mgu = require('./kit/mgu');
 const HudApp = require('./hud');
 const Page = require('./page');
 const Weather = require('./weather');
-const ZeigerWidget = require('./widget');
 
 mgu.run({
     start(ctx) {
@@ -24,15 +23,13 @@ mgu.run({
             ctx.log.error('Cluster failed to start: ' + (e && e.stack || e));
             return;
         }
-        // today's weather for Dark Moon, Underpass and Mist, and the next days for the home-screen widget (fetched only
-        // while such a theme shows or the widget shows the weather; weather.js)
+        // today's weather for Dark Moon, Underpass and Mist (fetched only while such a theme shows; weather.js)
+        // (0.72: the home-screen widget left out for now, the user: it did not work well; widget.js in git before 0.72)
         hud.wx = new Weather(ctx.dataDir, ctx.log);
         hud.wx.onChange(() => hud._status());
         hud.start();
         // the page on the centre screen: the themes as a gallery, and the settings (page.js)
         new Page(ctx, hud).start();
-        // the home-screen widget: the weather in Mist's or Sunrise's look, or the theme the cluster shows now (widget.js)
-        if (ctx.widget) { try { new ZeigerWidget(ctx, hud).start(); } catch (e) { ctx.log.warn('widget: ' + (e && e.message || e)); } }
         process.on('exit', () => { try { hud.wx.stop(); hud.stop(); } catch (e) { /* exiting anyway */ } });
     },
 });
