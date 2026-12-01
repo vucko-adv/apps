@@ -1053,6 +1053,9 @@ class HudApp {
         const cd = (k) => this._cdField(k);
         const extra = {
             // fuel and range (cauliflowermossgrape's live_data, MIT): litres (255 = none) and km (4095 = none)
+            // (0.76) the consumption now (Corsa's fuel ring): ResetLogic currentConsumption, its scale not known yet (Redline
+            // only logs it); its first readings logged (_cdField), read as KombiIF's average is (0.1 l/100 km): _raw consNow
+            'de.bmw.infotainment.resetlogic.ResetLogic': { currentConsumption: cd('consNow') },
             'de.bmw.infotainment.KombiIF': {
                 // (0.71) re-read every minute: the car notifies changes only, and one missed leaves a value stale
                 // (after barinOdUa/bmwcluster's REFRESH_MS, MIT); its fields are readable ("rs")
@@ -2215,6 +2218,23 @@ class HudApp {
         // (0.73) power in kW and torque in Nm (Horizon's small rings): from the crank torque, else the sport display's %
         // of the engine's peak
         if (name === 'powerHp') { const kw = this._raw('powerKw'); return isNum(kw) ? kw * 1.341 : null; }   // (0.73: the power ring in hp)
+        // (0.76, Corsa's right rings) the trip computer's average consumption (l/100 km; KombiIF statusBordcomputerAverage,
+        // read in the 0.58 car test) and the average moving speed (km/h)
+        if (name === 'consAvg') {
+            const d = this.cdata && this.cdata.avg, x = d && d.v && typeof d.v === 'object' ? d.v.consumptionAverage1BC1 : null;
+            if (isNum(x) && x < 65535) return x / 10;
+            return this.car && this.car.data().demo ? 7.4 : null;
+        }
+        if (name === 'avgSpeed') return this._avgSpeed();
+        // the consumption now: a number, or the first number in the car's message; 0.1 l/100 km (a guess: KombiIF's
+        // average's scale); past 99 l/100 km, or none: the average instead
+        if (name === 'consNow') {
+            const d = this.cdata && this.cdata.consNow, v = d ? d.v : null;
+            const n = isNum(v) ? v : v && typeof v === 'object' ? Object.keys(v).map((k) => v[k]).find((x) => isNum(x)) : null;
+            if (isNum(n) && n >= 0 && n / 10 <= 99) return n / 10;
+            if (this.car && this.car.data().demo) return 9.5;
+            return this._raw('consAvg');
+        }
         if (name === 'powerKw' || name === 'torqueNm') {
             const d = this.car.data();
             if (isNum(d.torque)) {
@@ -2330,6 +2350,7 @@ class HudApp {
             }
             case 'u:torque': return us ? 'lb-ft' : 'Nm';
             case 'powerHp': { const v = this._raw('powerHp'); return isNum(v) ? String(Math.round(v)) : '--'; }   // (0.73) hp in any units
+            case 'consAvg': { const v = this._raw('consAvg'); return isNum(v) ? v.toFixed(1) : '--'; }   // (0.76) l/100 km, as the car's trip computer
             case 'power': {          // kW from the crank torque and rpm; hp in US units
                 const d = this.car.data(), rpm = this._raw('rpm');
                 if (!isNum(d.torque) || !isNum(rpm)) return '--';
@@ -2355,6 +2376,8 @@ class HudApp {
                 return a + ((v > 0) !== (this.setting('gFlipLat') === true) ? ' L' : ' R');
             }
             case 'gBest': return this.gBest.total > 0 ? this.gBest.total.toFixed(2) : '--';
+            // (0.76) the g now, any direction ("0.31 G": Corsa's G-force ring)
+            case 'gNow': { const a = this._raw('gLat'), b = this._raw('gLong'); return isNum(a) && isNum(b) ? Math.hypot(a, b).toFixed(2) + ' G' : '--'; }
             case 'gMax': return this._gRange(null).toFixed(1);
             case 'rpm': case 'rpm10': return isNum(this.rpmShown) ? String(this.rpmShown) : (tok === 'rpm' ? '--' : '----');
             case 'shiftAt': return String(this._shift().rpm);
