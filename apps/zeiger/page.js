@@ -97,6 +97,8 @@ const CUSTOM = {
     dark_moon: { key: 'darkMoon', rows: [['Font', 'Font', 'the speed and the selector letter'], ['Mid', 'Bottom middle', 'the clock or the M badge'], ['Photo', 'Photo', 'Dark Moon, Mist or Underpass']], switch: 'Photo', switchLabel: 'Photo' },
     // 0.66.0: Horizon's background: the night peaks, bordeaux from the sides, or plain black
     horizon: { key: 'horizon', rows: [['Photo', 'Background', 'mountains at night, bordeaux, or black'], ['Tach', 'Rev counter', 'white, black or red']] },
+    // 0.73.0: Corsa (the sport group, from Horizon): the same two picks
+    corsa: { key: 'corsa', rows: [['Photo', 'Background', 'mountains at night, bordeaux, or black'], ['Tach', 'Rev counter', 'white, black or red']] },
     // 0.49.0: the rev counter's face, pearl or black (lit as the side dials)
     concours: { key: 'concours', rows: [['Face', 'Middle dial', 'pearl, or dark green as the others'], ['Mids', 'Small speed numbers', '30, 90, 150 .. on the speedometer'], ['Left', 'Left dial', 'turbo, oil and fuel, or an analog clock']] },   // (0.50.13: no night look, no Lighting)
     // 0.50.4: Vintage Green and Vintage Cyan in one theme, the colour a switch
@@ -115,7 +117,7 @@ const WATCH_ROW = 64, WATCH_LH = 22;
 const THEME_GROUPS = [
     ['CLASSIC', ['concours', 'horizon']],   // (0.66: Horizon's three rings, the user)
     ['VINTAGE', ['vintage', 'vfd']],
-    ['SPORT', ['apex']],
+    ['SPORT', ['apex', 'corsa']],   // (0.73: Corsa, the user)
     ['PHOTO', ['dark_moon', 'ember']],
 ];
 // the calibration layouts (hudLayout values), for the row in BMW's cluster

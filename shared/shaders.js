@@ -76,6 +76,7 @@ uniform float u_sweep;
 uniform float u_peak;    // peak hold 0..1 of the sweep, a bright dot on the stroke (below 0: none)
 uniform vec3 u_peakC;
 uniform float u_butt;   // 1: flat ends, square at the start and end angles (Horizon's zones: no overhang past 8000)
+uniform float u_alpha;  // (0.73) the lit arc's opacity (hud.js: the widget's "alpha", 1 when it has none): a see-through red zone
 
 const float PI = 3.14159265359;
 
@@ -114,7 +115,7 @@ void main() {
         float cp = clamp(0.5 - dp, 0.0, 1.0);
         if (cp > 0.0) { gl_FragColor = vec4(u_peakC, cp); return; }
     }
-    if (cLit > 0.0) gl_FragColor = vec4(u_color, cLit);
+    if (cLit > 0.0) gl_FragColor = vec4(u_color, cLit * u_alpha);
     else gl_FragColor = vec4(u_track.rgb, u_track.a * cTrack);
 }
 `;

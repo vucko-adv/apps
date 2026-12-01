@@ -495,6 +495,13 @@ const PLACE_KEYS = ['hudX', 'hudY', 'hudScale'];
 // settings that change nothing on the cluster (the home-screen widget's, Zeiger's probe): no rebuild
 // (0.71) fields the car only notifies on change, re-read this often; the fuel level's mean and its smallest step
 const FIELD_REFRESH_MS = 60000, FUEL_MEAN_MS = 10000, FUEL_STEP_L = 0.6, FUEL_REFILL_L = 5;
+// (0.73) the engine's peak power and torque, learned from the car: its sport display's % of the maximum against the crank
+// torque at the same moment, from PEAK_MIN_PCT up (a small % magnifies the error), the median of the last PEAK_SAMPLES;
+// saved in <data>/engine.json when it moves PEAK_SAVE_FRAC or more. Corsa's power and torque rings take the smallest
+// scale end that holds the peak (the layout's "hzPowerMax=" / "hzTorqueMax=" toggles, one picture per end)
+const CALM_PULSE_MS = 900;   // (0.73) a calm ringtint's breath in the red zone
+const PEAK_MIN_PCT = 40, PEAK_SAMPLES = 15, PEAK_SAVE_FRAC = 0.03;
+const PEAK_SCALES = { hzPowerMax: [200, 300, 400, 500, 600, 800, 1000], hzTorqueMax: [250, 300, 400, 500, 600, 800, 1000] };
 const QUIET_KEYS = ['probe', 'labOn', 'logView', 'needleMotion', 'rpmPoll'];   // (labOn: the page's Lab group shown)
 // "Leave BMW's bottom strip clear" (cluster, issues #5 / #1): BMW's own strip (range, clock, belt light, P) starts at
 // y 662. Since Zeiger 0.32.0 the theme stays as it is and is cut there (it used to be squeezed to 662 / 720 of its
@@ -791,6 +798,9 @@ class HudApp {
         this.lastStatus = null;
 
         this.slotsFile = path.join(ctx.dataDir || '.', 'slots.json');
+        // (0.73) the engine's peaks as learned from the car (_learnPeaks): { kw, nm }
+        this.peaksFile = path.join(ctx.dataDir || '.', 'engine.json');
+        try { this.peaks = JSON.parse(fs.readFileSync(this.peaksFile, 'utf8')) || {}; } catch (e) { this.peaks = {}; }
         this.slotPicks = {};             // { layout: { slot id: sensor id } }: the readout slots' picks (page.js Readouts)
         try { this.slotPicks = JSON.parse(fs.readFileSync(this.slotsFile, 'utf8')) || {}; } catch (e) { /* none yet */ }
         this.layoutSlots = [];           // the active layout's "slots"
@@ -1122,6 +1132,7 @@ class HudApp {
                     this.sportPower = isNum(p) && p >= 0 && p <= 150 ? p : null;
                     this.sportTorque = isNum(t) && t >= 0 && t <= 150 ? t : null;
                     this.sportAt = Date.now();
+                    this._guard('engine peaks', () => this._learnPeaks());
                 },
                 statusFESVehicleDynamicSwitchHMI: (v) => {
                     const raw = v && v.actualValueModeDrivingExperience;
@@ -2186,6 +2197,18 @@ class HudApp {
             if (name === 'range') return isNum(this.rangeKm) ? this.rangeKm : demo ? 368 : null;
             return isNum(this.ambient) ? this.ambient : demo ? 24 : null;
         }
+        // (0.73) power in kW and torque in Nm (Horizon's small rings): from the crank torque, else the sport display's %
+        // of the engine's peak
+        if (name === 'powerHp') { const kw = this._raw('powerKw'); return isNum(kw) ? kw * 1.341 : null; }   // (0.73: the power ring in hp)
+        if (name === 'powerKw' || name === 'torqueNm') {
+            const d = this.car.data();
+            if (isNum(d.torque)) {
+                const t = Math.max(0, d.torque), r = this._raw('rpm');
+                return name === 'torqueNm' ? t : isNum(r) ? t * r / 9549 : null;
+            }
+            const pct = this._raw(name === 'powerKw' ? 'powerPct' : 'torquePct');
+            return isNum(pct) ? pct / 100 * this._peak(name === 'powerKw' ? 'kw' : 'nm') : null;
+        }
         if (name === 'torquePct' || name === 'powerPct') {
             // the car's own sport display % while it sends one, else from the crank torque and app.json
             // config.engine's peaks (an M40i makes 500 Nm, 285 kW)
@@ -2291,6 +2314,7 @@ class HudApp {
                 return (n > 0 ? '+' : '') + n;
             }
             case 'u:torque': return us ? 'lb-ft' : 'Nm';
+            case 'powerHp': { const v = this._raw('powerHp'); return isNum(v) ? String(Math.round(v)) : '--'; }   // (0.73) hp in any units
             case 'power': {          // kW from the crank torque and rpm; hp in US units
                 const d = this.car.data(), rpm = this._raw('rpm');
                 if (!isNum(d.torque) || !isNum(rpm)) return '--';
@@ -2503,6 +2527,41 @@ class HudApp {
     /* ---------------- layers ---------------- */
 
     /** A rebuild REBUILD_SOON_MS from now (Zeiger 0.41.0): settings changed together (Customise's Apply) make one. */
+    /** (0.73) The engine's peak: 'kw' or 'nm', as learned from the car (engine.json), else app.json config.engine. */
+    _peak(k) {
+        if (this.peaks && isNum(this.peaks[k]) && this.peaks[k] > 0) return this.peaks[k];
+        const e = this.config.engine || {};
+        return k === 'kw' ? (e.powerKw || 285) : (e.torqueNm || 500);
+    }
+
+    /**
+     * (0.73) One sample of the engine's peaks, at each sport display message (PEAK_MIN_PCT, PEAK_SAMPLES): the crank torque
+     * (and with the rpm, the power) over the display's %. A peak that moved saves engine.json; one whose scale end changed
+     * rebuilds a layout that shows it.
+     */
+    _learnPeaks() {
+        const d = this.car.data(), tq = d.torque, rpm = this._raw('rpm');
+        if (!isNum(tq) || tq <= 0) return;
+        const h = this.peakHist || (this.peakHist = { kw: [], nm: [] });
+        if (isNum(this.sportTorque) && this.sportTorque >= PEAK_MIN_PCT) h.nm.push(tq * 100 / this.sportTorque);
+        if (isNum(this.sportPower) && this.sportPower >= PEAK_MIN_PCT && isNum(rpm)) h.kw.push(tq * rpm / 9549 * 100 / this.sportPower);
+        const before = Object.keys(PEAK_SCALES).map((k) => this._look(k)).join('|');
+        let changed = false;
+        ['kw', 'nm'].forEach((k) => {
+            const a = h[k];
+            while (a.length > PEAK_SAMPLES) a.shift();
+            if (a.length < PEAK_SAMPLES) return;
+            const m = a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)], was = this.peaks[k];
+            if (isNum(was) && Math.abs(m - was) / was < PEAK_SAVE_FRAC) return;
+            this.peaks[k] = Math.round(m);
+            changed = true;
+        });
+        if (!changed) return;
+        this.log.info('engine peaks learned: ' + this.peaks.kw + ' kW, ' + this.peaks.nm + ' Nm');
+        try { fs.writeFileSync(this.peaksFile, JSON.stringify(this.peaks)); } catch (e) { this.log.warn('engine peaks: cannot save ' + this.peaksFile + ' (' + e.message + ')'); }
+        if (Object.keys(PEAK_SCALES).map((k) => this._look(k)).join('|') !== before && /^corsa/.test(this.activeName || '')) this._rebuildSoon();
+    }
+
     _rebuildSoon() {
         if (this.rebuildT) return;
         this.rebuildT = setTimeout(() => { this.rebuildT = null; this._rebuild(); }, REBUILD_SOON_MS);
@@ -3286,6 +3345,8 @@ class HudApp {
     /** A setting as the theme reads it: a style on "auto" (BY_MODE, Apex's) is the drive mode's (Sport in SPORT and
      *  SPORT+, the other otherwise; the car's mode not seen yet: the other). The rest as they are. */
     _look(key) {
+        // (0.73) the scale end for the engine's peak (PEAK_SCALES; power in hp): the smallest that holds it
+        if (PEAK_SCALES[key]) { const pk = key === 'hzPowerMax' ? this._peak('kw') * 1.341 : this._peak('nm'), l = PEAK_SCALES[key]; return String(l.find((v) => v >= pk) || l[l.length - 1]); }
         const v = this.setting(key), m = BY_MODE[key];
         return m && v === 'auto' ? (this.driveMode === 'sport' ? m[0] : m[1]) : v;
     }
@@ -3551,6 +3612,7 @@ class HudApp {
             c.uniform(ref, 'u_track', rgba(color(t, w.trackColor || 'track')));
             c.uniform(ref, 'u_width', [w.width || 7]);
             c.uniform(ref, 'u_butt', [w.cap === 'butt' ? 1 : 0]);   // "cap": "butt" flat ends (default round)
+            c.uniform(ref, 'u_alpha', [isNum(w.alpha) ? w.alpha : 1]);   // (0.73) "alpha": the lit arc see-through
             c.uniform(ref, 'u_start', [(w.start === undefined ? 225 : w.start) * Math.PI / 180]);
             c.uniform(ref, 'u_sweep', [(w.sweep === undefined ? 270 : w.sweep) * Math.PI / 180]);
         } else if (w.type === 'segbar') {
@@ -4410,6 +4472,19 @@ class HudApp {
             if (ab && isNum(raw)) raw = Math.abs(raw);
             const v = isNum(raw) && mx !== mn ? Math.min(1, Math.max(0, (raw - mn) / (mx - mn))) : 0;
             const q = Math.round(v * 200) / 200;
+            // (0.73) a meter's "warm": { from, to, cold: [r, g, b] }: its colours in the cold one below "from" (raw units),
+            // turning into their own by "to" (the coolant's bar: blue while the engine is cold, white once warm)
+            if (w.type === 'meter' && w.warm && isNum(raw)) {
+                const k = Math.round(Math.max(0, Math.min(1, (raw - w.warm.from) / (w.warm.to - w.warm.from))) * 20) / 20;
+                if (x.warmK !== k) {
+                    x.warmK = k;
+                    const cs = w.colors || ['fg', 'fg', 'hot'], cold = w.warm.cold;
+                    const mix = (role) => { const c = color(this.theme, role); return [0, 1, 2].map((i) => Math.round(cold[i] + (c[i] - cold[i]) * k)); };
+                    x.c.uniform(x.ref, 'u_c1', rgb(mix(cs[0])));
+                    x.c.uniform(x.ref, 'u_c2', rgb(mix(cs[1] || cs[0])));
+                    x.c.uniform(x.ref, 'u_c3', rgb(mix(cs[2] || cs[1] || cs[0])));
+                }
+            }
             const pk = w.peak ? this._peakHold(x, q, now, w.peak) : -1;
             const key = q + '|' + pk;
             if (!force && key === x.last) return;
@@ -4503,6 +4578,29 @@ class HudApp {
                 x.last = k;
                 x.c.uniform(x.ref, 'u_color', rgb([225, 34, 42]));
                 x.c.uniform(x.ref, 'u_alpha', [q]);
+                return;
+            }
+            // (0.73) "calm": true (the user: the steps and the flashing too aggressive): the colour flows in from the yellow
+            // zone's start, yellow through orange to red, its strength rising with it to "alpha" at the red zone; in the red
+            // zone a slow breath (CALM_PULSE_MS) between 60 % and full instead of the flashing
+            if (w.calm) {
+                const cs = Array.isArray(w.colors) && w.colors.length === 3 ? w.colors : [[255, 190, 0], [255, 120, 0], [225, 34, 42]];
+                const f = isNum(rpm) && z.red > z.yellow ? (rpm - z.yellow) / (z.red - z.yellow) : -1;
+                let a = 0, col = cs[0];
+                if (f >= 1) {
+                    const ph = (Date.now() % CALM_PULSE_MS) / CALM_PULSE_MS;
+                    a = a0 * (0.8 + 0.2 * Math.cos(ph * Math.PI * 2)); col = cs[2];
+                } else if (f > 0) {
+                    a = a0 * (0.25 + 0.75 * f);
+                    const k = f < 0.5 ? f * 2 : (f - 0.5) * 2, c0 = f < 0.5 ? cs[0] : cs[1], c1 = f < 0.5 ? cs[1] : cs[2];
+                    col = [0, 1, 2].map((i) => Math.round(c0[i] + (c1[i] - c0[i]) * k));
+                }
+                a = Math.round(a * 20) / 20;
+                const ck = 'c' + a + '|' + col.join(',');
+                if (!force && ck === x.last) return;
+                x.last = ck;
+                x.c.uniform(x.ref, 'u_color', rgb(col));
+                x.c.uniform(x.ref, 'u_alpha', [a]);
                 return;
             }
             // (0.66) shift lights: yellow in the yellow zone, orange halfway to the red, red in the red one, flashing past it

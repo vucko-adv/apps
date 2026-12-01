@@ -2,8 +2,8 @@
   "id": "zeiger",
   "title": "Zeiger",
   "description": "Zeiger is in beta: custom themes for the BMW instrument cluster, from 80s LCD dashes to photo themes. A hobby project by an enthusiast, made to make every drive a little nicer and to give back to the community that keeps custom iDrive apps going. Not made by or connected with BMW. Improved all the time.",
-  "whatsNew": "Themes load faster: Concours sends a third of what it did (about 0.9 s instead of 2), Apex and Vintage about half, the photo themes a third less. A Customise change now sends only the pictures that changed, so Horizon's background or Concours's face switch in a moment.",
-  "version": "0.72.0",
+  "whatsNew": "New theme Corsa in the Sport group: a big white rev counter in a metal bezel with the gear in its middle, a calm shift light, power (hp) and torque rings that scale to your engine, and a metal line along the bottom with the coolant (blue while cold) and fuel bars, the clock and the range.",
+  "version": "0.73.0",
   "vendor": "custom",
   "loggingId": "OAZG",
   "maxDiskUsage": 67108864,
@@ -168,6 +168,10 @@
           "Horizon"
         ],
         [
+          "corsa",
+          "Corsa"
+        ],
+        [
           "concours",
           "Concours"
         ],
@@ -226,6 +230,10 @@
           "Horizon"
         ],
         [
+          "corsa",
+          "Corsa"
+        ],
+        [
           "concours",
           "Concours"
         ]
@@ -266,6 +274,10 @@
           "Horizon"
         ],
         [
+          "corsa",
+          "Corsa"
+        ],
+        [
           "concours",
           "Concours"
         ]
@@ -304,6 +316,10 @@
         [
           "horizon",
           "Horizon"
+        ],
+        [
+          "corsa",
+          "Corsa"
         ],
         [
           "concours",
@@ -860,6 +876,46 @@
     {
       "key": "horizonTach",
       "label": "Horizon: rev counter",
+      "type": "choice",
+      "default": "white",
+      "options": [
+        [
+          "white",
+          "White"
+        ],
+        [
+          "black",
+          "Black"
+        ],
+        [
+          "red",
+          "Red"
+        ]
+      ]
+    },
+    {
+      "key": "corsaPhoto",
+      "label": "Corsa: background",
+      "type": "choice",
+      "default": "black",
+      "options": [
+        [
+          "peaks",
+          "Peaks"
+        ],
+        [
+          "bordeaux",
+          "Bordeaux"
+        ],
+        [
+          "black",
+          "Black"
+        ]
+      ]
+    },
+    {
+      "key": "corsaTach",
+      "label": "Corsa: rev counter",
       "type": "choice",
       "default": "white",
       "options": [
