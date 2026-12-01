@@ -64,13 +64,14 @@ layouts.forEach((lay) => {
     let n = 0, fitted = 0, owned = 0;
     (L.widgets || []).forEach((w) => {
         if (w.type !== 'picture' || !w.picture || !match.test(w.picture)) return;
+        // (0.74) a stretched picture stays as it is: on the car cluster-render drew an ETC2 one at its own size in the
+        // top left corner, not over the widget's rect (Apex's glows in 0.72-0.73; the bench stretched it)
+        if (w.stretch) return;
         compress(w.picture);
         if (!fs.existsSync(pic(w.picture))) return;
         n++;
         if (w.own === false) { delete w.own; owned++; }
         const p = read(pic(w.picture));
-        // a stretched picture (drawn over the widget's whole rect) can't take padding: it would be squeezed in
-        if (w.stretch) { if (p.h % 4 || p.w % 4) throw new Error(w.picture + ': stretched, not whole 4x4 blocks'); return; }
         if (p.h > w.h && p.w >= w.w) { w.y -= p.h - w.h; w.h = p.h; w.w = p.w; fitted++; }
         else if (p.w > w.w && p.h === w.h) { w.w = p.w; fitted++; }
     });

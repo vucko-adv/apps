@@ -1485,12 +1485,18 @@ uniform vec2 u_r;
 uniform vec3 u_color;
 uniform float u_alpha;
 uniform float u_fade;   // 1: a halo, fading from u_r.x out to u_r.y (squared), else a ring with 1 px edges
+// (0.74 "zoom") the ring filled from u_r.x out to u_fill.x in u_color, and over it out to u_fill.y in u_color2, each
+// front a 6 px soft edge; the plain ring has u_fill (past u_r.y, 0)
+uniform vec2 u_fill;
+uniform vec3 u_color2;
 void main() {
     vec2 p = (v_uv - 0.5) * u_size;
     float d = length(p * (1.0 / 256.0)) * 256.0;
     float a = smoothstep(u_r.x - 1.0, u_r.x + 1.0, d) * (1.0 - smoothstep(u_r.y - 1.0, u_r.y + 1.0, d));
     if (u_fade > 0.5) { float t = clamp((d - u_r.x) / (u_r.y - u_r.x), 0.0, 1.0); a = step(u_r.x, d) * (1.0 - t) * (1.0 - t); }
-    gl_FragColor = vec4(u_color, a * u_alpha);
+    float f1 = 1.0 - smoothstep(u_fill.x - 6.0, u_fill.x, d), f2 = 1.0 - smoothstep(u_fill.y - 6.0, u_fill.y, d);
+    vec3 c = mix(u_color, u_color2, f2);
+    gl_FragColor = vec4(c, a * u_alpha * max(f1, f2));
 }
 `;
 

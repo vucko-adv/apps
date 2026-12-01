@@ -500,7 +500,14 @@ const FIELD_REFRESH_MS = 60000, FUEL_MEAN_MS = 10000, FUEL_STEP_L = 0.6, FUEL_RE
 // saved in <data>/engine.json when it moves PEAK_SAVE_FRAC or more. Corsa's power and torque rings take the smallest
 // scale end that holds the peak (the layout's "hzPowerMax=" / "hzTorqueMax=" toggles, one picture per end)
 const CALM_PULSE_MS = 900;   // (0.73) a calm ringtint's breath in the red zone
+const ZOOM_RED_SPAN = 750;   // (0.74) a zoom ringtint: rpm past the red zone's start where the red has filled the band
 const PEAK_MIN_PCT = 40, PEAK_SAMPLES = 15, PEAK_SAVE_FRAC = 0.03;
+// (0.74, the user: Corsa blinked now and then in the car) a learned peak near a scale end flipped the end back and forth,
+// each flip a whole rebuild, and engine.json was written many times a second under load. Now: the end a scale shows is
+// kept (engine.json "ends") and moves up only when the peak passes it by PEAK_END_OVER, down only when the peak is
+// PEAK_END_UNDER below the end under it; the new end shows at the next stop (PEAK_STILL_KMH), never while driving;
+// engine.json is written at most once every PEAK_SAVE_MS.
+const PEAK_END_OVER = 0.03, PEAK_END_UNDER = 0.08, PEAK_STILL_KMH = 2, PEAK_SAVE_MS = 60000;
 const PEAK_SCALES = { hzPowerMax: [200, 300, 400, 500, 600, 800, 1000], hzTorqueMax: [250, 300, 400, 500, 600, 800, 1000] };
 const QUIET_KEYS = ['probe', 'labOn', 'logView', 'needleMotion', 'rpmPoll'];   // (labOn: the page's Lab group shown)
 // "Leave BMW's bottom strip clear" (cluster, issues #5 / #1): BMW's own strip (range, clock, belt light, P) starts at
@@ -1296,7 +1303,11 @@ class HudApp {
             this._status();
             if (this.client.ready) this.client.status();      // the scene ids (scenesApart) can change: guard, update
         }), 60000);
-        this.statusTimer = setInterval(() => this._guard('status', () => this._status()), 5000);
+        this.statusTimer = setInterval(() => this._guard('status', () => {
+            this._status();
+            this._peakRebuildCheck();
+            if (this.peakDirty && Date.now() - (this.peakSaveAt || 0) >= PEAK_SAVE_MS) this._peaksSave(Date.now());
+        }), 5000);
         // the slot watch: cluster-render's status every second while it is on (the full text logged once a minute)
         this.watchTimer = setInterval(() => this._guard('slot watch', () => {
             if (this.setting('slotWatch') !== true || !this.client.ready) return;
@@ -2557,9 +2568,44 @@ class HudApp {
             changed = true;
         });
         if (!changed) return;
+        const ends = this.peaks.ends || (this.peaks.ends = {});
+        Object.keys(PEAK_SCALES).forEach((k) => { ends[k] = this._peakEnd(k, ends[k]); });
+        if (Object.keys(PEAK_SCALES).map((k) => this._look(k)).join('|') !== before) {
+            this.log.info('engine peaks: scale ends now ' + ends.hzPowerMax + ' hp, ' + ends.hzTorqueMax + ' Nm (shown at the next stop)');
+            if (/^corsa/.test(this.activeName || '')) this.peakRebuild = true;
+            this.peakSaveAt = 0;
+        }
+        const t = Date.now();
+        if (t - (this.peakSaveAt || 0) < PEAK_SAVE_MS) { this.peakDirty = true; return; }
+        this._peaksSave(t);
+    }
+
+    /** (0.74) engine.json written (_learnPeaks), at most once every PEAK_SAVE_MS. */
+    _peaksSave(t) {
+        this.peakSaveAt = t; this.peakDirty = false;
         this.log.info('engine peaks learned: ' + this.peaks.kw + ' kW, ' + this.peaks.nm + ' Nm');
         try { fs.writeFileSync(this.peaksFile, JSON.stringify(this.peaks)); } catch (e) { this.log.warn('engine peaks: cannot save ' + this.peaksFile + ' (' + e.message + ')'); }
-        if (Object.keys(PEAK_SCALES).map((k) => this._look(k)).join('|') !== before && /^corsa/.test(this.activeName || '')) this._rebuildSoon();
+    }
+
+    /** (0.74) A scale end for the learned peak, kept where it was unless the peak clearly left it (PEAK_END_*). */
+    _peakEnd(key, was) {
+        const l = PEAK_SCALES[key], pk = key === 'hzPowerMax' ? this._peak('kw') * 1.341 : this._peak('nm');
+        const fit = l.find((v) => v >= pk) || l[l.length - 1];
+        if (!isNum(was) || l.indexOf(was) < 0) return fit;
+        if (pk > was * (1 + PEAK_END_OVER)) return fit;                      // the peak is past the end: up
+        const below = l[l.indexOf(was) - 1];
+        if (isNum(below) && pk < below * (1 - PEAK_END_UNDER)) return fit;   // well under the end below: down
+        return was;
+    }
+
+    /** (0.74) A new scale end waiting (_learnPeaks): the layout made again once the car stands, not while it drives. */
+    _peakRebuildCheck() {
+        if (!this.peakRebuild) return;
+        if (!/^corsa/.test(this.activeName || '')) { this.peakRebuild = false; return; }
+        const v = this._raw('speed');
+        if (!isNum(v) || v > PEAK_STILL_KMH) return;
+        this.peakRebuild = false;
+        this._rebuildSoon();
     }
 
     _rebuildSoon() {
@@ -3346,7 +3392,7 @@ class HudApp {
      *  SPORT+, the other otherwise; the car's mode not seen yet: the other). The rest as they are. */
     _look(key) {
         // (0.73) the scale end for the engine's peak (PEAK_SCALES; power in hp): the smallest that holds it
-        if (PEAK_SCALES[key]) { const pk = key === 'hzPowerMax' ? this._peak('kw') * 1.341 : this._peak('nm'), l = PEAK_SCALES[key]; return String(l.find((v) => v >= pk) || l[l.length - 1]); }
+        if (PEAK_SCALES[key]) { const e = this.peaks.ends && this.peaks.ends[key]; return String(isNum(e) ? e : this._peakEnd(key, null)); }
         const v = this.setting(key), m = BY_MODE[key];
         return m && v === 'auto' ? (this.driveMode === 'sport' ? m[0] : m[1]) : v;
     }
@@ -3649,6 +3695,8 @@ class HudApp {
             c.uniform(ref, 'u_color', [1, 1, 1]);
             c.uniform(ref, 'u_alpha', [0]);
             c.uniform(ref, 'u_fade', [w.mode === 'glow' ? 1 : 0]);
+            c.uniform(ref, 'u_fill', [w.r1 + 8, 0]);
+            c.uniform(ref, 'u_color2', [1, 1, 1]);
         } else if (w.type === 'lights') {
             c.uniform(ref, 'u_size', [w.w, w.h]);
             c.uniform(ref, 'u_n', [w.count || 12]);
@@ -4578,6 +4626,25 @@ class HudApp {
                 x.last = k;
                 x.c.uniform(x.ref, 'u_color', rgb([225, 34, 42]));
                 x.c.uniform(x.ref, 'u_alpha', [q]);
+                return;
+            }
+            // (0.74) "zoom": true (Corsa, the user: the calm tint went pink, not sporty): the band fills with solid colour
+            // from its inner edge out to the bezel, yellow (through orange) over the yellow zone, then red over it from the
+            // red zone's start to ZOOM_RED_SPAN rpm past it; "alpha" its strength (0.95)
+            if (w.zoom) {
+                const cs = Array.isArray(w.colors) && w.colors.length === 3 ? w.colors : [[255, 190, 0], [255, 120, 0], [225, 34, 42]];
+                const cl = (v) => Math.min(1, Math.max(0, v)), span = w.r1 - w.r0 + 8;
+                const f1 = isNum(rpm) && z.red > z.yellow ? cl((rpm - z.yellow) / (z.red - z.yellow)) : 0;
+                const f2 = isNum(rpm) ? cl((rpm - z.red) / (isNum(w.redSpan) ? w.redSpan : ZOOM_RED_SPAN)) : 0;
+                const q = (f) => Math.round(f * span / 2) * 2, e1 = f1 > 0 ? w.r0 + q(f1) : 0, e2 = f2 > 0 ? w.r0 + q(f2) : 0;
+                const col = [0, 1, 2].map((i) => Math.round(cs[0][i] + (cs[1][i] - cs[0][i]) * f1));
+                const ck = 'z' + e1 + '|' + e2 + '|' + col.join(',') + '|' + a0;
+                if (!force && ck === x.last) return;
+                x.last = ck;
+                x.c.uniform(x.ref, 'u_color', rgb(col));
+                x.c.uniform(x.ref, 'u_color2', rgb(cs[2]));
+                x.c.uniform(x.ref, 'u_fill', [e1, e2]);
+                x.c.uniform(x.ref, 'u_alpha', [e1 > 0 || e2 > 0 ? a0 : 0]);
                 return;
             }
             // (0.73) "calm": true (the user: the steps and the flashing too aggressive): the colour flows in from the yellow
