@@ -158,7 +158,7 @@ The bench shows both (bench/README.md): the hang button (`POST /hang`) and `stal
 - **Settings:** groups on the left, each with what it is set to now; the open group's rows on the right: a switch for on / off, segments for a choice of two or three (0.50.5), `- value +` for numbers and longer lists. The groups:
   - **Cluster:** start animation, today's weather, theme position (px to the right, 0 by default since 0.30.1; Vintage Green and Cyan carry their own -12 in the layout, `"shiftX"`, so at 0 every theme sits where it should). **Night colours** left in 0.31.1: every Zeiger theme's face is a picture (`"noNightDim"`), so it changed nothing.
   - **Cluster** (0.50.5) also holds leave BMW's bottom strip clear (the theme cut above it, not squeezed, since 0.32.0); the BMW's cluster group went.
-  - **Lab** (0.50.5): demo data, leave BMW's gear letter open, hide BMW's black boxes, calibration, watch BMW's slots, look for cruise and speed limit. Hidden until About is tapped 10 times in a row (again to hide it; the setting `labOn`).
+  - **Lab** (0.50.5): demo data, leave BMW's gear letter open, hide BMW's black boxes, calibration, watch BMW's slots, look for cruise control. Hidden until About is tapped 10 times in a row (again to hide it; the setting `labOn`).
   - **Warnings:** oil and coolant temperature and boost; over its limit, the value flashes red on the cluster.
   - **Rev range:** engine (petrol or diesel), where the red and the yellow zones start, the shift point before the red, shift flash, cold-engine rev guard.
 
@@ -220,29 +220,25 @@ BMW's KOMBI draws its gear box (about x 1406-1597, y 342-419) over every theme. 
 
 The first car test (0.29.0) saw the table change for three seconds right about when the gear box went at the gear change, in a slot the page didn't show then. The test for 0.29.1: start a theme in P (the box shows), shift to D (it goes), and photograph the watch; the same with the parking brake or Auto Hold for the small box at the right edge. If the box is a content in a slot, an empty scene of ours can hold that slot from the start, as for the guidance box; if no slot changes, the KOMBI draws it itself and it can't be kept away from here.
 
-## Cruise control and speed limit: the probe (0.46.0, a test)
+## Cruise control: the probe (0.46.0, a test; 0.69.0 cruise only)
 
-Can a theme show the cruise control and the speed limit? Only if the car offers them to apps. **Settings, About, "Look
-for cruise and speed limit"** reads the head unit's SOME/IP catalog (`/etc/oap/someip/someip-interfaces.json`, the
-interfaces an app may ask for in app.json "signals") and lists, on the page in place of the credits, every interface
-and field whose name says cruise control (cruise, tempomat, FGR, ACC, DCC, limiter, set speed) or a speed limit (speed
-limit, SLI, SLA, VZE, traffic sign, KAFAS), then the driver-assistance and guidance interfaces by name. A tap on the
-list shows the next page; the log and `data/probe.txt` have it all. Nothing is subscribed to or sent to the car, and
-nothing on the cluster changes (probe.js). Photograph every page: the next build asks for the fields found and shows
-their values while driving. `ZEIGER_PROBE_CATALOG` names another catalog file, for the emulator.
+Can a theme show the cruise control? Only if the car offers it to apps. **Settings, Lab, "Look for cruise control"**
+reads the head unit's SOME/IP catalog (`/etc/oap/someip/someip-interfaces.json`, the interfaces an app may ask for in
+app.json "signals") and lists, on the page, every interface and field whose name says cruise control (cruise, tempomat,
+FGR, ACC, DCC, limiter, set speed, speed control, distance control), then the driver-assistance interfaces by name. A
+tap on the list shows the next page; the log and `data/probe.txt` have it all. Nothing is sent to the car, and nothing
+on the cluster changes (probe.js). `ZEIGER_PROBE_CATALOG` names another catalog file, for the emulator.
 
-**Live (0.48.0).** On a G20 the probe listed 667 interfaces, 17 of them about the speed limit. Those whose names it
-showed in full are now in app.json "signals" (each `_optional`, every instance `*`) and are read live while the test is
-on (probe.js `LIVE`): `de.bmw.dass.TrafficSignRecognition` (event TrafficSignRecognition: presentClassLimitSpeed and
-more), `driverassistanceapplications.TrafficSignDisplayControl` (displaySpeedLimitAndNoPassingRestriction),
-`navigation.externalize.adasng.CCP` (effectiveSpeedLimit, speedLimitUnit, variableSpeedLimitSign), `fasus.FASuS`
-(statusNextSpeedLimitRecognition, statusSLITextMessage), `environmentalmodel.SignRecognitionFrontCamera`
-(TrafficSignRecognitionFrontCamera) and `dass.HMIControlAD` (controlSpeedLock). The page shows, first, each one's state
-(waiting, connected, error, or how many values and when) with its last value as key=value pairs and the ones before it;
-then every field of `StatusDisplayXADAndSpeed` and `StatusDriverAssistanceFunctions`, where the cruise control's state
-and set speed should be (no name there said so); then the catalog list as before. The instance comes from the catalog
-entry (instance / instances), else 1 is tried and the page says so. Values go to the log too. Switched off, the
-subscriptions end. The next build reads the right fields for the themes.
+**Live.** While the test is on, Zeiger reads the likely sources live and shows each one's state (waiting, connected,
+error, or how many values and when) with its last value as key=value pairs and what changed before it:
+`dass.HMIControlAD` (controlSpeedLock), `StatusDisplayXADAndSpeed` (statusDisplaySpeed, statusDisplayXAD) and
+`StatusDriverAssistanceFunctions` (statusForesight), then every field of the last two, where the cruise control's
+state and set speed should be. Each is optional: a car without them still installs Zeiger. The themes also log every
+change of StatusDisplayXADAndSpeed as `cruise raw:` lines. To find the fields: turn it on, drive, and take the cruise
+control through off, ready, set, faster, slower, cancel and resume, photographing the page after each step.
+
+**The speed limit is done** (0.50.0): the front camera's traffic sign recognition (`de.bmw.dass.TrafficSignRecognition`)
+gives it live, and the themes show it as `{{speedLimit}}`. The probe no longer looks for it (0.69.0).
 
 ## Boost
 

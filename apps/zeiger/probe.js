@@ -1,12 +1,12 @@
 'use strict';
 /**
- * probe.js - Zeiger 0.46.0, a test: can an app read the cruise control and the speed limit? (0.48.0: live, below)
+ * probe.js - Zeiger 0.46.0, a test: can an app read the cruise control? (0.48.0: live, below; 0.69.0: the cruise control
+ * only: the speed limit was found and the themes show it, from de.bmw.dass.TrafficSignRecognition, shared/hud.js)
  *
  * The head unit's SOME/IP catalog (/etc/oap/someip/someip-interfaces.json on iDrive 7: { interfaces: { "<id>": {...} } })
  * names every interface an app may ask for in app.json "signals", with its fields and their structs. This looks through
- * it for the cruise control (cruise, tempomat, FGR, ACC, DCC, limiter) and the speed limit (speed limit, SLI, SLA, VZE,
- * traffic sign, KAFAS) and lists what it finds: the interface and where in it, on the page (About, "Look for cruise and
- * speed limit") and in the log. Nothing is subscribed to and nothing is sent to the car: the names come first; the
+ * it for the cruise control (cruise, tempomat, FGR, ACC, DCC, limiter, set speed) and lists what it finds: the interface
+ * and where in it, on the page (Lab, "Look for cruise control") and in the log. Nothing is subscribed to and nothing is sent to the car: the names come first; the
  * next build asks for the fields found and shows their values while driving.
  *
  *   const r = probe.search(catalogObject)  -> { interfaces, hits: [{ iface, at, words }], byIface: Map(iface -> [at]) }
@@ -20,21 +20,20 @@ const PATHS = [process.env.ZEIGER_PROBE_CATALOG, '/etc/oap/someip/someip-interfa
 
 // a name's words: camelCase, PascalCase, ACRONYMS, snake_case and dots split ("statusACCSpeedLimit" -> status acc speed limit)
 const words = (s) => (String(s).match(/[A-Z]+(?=[A-Z][a-z])|[A-Z]?[a-z]+|[A-Z]+|\d+/g) || []).map((w) => w.toLowerCase());
-// words that alone say cruise control or speed limit; and pairs that do together
-const ALONE = ['cruise', 'tempomat', 'fgr', 'acc', 'dcc', 'limiter', 'sli', 'sla', 'vze', 'kafas', 'speedlimit'];
-const PAIRS = [['speed', 'limit'], ['traffic', 'sign'], ['road', 'sign'], ['sign', 'recognition'], ['set', 'speed'],
-    ['desired', 'speed'], ['target', 'speed'], ['legal', 'speed'], ['speed', 'control'], ['distance', 'control']];
+// words that alone say cruise control; and pairs that do together (0.69.0: the speed limit's left out, it is done)
+const ALONE = ['cruise', 'tempomat', 'fgr', 'acc', 'dcc', 'limiter'];
+const PAIRS = [['set', 'speed'], ['desired', 'speed'], ['target', 'speed'], ['speed', 'control'], ['distance', 'control'],
+    ['speed', 'lock'], ['follow', 'distance'], ['gap', 'control']];
 // ACC also starts "acceleration" / "accelerator" / "access" / "account": only the word itself counts
 function match(name) {
     const w = words(name);
     if (!w.length) return null;
-    const lower = String(name).toLowerCase();
-    const hit = ALONE.filter((a) => w.indexOf(a) >= 0 || (a === 'speedlimit' && lower.indexOf('speedlimit') >= 0));
+    const hit = ALONE.filter((a) => w.indexOf(a) >= 0);
     PAIRS.forEach(([a, b]) => { if (w.indexOf(a) >= 0 && w.indexOf(b) >= 0) hit.push(a + ' ' + b); });
     return hit.length ? hit : null;
 }
 
-/** Every key and string value in the catalog that names cruise control or a speed limit, by interface. */
+/** Every key and string value in the catalog that names cruise control, by interface. */
 function search(db) {
     const ifs = (db && db.interfaces) || {}, ids = Array.isArray(ifs) ? ifs.map((x, i) => (x && (x.id || x.name)) || String(i)) : Object.keys(ifs);
     const hits = [], seen = new Set();
@@ -57,8 +56,8 @@ function search(db) {
     });
     const byIface = new Map();
     hits.forEach((h) => { if (!byIface.has(h.iface)) byIface.set(h.iface, []); byIface.get(h.iface).push(h.at); });
-    // the driver-assistance and guidance interfaces by name, in case their fields are named otherwise
-    const assist = ids.filter((id) => /assist|adas|driver|kafas|camera|guidance|horizon|cruise|speed/i.test(id.split('.').slice(-2).join('.')));
+    // the driver-assistance interfaces by name, in case their fields are named otherwise
+    const assist = ids.filter((id) => /assist|adas|driver|dass|cruise|longitudinal|acc\b|speed/i.test(id.split('.').slice(-2).join('.')) && !/sign|camera|navigation|guidance/i.test(id));
     return { interfaces: ids.length, hits, byIface, assist };
 }
 
@@ -66,14 +65,14 @@ function search(db) {
 function lines(r) {
     if (!r) return ['Looking...'];
     if (r.error) return ['Could not read the catalog: ' + r.error];
-    const out = [r.interfaces + ' interfaces in the catalog, ' + r.byIface.size + ' name cruise control or a speed limit:'];
+    const out = [r.interfaces + ' interfaces in the catalog, ' + r.byIface.size + ' name cruise control:'];
     if (!r.byIface.size) out.push('none: no interface names them (the next test would read them by diagnostics)');
     r.byIface.forEach((ats, iface) => {
         out.push(iface);
         ats.forEach((a) => out.push('    ' + a));
     });
     if (r.assist && r.assist.length) {
-        out.push('Driver assistance, guidance and speed interfaces (' + r.assist.length + '):');
+        out.push('Driver assistance and speed interfaces (' + r.assist.length + '):');
         r.assist.forEach((id) => out.push('    ' + id));
     }
     return out;
@@ -83,18 +82,12 @@ function lines(r) {
 
 // What the 0.46.0 probe found on a G20 (Nov 17 2026), only the names it showed in full. Fields ("s" in app.json) and
 // events (app.json "_broadcasts") are both subscribed to by name; every one is "_optional" in app.json.
+// (0.69.0: the cruise control only; the speed limit's sources are gone, the themes read theirs in shared/hud.js)
 const LIVE = [
-    { iface: 'de.bmw.dass.TrafficSignRecognition', names: ['TrafficSignRecognition'] },
-    { iface: 'de.bmw.dass.driverassistanceapplications.TrafficSignDisplayControl', names: ['displaySpeedLimitAndNoPassingRestriction'] },
-    { iface: 'de.bmw.infotainment.navigation.externalize.adasng.CCP', names: ['effectiveSpeedLimit', 'speedLimitUnit', 'variableSpeedLimitSign'] },
-    { iface: 'de.bmw.infotainment.fasus.FASuS', names: ['statusNextSpeedLimitRecognition', 'statusSLITextMessage'] },
-    { iface: 'de.bmw.environmentalmodel.SignRecognitionFrontCamera', names: ['TrafficSignRecognitionFrontCamera'] },
     { iface: 'de.bmw.dass.HMIControlAD', names: ['controlSpeedLock'] },
     // 0.50.6: the cruise control / ACC (its set speed and the distance, as the cluster shows them; listed only until now)
-    // and the camera's older sign event (sign type, value and its supplementary plate: no overtaking, stop, rain, snow?)
     { iface: 'de.bmw.dass.driverassistanceapplications.StatusDisplayXADAndSpeed', names: ['statusDisplaySpeed', 'statusDisplayXAD'] },
     { iface: 'de.bmw.dass.StatusDriverAssistanceFunctions', names: ['statusForesight'] },
-    { iface: 'de.bmw.environmentalmodel.SignRecognitionFrontCameraLegacy', names: ['RecognitionTrafficSignCamera', 'recognitionTrafficSignCamera2'] },
 ];
 // where the cruise control's state and set speed should be (their names didn't say so): every field listed
 const SHOW_ALL = ['de.bmw.dass.driverassistanceapplications.StatusDisplayXADAndSpeed', 'de.bmw.dass.StatusDriverAssistanceFunctions'];
@@ -199,7 +192,7 @@ function liveLines(L, db) {
     const now = Date.now(), ago = (t) => { const s = Math.round((now - t) / 1000); return s < 60 ? s + ' s ago' : Math.round(s / 60) + ' min ago'; };
     const hms = (t) => { const d = new Date(t); return [d.getHours(), d.getMinutes(), d.getSeconds()].map((x) => String(x).padStart(2, '0')).join(':'); };
     const chunk = (text, n) => { const out = []; let line = ''; text.split('  ').forEach((p) => { if (line && line.length + p.length + 2 > n) { out.push(line); line = ''; } line += (line ? '  ' : '') + p; }); if (line) out.push(line); return out; };
-    const out = ['Live while this is on: drive past signs, cruise on and off, then look'];
+    const out = ['Live while this is on: cruise off, ready, set, faster, slower, cancel, resume; then look'];
     L.items.forEach((it) => {
         const state = it.n ? it.n + ' values, ' + ago(it.at) : it.error ? 'error' : it.res ? (it.res.available ? 'connected' : 'waiting') : 'starting';
         const short = it.iface.split('.').pop();
@@ -208,11 +201,7 @@ function liveLines(L, db) {
         // no instance in the catalog: '1' was a guess; what the entry has, for the next try
         if (it.guess && !it.n && it === L.items.find((x) => x.iface === it.iface)) out.push('    no instance listed, tried ' + it.inst + ' · it has: ' + (it.keys || []).join(', '));
         else if (it.error) out.push('    instance ' + it.inst);
-        // 0.50.0: the camera's limit as the themes show it (5 km/h steps: 10 was a 50 sign)
-        if (it.n && it.name === 'TrafficSignRecognition' && it.value) { const sp = it.value.presentClassLimitSpeed; out.push('    = ' + (sp > 0 && sp < 254 ? sp * 5 + ' km/h' : 'no sign') + ' (presentClassLimitSpeed ' + sp + ' x 5)'); }
-        // the sign sources: every field (0.50.6: no overtaking, a limit for rain or snow are somewhere in them)
-        const sign = /TrafficSign/.test(it.iface + it.name);
-        if (it.n) chunk(it.seen[it.seen.length - 1].text, 70).slice(0, sign ? 14 : 6).forEach((l) => out.push('    ' + l));
+        if (it.n) chunk(it.seen[it.seen.length - 1].text, 70).slice(0, 10).forEach((l) => out.push('    ' + l));
         // each earlier change: the fields it changed, old -> new (0.50.6; the whole value before, cut at 90)
         const kv = (q) => { const m = {}; (q || []).forEach((x) => { const i = x.indexOf('='); m[i > 0 ? x.slice(0, i) : x] = i > 0 ? x.slice(i + 1) : ''; }); return m; };
         for (let j = it.seen.length - 1; j > 0; j--) {

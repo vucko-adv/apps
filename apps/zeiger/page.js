@@ -86,7 +86,7 @@ const GROUPS = [
     ] },
     { name: 'Lab tools', lab: true, about: 'What the car and Zeiger say, listed here: a photo of the lines helps.', rows: [
         ['slotWatch', 'Watch BMW\'s slots', 'every slot now, and what changed when'],
-        ['probe', 'Look for cruise and speed limit', 'what the car offers apps'],
+        ['probe', 'Look for cruise control', 'what the car offers apps'],
         ['logView', 'Show Zeiger\'s log', 'its last lines, newest first'],
     ] },
 ];

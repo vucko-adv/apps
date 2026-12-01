@@ -2,8 +2,8 @@
   "id": "zeiger",
   "title": "Zeiger",
   "description": "Zeiger is in beta: custom themes for the BMW instrument cluster, from 80s LCD dashes to photo themes. A hobby project by an enthusiast, made to make every drive a little nicer and to give back to the community that keeps custom iDrive apps going. Not made by or connected with BMW. Improved all the time.",
-  "whatsNew": "Horizon loads about three times faster: it now sends about a third of the data to the cluster, and the bordeaux background is drawn by the cluster itself. It looks the same as before.",
-  "version": "0.68.0",
+  "whatsNew": "Lab's probe now looks for the cruise control only: the speed limit is done and works on the themes. Horizon loads about three times faster (0.68).",
+  "version": "0.69.0",
   "vendor": "custom",
   "loggingId": "OAZG",
   "maxDiskUsage": 67108864,
@@ -38,58 +38,23 @@
       "_broadcasts": [
         "TrafficSignRecognition"
       ],
-      "_optional": "the probe's live test of the speed limit (About, Look for cruise and speed limit)"
-    },
-    "de.bmw.dass.driverassistanceapplications.TrafficSignDisplayControl": {
-      "_instances": "*",
-      "displaySpeedLimitAndNoPassingRestriction": "s",
-      "_optional": "the probe's live test of the speed limit (About, Look for cruise and speed limit)"
-    },
-    "de.bmw.infotainment.navigation.externalize.adasng.CCP": {
-      "_instances": "*",
-      "_broadcasts": [
-        "effectiveSpeedLimit",
-        "speedLimitUnit",
-        "variableSpeedLimitSign"
-      ],
-      "_optional": "the probe's live test of the speed limit (About, Look for cruise and speed limit)"
-    },
-    "de.bmw.infotainment.fasus.FASuS": {
-      "_instances": "*",
-      "statusNextSpeedLimitRecognition": "s",
-      "statusSLITextMessage": "s",
-      "_optional": "the probe's live test of the speed limit (About, Look for cruise and speed limit)"
-    },
-    "de.bmw.environmentalmodel.SignRecognitionFrontCamera": {
-      "_instances": "*",
-      "_broadcasts": [
-        "TrafficSignRecognitionFrontCamera"
-      ],
-      "_optional": "the probe's live test of the speed limit (About, Look for cruise and speed limit)"
+      "_optional": "the speed limit on the themes ({{speedLimit}})"
     },
     "de.bmw.dass.HMIControlAD": {
       "_instances": "*",
       "controlSpeedLock": "s",
-      "_optional": "the probe's live test of the cruise control (About, Look for cruise and speed limit)"
+      "_optional": "the probe's live test of the cruise control (Lab, Look for cruise control)"
     },
     "de.bmw.dass.driverassistanceapplications.StatusDisplayXADAndSpeed": {
       "_instances": "*",
       "statusDisplaySpeed": "s",
       "statusDisplayXAD": "s",
-      "_optional": "the probe's live test of the cruise control and ACC (Lab, Look for cruise and speed limit)"
+      "_optional": "the probe's live test of the cruise control and ACC (Lab, Look for cruise control)"
     },
     "de.bmw.dass.StatusDriverAssistanceFunctions": {
       "_instances": "*",
       "statusForesight": "s",
-      "_optional": "the probe's live test of the cruise control and ACC (Lab, Look for cruise and speed limit)"
-    },
-    "de.bmw.environmentalmodel.SignRecognitionFrontCameraLegacy": {
-      "_instances": "*",
-      "_broadcasts": [
-        "RecognitionTrafficSignCamera",
-        "recognitionTrafficSignCamera2"
-      ],
-      "_optional": "the probe's live test of the traffic signs (Lab, Look for cruise and speed limit)"
+      "_optional": "the probe's live test of the cruise control and ACC (Lab, Look for cruise control)"
     },
     "de.bmw.infotainment.vehicle.CDS": {
       "statusEngineSpeed2": "rs",
@@ -1526,7 +1491,7 @@
     },
     {
       "key": "probe",
-      "label": "Look for cruise and speed limit (test: the car's SOME/IP catalog searched, on the page)",
+      "label": "Look for cruise control (test: the car's SOME/IP catalog searched, on the page)",
       "type": "bool",
       "default": false
     },
