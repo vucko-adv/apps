@@ -379,6 +379,10 @@ const GEAR_LETTER = [1380, 660, 80, 60];
 // BMW's Auto Hold lamp, top right: 0.62.0 left it open as the gear letter (Lab "holdLamp"); the car (Nov 30 2026)
 // then showed BMW's black box there bigger, and gone with the window shut. 0.65.1 removed the test: the corner stays covered.
 const REBUILD_SOON_MS = 30;      // setting changes this close together make one rebuild (_rebuildSoon)
+// (0.75) effect layers a Customise pick keeps when the same one is in the same place (_ownKey): their uniforms are sent
+// again when the widget is made
+const KEEP_EFFECTS = { glowbg: true, ringtint: true, shiftbar: true, arc: true, revbar: true, lights: true, box: true, grid: true, segbar: true,
+    mdash: true, mtach: true, sdash: true, boxes: true, dial: true, meter: true, gmeter: true, revarc: true, tiles: true };
 const HOLD_Z = 200, HOLD_MAX_MS = 5000, HOLD_PX_FRAC = 0.96, HOLD_CONN_LAYERS = 64, HOLD_ALL_LAYERS = 90;
 const CURTAIN_CONN = 3, CURTAIN_Z = 90, CURTAIN_MAX_MS = 4000, CURTAIN_FADE_MS = 350, CURTAIN_LINE = [960, 360, 240, 3];
 const MAX_CONN = 4;              // connections a layout may ask for ("conn"): 32 layers service-wide / 8 per connection
@@ -2776,7 +2780,8 @@ class HudApp {
         const sigs = (list, cut) => {
             const g = {};
             list.forEach((e) => {
-                const k = grp(e), sig = e.kind === 'sheet' ? 'S' + sheetKey(e) : (this._ownKey(e.w, e.conn, cut) ? 'L' + this._ownKey(e.w, e.conn, cut) : null);
+                const ok = e.kind === 'sheet' ? null : this._ownKey(e.w, e.conn, cut, !!e.text);
+                const k = grp(e), sig = e.kind === 'sheet' ? 'S' + sheetKey(e) : (ok ? 'L' + ok : null);
                 if (!g[k]) g[k] = [];
                 g[k].push(sig);
             });
@@ -2796,11 +2801,13 @@ class HudApp {
         const grp = (e) => e.conn + '|' + e.klass + '|' + e.z;
         const tally = (list) => { const n = {}; list.forEach((e) => { n[grp(e)] = (n[grp(e)] || 0) + 1; }); return n; };
         const was = tally(old.plan), now = tally(plan), wanted = {}, same = this._sameGroups(old, plan);
-        plan.forEach((e) => { if (e.kind === 'layer' && (now[grp(e)] === 1 || same[grp(e)])) { const k = this._ownKey(e.w, e.conn, !!this.cut); if (k) wanted[k] = true; } });
+        // (0.75) two layers with the same key (Corsa's yellow and red zones) told apart by their order: key#n
+        const nth = (seen, k) => (k ? k + '#' + (seen[k] = (seen[k] || 0) + 1) : null), sn = {}, so = {};
+        plan.forEach((e) => { if (e.kind === 'layer') { const k = nth(sn, this._ownKey(e.w, e.conn, !!this.cut, !!e.text)); if (k && (now[grp(e)] === 1 || same[grp(e)])) wanted[k] = true; } });
         old.own.forEach((o) => {
-            const k = this._ownKey(o.w, o.ci, old.cut), g = o.ci + '|' + (o.w.class || 'content') + '|' + (o.w.z || 0);
+            const k = nth(so, this._ownKey(o.w, o.ci, old.cut, !!o.tl)), g = o.ci + '|' + (o.w.class || 'content') + '|' + (o.w.z || 0);
             if (!k || (was[g] !== 1 && !same[g]) || !wanted[k] || keep.has(k)) return;
-            keep.set(k, { c: o.c, ci: o.ci, ref: o.ref, state: old.states.get(o.ci + ':' + o.ref) || null });
+            keep.set(k, { c: o.c, ci: o.ci, ref: o.ref, state: old.states.get(o.ci + ':' + o.ref) || null, pic: o.w.picture || null });
         });
         return keep;
     }
@@ -2825,11 +2832,29 @@ class HudApp {
 
     /** What makes an own layer the same layer: a still picture (its pixels), a fill or a band flash (their uniforms are
      *  all sent again in _create); else null. */
-    _ownKey(w, conn, cut) {
+    _ownKey(w, conn, cut, text) {
+        const at = [conn, w.class || 'content', w.z || 0, w.x, w.y, w.w, w.h, w.type, cut ? 1 : 0];
+        // (0.75) a text layer by its font, alignment and colour (its string is set again)
+        if (text) return at.concat(['T', w.font, w.align || 'left', w.spacing || 0, rgba(color(this.theme, w.color || 'fg')).join(',')]).join('|');
+        // (0.75, the user: a Customise pick loaded the whole theme again) an effect layer (its uniforms are all sent again
+        // in _create) and a needle (its picture the same) stay too
+        if (KEEP_EFFECTS[w.type]) return at.join('|');
+        // a needle by its place and its picture's size (another picture of that size: its pixels written again)
+        if (w.type === 'needle' || w.type === 'segments') { const p = pictures.get(w.picture); return at.concat([p ? p.w + 'x' + p.h : w.picture, w.pixelShift || 0]).join('|'); }
+        // (0.75) a readout drawn as pixels in a layer of its own (text, icon, badge...): its pixels are painted again
+        if (IMAGE_TYPES[w.type] && w.type !== 'picture') return at.concat(['P']).join('|');
         if (w.type !== 'picture' && w.type !== 'fill' && w.type !== 'bandflash') return null;
         // a compressed one (0.72): kept with its asset (assetAdopt, _create); a patched one's assets still go with it
-        if (w.type === 'picture') { const p = pictures.get(w.picture); if (p && p.etc && (p.patch || this.noEtc)) return null; }
-        return [conn, w.class || 'content', w.z || 0, w.x, w.y, w.w, w.h, w.type, w.picture || '', w.stretch ? 1 : 0, w.pixelShift || 0, cut ? 1 : 0, w.crop ? w.crop.join(',') : ''].join('|');
+        if (w.type === 'picture') {
+            const p = pictures.get(w.picture), etc = !!(p && p.etc && !this.noEtc);
+            if (p && p.etc && (p.patch || this.noEtc)) return null;
+            // (0.75) a plain picture by its place and size, not its name: another one there (a Customise pick) keeps the
+            // layer and only its pixels are written again (shown in place, the old ones until then). A compressed one by its
+            // name: cluster-render hides a layer while the asset it samples is not whole, so a new one is a new layer, the
+            // old one held over it until it shows (its group's other compressed pictures keep their assets: assetAdopt)
+            return at.concat([etc ? 'E' + w.picture : 'I' + (p ? p.w + 'x' + p.h : w.picture), w.stretch ? 1 : 0, w.pixelShift || 0, w.crop ? w.crop.join(',') : '']).join('|');
+        }
+        return at.concat([w.picture || '', w.stretch ? 1 : 0, w.pixelShift || 0, w.crop ? w.crop.join(',') : '']).join('|');
     }
 
     /**
@@ -2901,7 +2926,7 @@ class HudApp {
         const old = { refs: this._layerRefs(), sheets: this.sheets, plan: this.plan || [], states: this.layerStates, own: [], cut: !!this.cut, placed: this.placed || [] };
         old.assets = [];
         this.widgets.forEach((x) => {
-            if (!x.sheet && x.ref && x.c) old.own.push({ w: x.w, c: x.c, ci: x.ci, ref: x.ref });
+            if (!x.sheet && x.ref && x.c) old.own.push({ w: x.w, c: x.c, ci: x.ci, ref: x.ref, tl: !!x.tl });
             if (x.asset && x.c) old.assets.push({ c: x.c, ci: x.ci, ref: x.asset, ak: x.ci + ':' + x.w.picture, patch: !!x.patchAssets });
             if (x.patchAssets && x.c) x.patchAssets.forEach((r) => old.assets.push({ c: x.c, ci: x.ci, ref: r }));
         });
@@ -3069,8 +3094,9 @@ class HudApp {
         // the same theme again (a setting): a layer that goes without one in its place would show BMW's own cluster
         // through the gap until the new one comes. Held as another theme would be when both fit (0.45.0: Ember's font
         // moves every readout, and the background's pieces with them), else the curtain covers it
+        let partial = false;
+        const stay = {};
         if (before === name && !hold && old.refs.length) {
-            const stay = {};
             this.keep.forEach((s) => { stay[s.ci + ':' + s.ref] = true; });
             this.keepOwn.forEach((o) => { stay[o.ci + ':' + o.ref] = true; });
             const going = old.refs.filter((r) => !stay[r.key]).length;
@@ -3078,13 +3104,16 @@ class HudApp {
                 // which: a sheet by its first member, an own layer by its widget
                 const names = old.sheets.filter((x) => x.ref && !stay[x.ci + ':' + x.ref]).map((x) => x.members[0].id)
                     .concat(old.own.filter((o) => !stay[o.ci + ':' + o.ref]).map((o) => o.w.id));
-                hold = this._canHold(old, plan, oldPx);
-                this.log.info('same theme again: ' + going + ' layer(s) go (' + names.slice(0, 8).join(', ') + '), '
-                    + (hold ? 'the old held until the new shows' : 'the curtain over the change'));
-                if (hold) { this.keep = new Map(); this.keepOwn = new Map(); } else this._guard('curtain', () => this._curtainUp());
+                // (0.75, the user: a Customise pick loaded everything again) the layers that stay stay; only the ones that
+                // go are held (at their own z: the new ones, made later, go over them) until the new ones show
+                partial = this._canHold(old, plan, oldPx);
+                this.log.info('same theme again: ' + going + ' of ' + old.refs.length + ' layer(s) go (' + names.slice(0, 8).join(', ') + '), '
+                    + (partial ? 'the rest stay, the going held until the new show' : 'the curtain over the change'));
+                if (!partial) this._guard('curtain', () => this._curtainUp());
             }
         }
         this.zLift = hold ? HOLD_Z : 0;
+        this.keepSeen = {};   // (0.75) _create's count of each keep key (key#n)
         // (0.72) a compressed picture the new layout shows again on the same connection: its asset stays on the cluster
         // and the new layer samples it, nothing sent again. A Customise pick (Horizon's background, Concours's face) then
         // only sends what changed; before, every ETC2 picture went with its layer and came back whole (_ownKey). The
@@ -3104,11 +3133,19 @@ class HudApp {
                 return false;
             });
         }
+        let lateAssets = null;
         if (hold) {
             this.held = { old, at: Date.now() };
             this.oldPending = null;
             this.log.info('holding "' + before + '" until "' + name + '" shows (' + old.refs.length + ' old layers, ' + mib(oldPx) + ' with the old)');
-        } else this._dropOld(old, Array.from(this.keep.values()).concat(Array.from(this.keepOwn.values())));
+        } else if (partial) {
+            this.held = { old: Object.assign({}, old, { refs: old.refs.filter((r) => !stay[r.key]) }), at: Date.now() };
+            this.oldPending = null;
+        } else {
+            // (0.75) the old assets after the new layers: a kept layer may still sample one until its new one is bound
+            lateAssets = old.assets || []; old.assets = [];
+            this._dropOld(old, Array.from(this.keep.values()).concat(Array.from(this.keepOwn.values())));
+        }
         this.kept = 0; this.keptBytes = 0;
         let effects = 0, own = 0, sheets = 0, bytes = 0, px = 0, texts = 0;
         plan.forEach((e) => {
@@ -3123,6 +3160,7 @@ class HudApp {
         this.keep = null;
         this.keepOwn.forEach((o) => o.c.drop(o.ref));
         this.keepOwn = null;
+        if (lateAssets) lateAssets.forEach((a) => this._guard('asset drop', () => a.c.drop(a.ref)));
         // an asset kept for the new layout that no widget took after all (its layer refused): it goes now
         this.assetAdopt.forEach((a, ak) => { this.assetFor.delete(ak); this._guard('asset drop', () => a.c.drop(a.ref)); });
         this.assetAdopt = null;
@@ -3399,7 +3437,7 @@ class HudApp {
 
     /** A widget: on its own layer (sheet null: an effect, or an image widget with "own": true), or a member of a sheet. */
     _create(w, sheet, asText) {
-        let ref, c, keptOwn = false, tfont = null, etc = null, assetRef = 0, usedAsset = 0, usedPatch = null, madePatch = null, decoded = false, adopted = false, ak = null;
+        let swapped = false, ref, c, keptOwn = false, tfont = null, etc = null, assetRef = 0, usedAsset = 0, usedPatch = null, madePatch = null, decoded = false, adopted = false, ak = null;
         if (sheet) { ref = sheet.ref; c = sheet.c; }
         else {
             c = this._clientAt(this._connOf(w));
@@ -3412,15 +3450,21 @@ class HudApp {
             ak = etc ? this._connOf(w) + ':' + w.picture : null;
             const shared = ak && this.assetFor ? this.assetFor.get(ak) : 0;
             // the layout before had this very layer (_keepableOwn): it stays, a picture's pixels with it
-            const ok = this.keepOwn ? this._ownKey(w, this._connOf(w), !!this.cut) : null, was = ok ? this.keepOwn.get(ok) : null;
+            const ok0 = this.keepOwn ? this._ownKey(w, this._connOf(w), !!this.cut, !!asText) : null;
+            const ok = ok0 ? ok0 + '#' + (this.keepSeen[ok0] = (this.keepSeen[ok0] || 0) + 1) : null, was = ok ? this.keepOwn.get(ok) : null;
             if (asText) {
                 // (0.57.0) a text layer: its font's glyphs at their own size, its string set by _update
                 tfont = this._tfont(w.font, this._connOf(w));
-                ref = c.text(Object.assign({ font: tfont.ref, max: TEXT_MAX_GLYPHS, align: w.align || 'left', spacing: w.spacing || 0,
+                if (was && was.c === c) {   // (0.75) the same text layer in the layout before: it stays, its string set again
+                    this.keepOwn.delete(ok); ref = was.ref; keptOwn = true;
+                    if (was.state) this.layerStates.set(was.ci + ':' + ref, was.state);
+                } else ref = c.text(Object.assign({ font: tfont.ref, max: TEXT_MAX_GLYPHS, align: w.align || 'left', spacing: w.spacing || 0,
                     size: tfont.size, color: rgba(color(this.theme, w.color || 'fg')), text: '' }, base));
             } else if (was && was.c === c && (!etc || shared)) {
                 this.keepOwn.delete(ok); ref = was.ref; keptOwn = true;
                 if (was.state) this.layerStates.set(was.ci + ':' + ref, was.state);
+                // (0.75) the layer kept with another picture in it (a Customise pick): its pixels or its asset change
+                swapped = !!w.picture && was.pic !== w.picture;
                 // (0.72) a compressed picture's layer kept: its asset (kept too, assetAdopt) stays bound to it
                 if (etc) { usedAsset = shared; if (this.assetAdopt && this.assetAdopt.has(ak)) { adopted = true; this.assetAdopt.delete(ak); } }
             } else if (etc) {
@@ -3463,7 +3507,7 @@ class HudApp {
         if (assetRef) { x.asset = assetRef; c.pixels(assetRef, null, etc.etc); }
         if (madePatch) { x.patchAssets = [madePatch.idx, madePatch.atl]; c.pixels(madePatch.idx, null, etc.patch.index); c.pixels(madePatch.atl, null, etc.patch.atlas); }
         if (adopted) x.asset = usedAsset;
-        if (usedAsset) { x.texRef = usedAsset; if (!keptOwn) c.bind(ref, 'u_tex', usedAsset); }
+        if (usedAsset) { x.texRef = usedAsset; if (!keptOwn || swapped) c.bind(ref, 'u_tex', usedAsset); }
         if (usedPatch) { x.patch = usedPatch; c.bind(ref, 'u_idx', usedPatch.idx); c.bind(ref, 'u_atl', usedPatch.atl); }
         if (decoded) x.decoded = true;
         const t = this.theme;
@@ -3503,7 +3547,7 @@ class HudApp {
                 // starts with nothing lit; _update lights what the value says
                 x.pic = p; x.lit = 0; x.value = null; x.t = 0; x.zoneSt = null; x.zoneInfo = null; x.segCache = null; x.plainCache = null;
                 this._blit(x, null, Buffer.alloc(w.w * w.h * 4, 0));
-            } else if (!keptOwn) {
+            } else if (!keptOwn || swapped) {
                 const full = w.pixelShift ? shiftPixels(p.rgba, p.w, p.h, w.pixelShift) : p.rgba;
                 this._blit(x, null, w.crop ? cropRGBA(full, p.w, w.crop) : full);
             }
