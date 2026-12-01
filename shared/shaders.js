@@ -1429,6 +1429,47 @@ void main() {
 }
 `;
 
+const GLOWBG = `// A dark background with a soft glow from both sides (Zeiger 0.68, Horizon's bordeaux), a cluster-render "effect"
+// layer (GLSL ES 1.00), drawn by the cluster instead of a 1920x720 picture (load speed: nothing uploaded). u_base under
+// it all; from each side edge (x 0 and u_panel.x, at half the panel's height) a radial glow, its height squashed by
+// u_shape.y, out to u_shape.x px, in the colours u_g0..u_g4 (rgba, straight alpha) at 0, 0.25, 0.55, 0.8 and 1 of that;
+// then a shade from u_shade.x of the height down to black at u_shade.y. u_org: the layer's top-left on the panel (a
+// piece cut round BMW's gear letter keeps its place). Distances are scaled down before length(): mediump tops at 65504.
+precision mediump float;
+varying vec2 v_uv;
+uniform vec2 u_size;
+uniform vec2 u_org;
+uniform vec2 u_panel;
+uniform vec3 u_base;
+uniform vec2 u_shape;
+uniform vec4 u_g0;
+uniform vec4 u_g1;
+uniform vec4 u_g2;
+uniform vec4 u_g3;
+uniform vec4 u_g4;
+uniform vec2 u_shade;
+vec4 ramp(float t) {
+    if (t < 0.25) return mix(u_g0, u_g1, t / 0.25);
+    if (t < 0.55) return mix(u_g1, u_g2, (t - 0.25) / 0.3);
+    if (t < 0.8) return mix(u_g2, u_g3, (t - 0.55) / 0.25);
+    return mix(u_g3, u_g4, clamp((t - 0.8) / 0.2, 0.0, 1.0));
+}
+vec3 over(vec3 c, vec4 g) { return mix(c, g.rgb, g.a); }
+void main() {
+    vec2 p = u_org + v_uv * u_size;
+    float k = 1.0 / 1024.0;
+    vec2 q0 = vec2(p.x, (p.y - 0.5 * u_panel.y) / u_shape.y) * k;
+    vec2 q1 = vec2(u_panel.x - p.x, q0.y / k) * k;
+    float r = u_shape.x * k;
+    vec3 c = u_base;
+    c = over(c, ramp(length(q0) / r));
+    c = over(c, ramp(length(q1) / r));
+    float s = clamp((p.y / u_panel.y - u_shade.x) / (1.0 - u_shade.x), 0.0, 1.0);
+    c = mix(c, vec3(0.0), s * u_shade.y);
+    gl_FragColor = vec4(c, 1.0);
+}
+`;
+
 const RINGTINT = `// A rev counter's band tinted as shift lights (Zeiger 0.66, Horizon), a cluster-render "effect" layer (GLSL ES 1.00):
 // the ring between u_r.x and u_r.y px from the layer's middle in u_color at u_alpha, soft 1 px edges, nothing elsewhere.
 // The distance is taken on the point scaled down first: mediump tops out at 65504, under a 256 px radius squared.
@@ -1452,4 +1493,4 @@ void main() {
 }
 `;
 
-module.exports = { ringtint: RINGTINT, texpic: TEXPIC, texpatch: TEXPATCH, curtain: CURTAIN, bandflash: BANDFLASH, shiftbar: SHIFTBAR, arc: ARC, revbar: REVBAR, lights: LIGHTS, fill: FILL, box: BOX, grid: GRID, segbar: SEGBAR, mdash: MDASH, mtach: MTACH, sdash: SDASH, boxes: BOXES, atext: ATEXT, dial: DIAL, meter: METER, gmeter: GMETER, revarc: REVARC, tiles: TILES };
+module.exports = { glowbg: GLOWBG, ringtint: RINGTINT, texpic: TEXPIC, texpatch: TEXPATCH, curtain: CURTAIN, bandflash: BANDFLASH, shiftbar: SHIFTBAR, arc: ARC, revbar: REVBAR, lights: LIGHTS, fill: FILL, box: BOX, grid: GRID, segbar: SEGBAR, mdash: MDASH, mtach: MTACH, sdash: SDASH, boxes: BOXES, atext: ATEXT, dial: DIAL, meter: METER, gmeter: GMETER, revarc: REVARC, tiles: TILES };

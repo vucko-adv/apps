@@ -24,9 +24,7 @@
   },
   {
    "id": "bg_rd",
-   "type": "picture",
-   "picture": "horizon_bg_rd",
-   "own": true,
+   "type": "glowbg",
    "followsShift": true,
    "class": "content",
    "z": 0,
@@ -34,6 +32,51 @@
    "y": 0,
    "w": 1920,
    "h": 720,
+   "glow": {
+    "base": [
+     5,
+     5,
+     6
+    ],
+    "r": 1050,
+    "squash": 0.85,
+    "shade": [
+     0.55,
+     0.7
+    ],
+    "stops": [
+     [
+      92,
+      14,
+      30,
+      0.72
+     ],
+     [
+      76,
+      11,
+      25,
+      0.52
+     ],
+     [
+      52,
+      7,
+      17,
+      0.28
+     ],
+     [
+      30,
+      4,
+      10,
+      0.1
+     ],
+     [
+      16,
+      0,
+      5,
+      0
+     ]
+    ]
+   },
    "toggle": "horizonPhoto=bordeaux"
   },
   {
@@ -160,9 +203,9 @@
    "class": "content",
    "z": 3,
    "x": 624,
-   "y": 26,
+   "y": 24,
    "w": 672,
-   "h": 670,
+   "h": 672,
    "toggle": "horizonTach=white"
   },
   {
@@ -173,9 +216,9 @@
    "class": "content",
    "z": 3,
    "x": 624,
-   "y": 26,
+   "y": 24,
    "w": 672,
-   "h": 670,
+   "h": 672,
    "toggle": "horizonTach=black"
   },
   {
@@ -186,9 +229,9 @@
    "class": "content",
    "z": 3,
    "x": 624,
-   "y": 26,
+   "y": 24,
    "w": 672,
-   "h": 670,
+   "h": 672,
    "toggle": "horizonTach=red"
   },
   {
@@ -199,9 +242,9 @@
    "class": "content",
    "z": 2,
    "x": 84,
-   "y": 126,
+   "y": 124,
    "w": 492,
-   "h": 490
+   "h": 492
   },
   {
    "id": "ring_g",
@@ -211,9 +254,9 @@
    "class": "content",
    "z": 2,
    "x": 1344,
-   "y": 126,
+   "y": 124,
    "w": 492,
-   "h": 490
+   "h": 492
   },
   {
    "id": "needle_rpm",

@@ -174,6 +174,11 @@
  *   yet, or the demo: comfort); its layer is shown and hidden as the mode changes, no rebuild. Give a text or picture
  *   with "modes" "own": true, so it is not packed with others. A ringtint's "alphaBy": { mode: alpha } its strength
  *   per drive mode.
+ *   glowbg    effect layer (shaders.js glowbg; Zeiger 0.68, Horizon's bordeaux): a dark background with a soft glow from
+ *             both side edges, drawn by the cluster (no picture to upload). "glow": { base [r,g,b], stops: five [r,g,b,a]
+ *             at 0 / 0.25 / 0.55 / 0.8 / 1 of "r" (1050) px from each edge's middle, "squash" (0.85) the glow's height,
+ *             "shade" [from (0.55 of the height), black at the bottom (0.7)], "panel" ([1920, 720]) }. Cut round BMW's gear
+ *             letter as a fill.
  *   ringtint  effect layer (shaders.js ringtint; Zeiger 0.66, Horizon): a rev counter's band as shift lights: the ring
  *             between "r0" and "r1" px from the layer's middle in yellow while the rpm is in the yellow zone, red in the
  *             red one (the zones as _zones: lower while the oil is cold), nothing under them; "alpha" (0.85) how much
@@ -3121,7 +3126,7 @@ class HudApp {
         let cut = 0;
         layout.widgets.forEach((w) => {
             if (!over(w) || w.type === 'needle') { widgets.push(w); return; }
-            if (w.type === 'fill' || w.type === 'picture') {
+            if (w.type === 'fill' || w.type === 'picture' || w.type === 'glowbg') {
                 const p = w.type === 'picture' ? pictures.get(w.picture) : null;
                 const kx = p && w.stretch ? p.w / w.w : 1, ky = p && w.stretch ? p.h / w.h : 1;
                 const c0 = w.crop || [0, 0];
@@ -3512,6 +3517,15 @@ class HudApp {
             c.uniform(ref, 'u_track', rgba(t.track));
             c.uniform(ref, 'u_tick', rgba(t.dim));
             c.uniform(ref, 'u_fg', rgba(t.fg));
+        } else if (w.type === 'glowbg') {
+            const gl = w.glow, c4 = (v) => [v[0] / 255, v[1] / 255, v[2] / 255, isNum(v[3]) ? v[3] : 1];
+            c.uniform(ref, 'u_size', [w.w, w.h]);
+            c.uniform(ref, 'u_org', [w.x, w.y]);
+            c.uniform(ref, 'u_panel', gl.panel || [1920, 720]);
+            c.uniform(ref, 'u_base', c4(gl.base).slice(0, 3));
+            c.uniform(ref, 'u_shape', [gl.r || 1050, gl.squash || 0.85]);
+            [0, 1, 2, 3, 4].forEach((i) => c.uniform(ref, 'u_g' + i, c4(gl.stops[i])));
+            c.uniform(ref, 'u_shade', gl.shade || [0.55, 0.7]);
         } else if (w.type === 'ringtint') {
             c.uniform(ref, 'u_size', [w.w, w.h]);
             c.uniform(ref, 'u_r', [w.r0, w.r1]);
