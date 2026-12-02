@@ -98,7 +98,7 @@ const CUSTOM = {
     // 0.66.0: Horizon's background: the night peaks, bordeaux from the sides, or plain black
     horizon: { key: 'horizon', rows: [['Photo', 'Background', 'mountains at night, bordeaux, or black'], ['Tach', 'Rev counter', 'white, black or red']] },
     // 0.73.0: Corsa (the sport group, from Horizon): the same two picks
-    corsa: { key: 'corsa', rows: [['Photo', 'Background', 'mountains at night, bordeaux, or black'], ['Tach', 'Rev counter', 'white, black or red'], ['Ring1', 'Right ring 1', 'power, torque, average speed, fuel, G-force, tyres or boost'], ['Ring2', 'Right ring 2', 'power, torque, average speed, fuel, G-force, tyres or boost']] },   // (0.76: the user)
+    corsa: { key: 'corsa', rows: [['Photo', 'Background', 'mountains at night, bordeaux, or black'], ['Tach', 'Rev counter', 'white, black or red'], ['Ring1', 'Right ring 1', 'power, torque, average speed, fuel, G-force, tyres or boost'], ['Ring2', 'Right ring 2', 'power, torque, average speed, fuel, G-force, tyres or boost'], ['Speedo', 'Speedometer', 'the gear, or the speed']] },   // (0.76: the user)   // (0.77: the speedometer's middle)
     // 0.49.0: the rev counter's face, pearl or black (lit as the side dials)
     concours: { key: 'concours', rows: [['Face', 'Middle dial', 'pearl, or dark green as the others'], ['Mids', 'Small speed numbers', '30, 90, 150 .. on the speedometer'], ['Left', 'Left dial', 'turbo, oil and fuel, or an analog clock']] },   // (0.50.13: no night look, no Lighting)
     // 0.50.4: Vintage Green and Vintage Cyan in one theme, the colour a switch
@@ -822,47 +822,77 @@ class Page {
         const ch = this.draftChanges(), cx = L, cw = gx - 20 - L, ap = this.applied ? now - this.applied : Infinity;
         cv.roundRect(cx, gy - 2, cw, ph + 4, 18, A(C.panel, 0.92));
         cv.strokeRoundRect(cx, gy - 2, cw, ph + 4, 18, 1, C.faint);
-        cv.text('Customise', cx + 22, gy + 38, 30, C.text, { font: B, literal: true });
-        cv.text(this.name(v), cx + 22, gy + 66, 20, C.dim, { font: B, literal: true });
-        const bw = cw - 44, bx = cx + 22, by = gy + ph - 2 - 22 - 50 - 12 - 58;   // (0.50.5: Reset and Back on one row)
+        const bw = cw - 44, bx = cx + 22;
         // (0.72) every part: its name, then its options side by side, one tap picks one (the switch's look, 0.50.4);
         // more than three (Ember's photos): the pick's name between back and next, a dot per option under it
-        let py = gy + 92;
-        // (too many parts for a name over each, Apex's four: the name left of its options on one line)
-        const needOf = (end, cmp) => { const many = this.steps(c.key + end).length > 3; return cmp ? 46 + (many ? 16 : 0) + 10 : 24 + 46 + (many ? 16 : 0) + 12; };
-        const compact = c.rows.reduce((a, [end]) => a + needOf(end, false), 0) > by - 4 - py, lw = compact ? 104 : 0;
+        // (too many parts for a name over each, Apex's four: the name left of its options on one line; 0.77, Corsa's five
+        // (the user: Ring 2 and the speedometer missing): "tight", slimmer rows, the title and the theme's name on one
+        // line, and Apply, Reset and Back on one row)
+        // tight: the rows share the room left (no dots under a long list: its pick's name is between the arrows)
+        const room2 = (gy + ph - 2 - 22 - 46) - 4 - (gy + 58), PH2 = Math.max(26, Math.min(36, Math.floor(room2 / c.rows.length) - 6));
+        const needOf = (end, mode) => { const many = this.steps(c.key + end).length > 3; return mode === 2 ? PH2 + 6 : mode === 1 ? 46 + (many ? 16 : 0) + 10 : 24 + 46 + (many ? 16 : 0) + 12; };
+        const total = (m) => c.rows.reduce((a, [end]) => a + needOf(end, m), 0);
+        const by0 = gy + ph - 2 - 22 - 50 - 12 - 58, room0 = by0 - 4 - (gy + 92);   // (0.50.5: Reset and Back on one row)
+        const mode = total(0) <= room0 ? 0 : total(1) <= room0 ? 1 : 2, tight = mode === 2;
+        const by = tight ? gy + ph - 2 - 22 - 46 : by0;
+        let py = tight ? gy + 58 : gy + 92;
+        if (tight) {
+            cv.text('Customise', cx + 22, gy + 36, 24, C.text, { font: B, literal: true });
+            cv.text(this.name(v), cx + cw - 22, gy + 36, 18, C.dim, { font: B, align: 'right', literal: true });
+        } else {
+            cv.text('Customise', cx + 22, gy + 38, 30, C.text, { font: B, literal: true });
+            cv.text(this.name(v), cx + 22, gy + 66, 20, C.dim, { font: B, literal: true });
+        }
+        const compact = mode > 0, lw = compact ? 104 : 0, PH = tight ? PH2 : 46, DY = 54;
         c.rows.forEach(([end, label]) => {
-            const key = c.key + end, opts = this.steps(key), many = opts.length > 3, need = needOf(end, compact);
+            const key = c.key + end, opts = this.steps(key), many = opts.length > 3, need = needOf(end, mode);
             if (!opts.length || py + need > by - 4) return;
             const changed = this.draft[key] !== this.get(key);
-            if (compact) cv.text(fit(cv, label, 16, lw - 8, M), bx, py + 29, 16, changed ? C.accSoft : C.dim, { font: M, literal: true });
+            if (compact) cv.text(fit(cv, label, 16, lw - 8, M), bx, py + Math.round(PH / 2) + 6, 16, changed ? C.accSoft : C.dim, { font: M, literal: true });
             else cv.text(label, bx, py + 16, 16, changed ? C.accSoft : C.dim, { font: M, literal: true });
             const sy = compact ? py : py + 24, at = Math.max(0, opts.indexOf(this.draft[key])), n = opts.length, qx = cx + 22 + lw, qw = cw - 44 - lw;
             const pick = (i) => () => { const d = i > at ? 1 : -1; if (i !== at) { this.cAnim = this.cAnim || {}; this.cAnim[key] = { from: this.draft[key], d, t: Date.now() }; this.draft[key] = opts[i]; } this.kick(); };
             const name = (o) => String(this.optLabel(key, o)).replace(/ \(.*\)$/, '');
-            cv.roundRect(qx, sy, qw, 46, 23, A('#ffffff', 0.08));
+            cv.roundRect(qx, sy, qw, PH, PH / 2, A('#ffffff', 0.08));
             if (many) {
-                [[-1, qx + 5], [1, qx + qw - 41]].forEach(([d, ax]) => {
-                    cv.roundRect(ax, sy + 5, 36, 36, 18, A('#ffffff', 0.10));
-                    cv.text(d < 0 ? '‹' : '›', ax + 18, sy + 32, 26, C.soft, { font: B, align: 'center', literal: true });
-                    cv.target(ax - 5, sy, 46, 46, pick((at + d + n) % n), 'cpick' + (d < 0 ? 'Prev:' : 'Next:') + key, 20);
+                [[-1, qx + 5], [1, qx + qw - PH + 5]].forEach(([d, ax]) => {
+                    cv.roundRect(ax, sy + 5, PH - 10, PH - 10, (PH - 10) / 2, A('#ffffff', 0.10));
+                    cv.text(d < 0 ? '‹' : '›', ax + (PH - 10) / 2, sy + PH / 2 + 9, 26, C.soft, { font: B, align: 'center', literal: true });
+                    cv.target(ax - 5, sy, PH, PH, pick((at + d + n) % n), 'cpick' + (d < 0 ? 'Prev:' : 'Next:') + key, 20);
                 });
-                cv.text(fit(cv, name(opts[at]), 19, qw - 100, B), qx + qw / 2, sy + 30, 19, changed ? C.acc : '#ffffff', { font: B, align: 'center', literal: true });
-                cv.target(qx + 46, sy, qw - 92, 46, pick((at + 1) % n), 'cpickName:' + key, 20);
+                cv.text(fit(cv, name(opts[at]), 19, qw - 100, B), qx + qw / 2, sy + PH / 2 + 7, 19, changed ? C.acc : '#ffffff', { font: B, align: 'center', literal: true });
+                cv.target(qx + PH, sy, qw - 2 * PH, PH, pick((at + 1) % n), 'cpickName:' + key, 20);
                 const dw = opts.reduce((a, o, i) => a + (i === at ? 18 : 6) + 6, -6);
                 let dx = qx + (qw - dw) / 2;
-                opts.forEach((o, i) => { const w = i === at ? 18 : 6; cv.roundRect(dx, sy + 54, w, 6, 3, i === at ? C.acc : A('#ffffff', 0.25)); dx += w + 6; });
+                if (!tight) opts.forEach((o, i) => { const w = i === at ? 18 : 6; cv.roundRect(dx, sy + DY, w, 6, 3, i === at ? C.acc : A('#ffffff', 0.25)); dx += w + 6; });
             } else {
                 const sw = qw / n;
                 opts.forEach((o, i) => {
                     const on = i === at, ox = qx + i * sw;
-                    if (on) cv.roundRect(ox + 3, sy + 3, sw - 6, 40, 20, changed ? C.acc : A('#ffffff', 0.22));
-                    cv.text(fit(cv, name(o), 18, sw - 14, B), ox + sw / 2, sy + 30, 18, on ? '#ffffff' : C.soft, { font: B, align: 'center', literal: true });
-                    cv.target(ox, sy, sw, 46, pick(i), 'cpick:' + key + '=' + o, 20);
+                    if (on) cv.roundRect(ox + 3, sy + 3, sw - 6, PH - 6, (PH - 6) / 2, changed ? C.acc : A('#ffffff', 0.22));
+                    cv.text(fit(cv, name(o), 18, sw - 14, B), ox + sw / 2, sy + PH / 2 + 7, 18, on ? '#ffffff' : C.soft, { font: B, align: 'center', literal: true });
+                    cv.target(ox, sy, sw, PH, pick(i), 'cpick:' + key + '=' + o, 20);
                 });
             }
             py += need;
         });
+        if (tight) {   // Apply, Reset and Back on one row, 46 high
+            const rw = 74, aw = bw - 2 * (rw + 8), back = () => { this.custom = null; this.draft = null; this.kick(); };
+            if (ch.length) {
+                cv.roundRect(bx, by, aw, 46, 23, C.acc);
+                cv.text('Apply', bx + aw / 2, by + 31, 21, '#ffffff', { font: B, align: 'center', literal: true });
+                cv.target(bx, by, aw, 46, () => this.applyDraft(), 'capply', 23);
+            } else {
+                cv.roundRect(bx, by, aw, 46, 23, ap < 1600 ? A(C.ok, 0.22) : A('#ffffff', 0.06));
+                cv.text(fit(cv, ap < 1600 ? 'Applied' : 'Nothing to apply', 17, aw - 16, B), bx + aw / 2, by + 30, 17, ap < 1600 ? C.ok : C.dim, { font: B, align: 'center', literal: true });
+            }
+            [['Reset', bx + aw + 8, () => this.openCustom(v), 'creset', ch.length ? C.soft : C.dim], ['Back', bx + aw + rw + 16, back, 'customBack', C.soft]].forEach(([t, x, fn, id, col]) => {
+                cv.roundRect(x, by, rw, 46, 23, A('#ffffff', 0.10));
+                cv.text(t, x + rw / 2, by + 30, 18, col, { font: B, align: 'center', literal: true });
+                cv.target(x, by, rw, 46, fn, id, 23);
+            });
+            return;
+        }
         if (ch.length) {
             cv.roundRect(bx, by, bw, 58, 29, C.acc);
             cv.text('Apply', bx + bw / 2, by + 38, 25, '#ffffff', { font: B, align: 'center', literal: true });

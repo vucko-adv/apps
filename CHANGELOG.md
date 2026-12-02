@@ -4,6 +4,8 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 1 2026
 
+- **Zeiger 0.77.1:** **Customise shows all of Corsa's parts** (the user: Right ring 2 and the speedometer were missing on the left): page.js `CUSTOM.corsa` gains the Speedometer row (`corsaSpeedo`); when the rows do not fit even side by side with their names, a tight layout: the title and the theme's name on one line, Apply, Reset and Back on one row, the rows sharing the room left (36 px at most), no dots under a long list.
+
 - **Zeiger 0.77.0:** **Corsa's classic look** (the user's try-out, Dec 2 2026): the rev counter's speed gone, a long red pointer from the middle turning on a spun-metal hub over the carbon middle, the drive mode in a rounded tab under the hub; the speedometer shows the gear without its red line, or the speed with its line and KM/H (new Customise key `corsaSpeedo`: gear | speed); the speedometer about 5% bigger and up to the right rings' height, the rev counter 5% smaller; the bottom line 14 px higher, clear of BMW's gear letter box, the right plate's slope right of it; on the red face the ticks brushed silver (white vanished on the white zone). New picture `corsa_sline` (the speed's line).
 
 - **Zeiger 0.76.1:** **Corsa's fuel pointer moves** (the user: it stood still in the car; ResetLogic currentConsumption gave it nothing): hud.js reads the fuel rate from the engine unit over the read-only link every second while a `consNow` widget shows (`FUEL_RATE`: UDS 5656, OBD 5E, UDS 4521, as Redline's fuel.js; smoothed about 2 s), and `consNow` is l/h / km/h x 100 while moving, the l/h under 5 km/h; ResetLogic, then the trip average, only without it. The log says `fuel rate: ... l/h from the engine unit` or that the unit gives none.

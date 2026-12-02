@@ -60,6 +60,8 @@ A sunrise seen from orbit, drawn in code by `cluster-design/darkmoon/build.html`
 
 ## Corsa (0.73.0)
 
+**0.77.1**: Customise fits five parts (a tight layout), so Corsa shows both right rings and the speedometer.
+
 **0.77.0**: Corsa's classic look: a long pointer on a metal hub, the drive mode in a tab under it, the gear (or the speed, Customise `corsaSpeedo`) in the speedometer; the bottom line above the gear letter; silver ticks on the red face.
 
 **0.76.1**: the fuel pointer (`consNow`) from the engine unit's fuel rate (hud.js `FUEL_RATE`, read every second while shown): l/100 km while moving, l/h standing.
