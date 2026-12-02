@@ -60,6 +60,8 @@ A sunrise seen from orbit, drawn in code by `cluster-design/darkmoon/build.html`
 
 ## Corsa (0.73.0)
 
+**0.77.0**: Corsa's classic look: a long pointer on a metal hub, the drive mode in a tab under it, the gear (or the speed, Customise `corsaSpeedo`) in the speedometer; the bottom line above the gear letter; silver ticks on the red face.
+
 **0.76.1**: the fuel pointer (`consNow`) from the engine unit's fuel rate (hud.js `FUEL_RATE`, read every second while shown): l/100 km while moving, l/h standing.
 
 **0.76.0**: the two right rings are each a Customise pick (`corsaRing1`, `corsaRing2`; build.html RING_SLOTS, RING_KINDS): power, torque, average speed, fuel (`consNow` pointer, `consAvg` number), G-force (`gLong` pointer from -1 to 1 g, a `gmeter` in the middle), tyres (`{{tyreP:..}}` on the band) or boost; each kind's face one ETC2 picture (`corsa_ring_<kind>`, power and torque one per scale end) placed at either ring.
