@@ -60,6 +60,8 @@ A sunrise seen from orbit, drawn in code by `cluster-design/darkmoon/build.html`
 
 ## Corsa (0.73.0)
 
+**0.77.3**: the consumption pointer glides more slowly and smoothly.
+
 **0.77.2**: the consumption pointer glides (the fuel rate every 500 ms, glided each frame: hud.js `CONS_GLIDE_MS`).
 
 **0.77.1**: Customise fits five parts (a tight layout), so Corsa shows both right rings and the speedometer.
