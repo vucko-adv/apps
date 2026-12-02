@@ -4,6 +4,22 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 1 2026
 
+- **Zeiger 0.82.0:** **Vintage reworked** (the user, Dec 2 2026, from the bench).
+  - **Two new colours, Ice and White**, next to Green and Cyan (`vintageColor`).
+    - Ice: blue-white fluorescent readouts on dark navy windows. White: white on charcoal.
+    - Picked from six tries; amber VFD, red LED, yellow-green LCD and magenta were dropped.
+    - `cluster-design/vintage2/merge.js` now merges any number of colours (`COLS`): a widget the same in every colour once, one that differs per colour.
+    - New palettes `vintage_ice` and `vintage_white` (shared/hud_themes.js), previews `vintage-ice` and `vintage-white`.
+    - The gallery and Customise pictures are redone for all four colours from bench captures (docs/images/zeiger-vintage-*.png).
+  - **The gear in a window on the clock's line.** P R N D S M are always there, small and unlit; the one in use is lit and bigger. Manual shows M with the gear (new token `{{gearInM}}`). The big gear box and its GEAR label are gone.
+  - **ECON follows the fuel used** against the trip computer's average, like BMW's 80s econometer. Below the average fills the green side, coasting fills it whole; above fills the red side, ECON_FULL (3) times the average fills it whole. Without the car's fuel rate (the bench, or a car that does not send it), ECON uses the engine torque against its learned peak about ECON_MID, not against a fixed 500 Nm as before.
+  - **Layout:**
+    - TURBO and ECON sit 96 px further out from the speed; BMW's black box is no constraint now.
+    - The speed's unlit segments are fainter (`SPEED_GHOST` 0.45).
+    - The oil, water and fuel numbers use Grand Sport Condensed in its regular weight instead of bold. A bigger segment font was tried and dropped: it stood out.
+  - **Rev counter:** unchanged, the dot band. Four other looks were tried on the bench and dropped by the user: thin rising lines, a tiled wave, a sweeping arc, and a slant from the bottom left.
+  - Checked on the bench, every colour; not yet in a car (ECON on fuel needs the car's fuel rate).
+
 - **Zeiger 0.81.0:** three things the user picked after reading chyiz/idrive7-cluster-plus and StandartCoder/dash-tint (ideas and BMW field names only, no code taken).
   - **Tint BMW's own cluster** (settings `bmwTint`, `bmwTintIn`, `bmwTintStrength`, `bmwTintOutline`). While Zeiger is off, one see-through effect layer (class ambient, shaders.js `tintFs`) colours two bands round BMW's dials, in Sport or in every drive mode, leaving BMW's lights and readouts clear. The geometry is a first estimate: dash-tint's bands and a G30's keep-out boxes as Cluster+ measured them (hud.js `TINT_BANDS`, `TINT_KEEP`). The outline setting draws every edge white, so a photo of a G20 can set them right.
   - **The BC button on the left stalk steps Corsa's right ring** (layout `bcCycle`: `corsaRing2`; setting `bcButton`, on by default). A press is read two ways, whichever comes: `de.bmw.body.Light` `IndicatorSteeringColumn` `operationColumnStalks` changing and coming back within 20-1100 ms, not while a turn signal moves; or KombiIF `statusKombiSelection` changing (the cluster's BC page). At most one step per 600 ms. Every press is logged.

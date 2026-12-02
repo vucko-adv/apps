@@ -6,9 +6,9 @@ Redraws the whole instrument cluster with a hand-drawn theme. Open **Zeiger** fr
 
 <p align="center"><img src="../../docs/images/zeiger-vintage-green.png" width="900" alt="Vintage Green"></p>
 
-## Vintage Green and Vintage Cyan
+## Vintage Green and Vintage Cyan (and Ice, White)
 
-**One theme since 0.50.4: Vintage**, the colour a Customise switch (`vintageColor`: green, cyan). `cluster-design/vintage2/merge.js` merges the two builds into `vintage.json` / `vintage_diesel.json`: a widget the same in both colours once, one that differs per colour (toggle `vintageColor=<colour>`), the palette by the layout's `"themeBy"` (shared/hud.js). A car that had Cyan keeps cyan (hud.js `_vintageMigrate`). The rev band's yellow zone is drawn faint while unlit (`"zoneFaint": [1]`): the face has no yellow ghost dots, so with a cold engine's lower yellow zone a lone yellow strip showed before 6000.
+**One theme since 0.50.4: Vintage**, the colour a Customise switch (`vintageColor`: green, cyan; 0.82.0 adds ice, white). `cluster-design/vintage2/merge.js` merges the builds of every colour (`COLS`) into `vintage.json` / `vintage_diesel.json`: a widget the same in both colours once, one that differs per colour (toggle `vintageColor=<colour>`), the palette by the layout's `"themeBy"` (shared/hud.js). A car that had Cyan keeps cyan (hud.js `_vintageMigrate`). The rev band's yellow zone is drawn faint while unlit (`"zoneFaint": [1]`): the face has no yellow ghost dots, so with a cold engine's lower yellow zone a lone yellow strip showed before 6000.
 
 An LCD from 1985, drawn in code by `cluster-design/vintage2/build.html` (`?v=green`, `?v=cyan`), one layout in two colourings: Green cream readouts on dark green windows, Cyan cyan fluorescent readouts on dark teal windows. Slanted digits over ghost 8s, P R N D S M and the gear, oil / water / fuel bars under pixel icons, scanlines, and a 2.5 s self-test at power-on.
 

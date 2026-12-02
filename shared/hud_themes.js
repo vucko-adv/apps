@@ -109,6 +109,25 @@ const THEMES = {
         bg: [1, 1, 1, 255], panel: [11, 48, 47, 255], line: [79, 247, 230, 255], head: [79, 247, 230, 255],
         ink: [1, 1, 1, 255], accent: [255, 74, 58, 255], well: [11, 48, 47, 255],
     },
+    // (0.82.0) Vintage Ice: blue-white fluorescent readouts on dark navy windows; Vintage White: white on charcoal
+    vintage_ice: {
+        name: 'Vintage Ice',
+        fg: [196, 236, 255, 255], dim: [100, 130, 160, 255], track: [10, 26, 46, 255], arc: [255, 74, 58, 255],
+        glow: 0.6, stripe: false,
+        bar: { low: [196, 236, 255], mid: [255, 207, 58], high: [255, 74, 58], midAt: 'shift' },
+        rev: { from: [196, 236, 255], to: [196, 236, 255] },
+        bg: [1, 1, 1, 255], panel: [10, 26, 46, 255], line: [196, 236, 255, 255], head: [196, 236, 255, 255],
+        ink: [1, 1, 1, 255], accent: [255, 74, 58, 255], well: [10, 26, 46, 255],
+    },
+    vintage_white: {
+        name: 'Vintage White',
+        fg: [241, 243, 234, 255], dim: [130, 132, 126, 255], track: [28, 30, 29, 255], arc: [255, 74, 58, 255],
+        glow: 0.6, stripe: false,
+        bar: { low: [241, 243, 234], mid: [255, 176, 32], high: [255, 74, 58], midAt: 'shift' },
+        rev: { from: [241, 243, 234], to: [241, 243, 234] },
+        bg: [1, 1, 1, 255], panel: [28, 30, 29, 255], line: [241, 243, 234, 255], head: [241, 243, 234, 255],
+        ink: [1, 1, 1, 255], accent: [255, 74, 58, 255], well: [28, 30, 29, 255],
+    },
     // VFD (layout vfd.json, Zeiger): a fluorescent display, pale mint phosphor on black, teal filter windows along the
     // bottom; "win" the windows' yellow-green readouts, "lamp" the drive mode's green. The bloom is drawn into the fonts
     // and pictures (cluster-design/vfd/build.html), so "glow" stays 0

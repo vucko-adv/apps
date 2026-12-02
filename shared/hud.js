@@ -169,9 +169,10 @@
  *             picture's own yellow showed the face's cyan, the cold engine's lower yellow a lone yellow strip before it).
  *             "above": true with measure "redFrom" (Zeiger addition, 0.27.0, VFD's red scale end): lit from where the
  *             red zone starts now (segment i lit while steps[i] >= it).
- *             Measures "econEco" / "econLoad" (Zeiger addition, Vintage Cyan's ECON bar): the engine load (torquePct)
- *             under / over ECON_MID as 0..1, the green half filling left while driving economically (coasting fills
- *             it) and the red half right under load; 0 while standing still
+ *             Measures "econEco" / "econLoad" (Zeiger addition, Vintage's ECON bar): (0.82.0) the fuel used now against
+ *             the trip computer's average as 0..1 each side, the green half filling left below the average (coasting
+ *             fills it), the red half right above it (ECON_FULL times the average fills it); without the car's fuel rate,
+ *             the engine's torque against its learned peak about ECON_MID; 0 while standing still
  * Any widget: "modes": ["sport", "comfort", "eco"] (Zeiger 0.66, Horizon) shows only in those drive modes (none known
  *   yet, or the demo: comfort); its layer is shown and hidden as the mode changes, no rebuild. Give a text or picture
  *   with "modes" "own": true, so it is not packed with others. A ringtint's "alphaBy": { mode: alpha } its strength
@@ -625,6 +626,11 @@ const BOOST_LIVE_MS = 600, DME_TICK_MS = 250;
 // the ECON bar's middle (econEco / econLoad): the engine load, as a fraction of its peak torque, where neither side is
 // lit; under it the eco side fills (coasting fills it), over it the load side (full throttle fills it)
 const ECON_MID = 0.35;
+// (0.82.0, the user: "full throttle should fill one side, letting go the other") the ECON bar from the fuel used now
+// against the trip computer's average, as BMW's econometers of the 80s: the average is the middle, coasting (no fuel) fills
+// the green side, ECON_FULL times the average fills the red one. While the car's fuel rate isn't coming (the bench, a car
+// that doesn't send it), the engine's torque against its learned peak, about ECON_MID, as before
+const ECON_FULL = 3;
 const TZ_AUTO = -9999;           // the "timeZone" setting's Automatic: the head unit's own time zone
 // A plug-in hybrid's high-voltage battery charge: read-only UDS 22 DDBC from its battery unit (SME, 0x07), 0.1 %.
 // The read Redline 2.0 and eDrive use (cauliflowermossgrape/idrive7-apps, MIT; apps/redline/electrical.js).
@@ -2486,11 +2492,24 @@ class HudApp {
             // the ECON bar (Zeiger addition, Vintage Cyan; the econometers of 80s dashes): the engine's load (torquePct)
             // about ECON_MID. econEco: how far under it, 0..1 (coasting, torque 0, is 1); econLoad: how far over it,
             // 0..1 (full torque is 1). Standing still (under 5 km/h) both are 0: idling isn't economical driving.
-            const t = this._raw('torquePct'), v = this.car.data().speed;
-            if (!isNum(t)) return null;
+            const v = this.car.data().speed;
             if (!isNum(v) || v < 5) return 0;
-            const load = Math.min(1, Math.max(0, t / 100));
-            return name === 'econEco' ? Math.max(0, (ECON_MID - load) / ECON_MID) : Math.max(0, (load - ECON_MID) / (1 - ECON_MID));
+            // x: -1 all green .. 0 the middle .. 1 all red
+            let x = null;
+            const cd = this.cdata && this.cdata.consNow, rateLive = isNum(this.rateLph) && Date.now() - this.rateAt < RATE_STALE_MS;
+            const avg = this._raw('consAvg');
+            if ((rateLive || (cd && cd.v !== null && cd.v !== undefined)) && isNum(avg) && avg > 0) {
+                const c = this._raw('consNow');
+                if (isNum(c)) x = c <= avg ? -(avg - c) / avg : (c - avg) / ((ECON_FULL - 1) * avg);
+            }
+            if (x === null) {
+                const nm = this._raw('torqueNm'), peak = this._peak('nm');
+                if (!isNum(nm) || !(peak > 0)) return null;
+                const load = Math.min(1, Math.max(0, nm / peak));
+                x = load <= ECON_MID ? -(ECON_MID - load) / ECON_MID : (load - ECON_MID) / (1 - ECON_MID);
+            }
+            x = Math.max(-1, Math.min(1, x));
+            return name === 'econEco' ? Math.max(0, -x) : Math.max(0, x);
         }
         if (name.indexOf('setupLevel:') === 0) { const s = this._setup(); return s ? SETUP_LEVEL[s[name.slice(11)]] || 0 : 0; }
         const d = this.car.data();
@@ -2631,6 +2650,10 @@ class HudApp {
                 if (d.stage !== 'D' && !(!d.stage && isNum(d.gear) && d.gear > 0)) return d.stage || '-';
                 const p = this._program(d);
                 return p === 'M' ? (isNum(d.gear) && d.gear > 0 ? String(d.gear) : 'M') : p;
+            }
+            case 'gearInM': {        // (0.82.0, Vintage's selector) the gear number in manual (M) only, else nothing
+                const d = this.car.data();
+                return this._token('stage') === 'M' && isNum(d.gear) && d.gear > 0 ? String(d.gear) : '';
             }
             case 'gearInD': {        // the gear number while driving, else nothing (the M "2D")
                 const d = this.car.data();
