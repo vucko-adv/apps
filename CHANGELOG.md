@@ -4,6 +4,8 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 1 2026
 
+- **Zeiger 0.77.4:** the consumption pointer back to 0.77.2's timing (1 s at the read, 0.45 s glide): the user wants it real, without 0.77.3's extra lag.
+
 - **Zeiger 0.77.3:** **the consumption pointer smoother still** (the user, after trying 0.77.2): hud.js smooths the engine unit's fuel rate over 1.5 s at the read (was 1 s) and glides the pointer over 0.9 s (was 0.45 s); it follows a change about half a second later.
 
 - **Zeiger 0.77.2:** **the consumption pointer glides** (the user: it chopped, where the G-force one is smooth): the fuel rate read every 500 ms (was 1000), smoothed 1 s at the read (was 2), and `_raw('consNow')` glides toward l/h / km/h every call (`CONS_GLIDE_MS` 450), so the needle's value changes a little each frame instead of a step a second that the glide snapped past as a jump (GLIDE_JUMP, a tenth of the dial).
