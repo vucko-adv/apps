@@ -60,6 +60,8 @@ A sunrise seen from orbit, drawn in code by `cluster-design/darkmoon/build.html`
 
 ## Corsa (0.73.0)
 
+**0.79.1**: Corsa without the intake bar (the cowl cut it); oil and water lower.
+
 **0.79.0**: Corsa's new layout: speedometer right, analogue bars for oil, water, intake and fuel, two left rings (clock and outside temperature added), BMW's gear letters framed, the drive mode tab coloured by mode.
 
 **0.78.0**: BMW's Check Control pop-ups show through every theme (a cut-out at the bottom middle while one shows; cluster-render 0.8.19+).

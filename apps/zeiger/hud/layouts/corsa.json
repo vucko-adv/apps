@@ -906,9 +906,9 @@
    "class": "content",
    "z": 2,
    "x": 130,
-   "y": 68,
+   "y": 155,
    "w": 516,
-   "h": 272
+   "h": 185
   },
   {
    "id": "bar_ptr_oil",
@@ -934,7 +934,7 @@
     ]
    ],
    "x": 282,
-   "y": 88,
+   "y": 175,
    "w": 24,
    "h": 52,
    "pivot": [
@@ -962,38 +962,6 @@
     ],
     [
      130,
-     314
-    ]
-   ],
-   "x": 282,
-   "y": 175,
-   "w": 24,
-   "h": 52,
-   "pivot": [
-    10,
-    36
-   ]
-  },
-  {
-   "id": "bar_ptr_intake",
-   "type": "needle",
-   "slide": true,
-   "own": true,
-   "class": "content",
-   "z": 5,
-   "picture": "corsa_bar_ptr",
-   "measure": "intake",
-   "spring": {
-    "f": 8,
-    "z": 1
-   },
-   "table": [
-    [
-     0,
-     0
-    ],
-    [
-     80,
      314
     ]
    ],
