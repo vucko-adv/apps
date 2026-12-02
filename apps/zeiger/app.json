@@ -2,8 +2,8 @@
   "id": "zeiger",
   "title": "Zeiger",
   "description": "Zeiger is in beta: custom themes for the BMW instrument cluster, from 80s LCD dashes to photo themes. A hobby project by an enthusiast, made to make every drive a little nicer and to give back to the community that keeps custom iDrive apps going. Not made by or connected with BMW. Improved all the time.",
-  "whatsNew": "BMW's own pop-ups show through every theme: while the cluster shows a Check Control message (like Press brake for drive-ready mode), the theme opens a window over it at the bottom middle. Needs Cluster renderer 0.8.19 or newer.",
-  "version": "0.78.0",
+  "whatsNew": "Corsa's new layout: the speedometer on the right with the speed in it; on the left, oil, water and intake as analogue bars with gliding pointers, and two rings under them (now also an analogue clock or the outside temperature). Fuel is a bar bottom left with the range, BMW's own gear letters are framed bottom right, and the drive mode tab turns red in Sport and blue in Eco Pro.",
+  "version": "0.79.0",
   "vendor": "custom",
   "loggingId": "OAZG",
   "maxDiskUsage": 67108864,
@@ -939,7 +939,7 @@
     },
     {
       "key": "corsaRing1",
-      "label": "Corsa: right ring 1",
+      "label": "Corsa: left ring 1",
       "type": "choice",
       "default": "power",
       "options": [
@@ -970,12 +970,20 @@
         [
           "boost",
           "Boost"
+        ],
+        [
+          "clock",
+          "Clock"
+        ],
+        [
+          "ambient",
+          "Outside temp"
         ]
       ]
     },
     {
       "key": "corsaRing2",
-      "label": "Corsa: right ring 2",
+      "label": "Corsa: left ring 2",
       "type": "choice",
       "default": "torque",
       "options": [
@@ -1006,22 +1014,14 @@
         [
           "boost",
           "Boost"
-        ]
-      ]
-    },
-    {
-      "key": "corsaSpeedo",
-      "label": "Corsa: speedometer middle",
-      "type": "choice",
-      "default": "gear",
-      "options": [
-        [
-          "gear",
-          "Gear"
         ],
         [
-          "speed",
-          "Speed"
+          "clock",
+          "Clock"
+        ],
+        [
+          "ambient",
+          "Outside temp"
         ]
       ]
     },

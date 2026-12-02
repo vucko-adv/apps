@@ -133,7 +133,9 @@
  *   needle    image layer of its own: a needle picture (drawn pointing straight up) turned about "pivot" [x, y] (layer
  *             px from its top-left; else the picture's own px, py) by "measure" (speed in km/h, rpm, fuel 0..1, oil,
  *             coolant, or any _raw() name) through "table": [[value, degrees clockwise from 12 o'clock], ...] in
- *             rising value order (straight between points, held at the ends; no data: the first point). "glide": ms
+ *             rising value order (straight between points, held at the ends; no data: the first point). "slide": true
+ *             (Zeiger 0.79.0, Corsa's bars): the table's second numbers are px right of "x" and the layer moves there
+ *             instead of turning (a pointer on a straight scale). "glide": ms
  *             has the renderer play each turn over that long (cluster-render animations; Concours, Zeiger 0.50.3: 50, a
  *             tick, so the needle moves on between ticks instead of in steps). "lag": ms of its filter (120); an rpm
  *             needle reads the rpm unfiltered (not the tach's 120 ms one), so "lag" is all it trails by. "spring":
@@ -4265,6 +4267,15 @@ class HudApp {
         if (CLOCK_RAW[w.measure] === true) x.value = this._needleValue(w.measure);
         else this._move(x, target, now);
         const deg = needleDeg(table, isNum(x.value) ? x.value : table[0][0]);
+        // (0.79.0, Corsa's bars) "slide": true: the table gives px to the right of the layout's x, the layer moved there
+        // (a pointer gliding along a straight scale; the spring smooths it as a needle's turn)
+        if (w.slide) {
+            const px = Math.round(deg);
+            if (!force && now - (x.sentAt || 0) < NEEDLE_RESYNC_MS && px === x.angle) return;
+            x.angle = px; x.sentAt = now;
+            x.c.set(x.ref, { x: w.x + px });
+            return;
+        }
         if (x.shadow === undefined) x.shadow = /_sh$/.test(String(w.id));
         if (NEEDLE_PLAY && w.spring && x.c.curves && CLOCK_RAW[w.measure] !== true) { this._playNeedle(x, now, force, deg, target); return; }
         const stale = now - (x.sentAt || 0) >= NEEDLE_RESYNC_MS;
