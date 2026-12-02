@@ -621,7 +621,9 @@ const FUEL_RATE = [
     { obd: '5E', bytes: 2, at: 0, factor: 0.05, offset: 0, min: 0, max: 150, timeoutMs: 800 },
     { did: '4521', bytes: 2, at: 0, factor: 0.1 / 0.745, offset: 0, min: 0, max: 150, timeoutMs: 800 },
 ];
-const RATE_EVERY_MS = 1000, RATE_RETRY_MS = 60000, RATE_STALE_MS = 3000, RATE_TAU_MS = 2000;
+// (0.77.2, the user: the pointer stepped, "chopped", where the G-force one glides) read twice a second, smoothed less
+// at the read (RATE_TAU_MS) and then glided every frame toward the value (CONS_GLIDE_MS) as the G pointer's average
+const RATE_EVERY_MS = 500, RATE_RETRY_MS = 60000, RATE_STALE_MS = 3000, RATE_TAU_MS = 1000, CONS_GLIDE_MS = 450;
 const HV_EVERY_MS = 5000, HV_RETRY_MS = 60000, HV_STALE_MS = 20000;
 // BMW's speed scale: even steps to 120 mph (180 km/h), then wider ones to 200 mph (320 km/h)
 const SPEED_SCALE = { us: [0, 20, 40, 60, 80, 100, 120, 160, 200], metric: [0, 30, 60, 90, 120, 150, 180, 250, 320] };
@@ -2255,8 +2257,12 @@ class HudApp {
         if (name === 'consNow') {
             // (0.76.1) first the engine unit's fuel rate: l/100 km while moving, the l/h itself under 5 km/h (idle)
             if (isNum(this.rateLph) && Date.now() - this.rateAt < RATE_STALE_MS) {
-                const kmh = this._raw('speed');
-                return Math.min(99, isNum(kmh) && kmh >= 5 ? this.rateLph / kmh * 100 : this.rateLph);
+                const kmh = this._raw('speed'), v = Math.min(99, isNum(kmh) && kmh >= 5 ? this.rateLph / kmh * 100 : this.rateLph);
+                // (0.77.2) glided toward it by the time since the last call, so the pointer moves every frame, not in steps
+                const t = Date.now(), c = this.consGlide, dt = c ? t - c.at : Infinity;
+                const out = c && dt < 1500 ? c.v + (v - c.v) * (1 - Math.exp(-dt / CONS_GLIDE_MS)) : v;
+                this.consGlide = { v: out, at: t };
+                return out;
             }
             const d = this.cdata && this.cdata.consNow, v = d ? d.v : null;
             const n = isNum(v) ? v : v && typeof v === 'object' ? Object.keys(v).map((k) => v[k]).find((x) => isNum(x)) : null;
