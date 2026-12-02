@@ -224,17 +224,6 @@ const THEMES = {
         bg: [1, 1, 1, 255], panel: [8, 10, 14, 255], line: [223, 229, 238, 255], head: [223, 229, 238, 255],
         ink: [1, 1, 1, 255], accent: [225, 34, 42, 255], well: [8, 10, 14, 255],
     },
-    // E39 (layout e39.json, Zeiger 0.80.0): grey dials with chrome rims on a charcoal face, red-orange needles, orange LCD
-    // readouts (they carry their own colour); these roles serve the rest
-    e39: {
-        name: 'E39',
-        fg: [246, 247, 248, 255], dim: [217, 219, 222, 255], track: [26, 26, 27, 255], arc: [255, 91, 28, 255],
-        glow: 0, stripe: false,
-        bar: { low: [246, 247, 248], mid: [255, 154, 30], high: [255, 49, 34], midAt: 'shift' },
-        rev: { from: [217, 219, 222], to: [246, 247, 248] },
-        bg: [27, 28, 30, 255], panel: [27, 28, 30, 255], line: [246, 247, 248, 255], head: [217, 219, 222, 255],
-        ink: [20, 21, 22, 255], accent: [255, 91, 28, 255], well: [18, 10, 7, 255],
-    },
     // Concours (layout concours.json, Zeiger 0.49.0): three classic round gauges in gold bezels, a pearl rev counter, black
     // side dials lit green; its readouts carry their own colours (one set per face), these roles serve the rest
     concours: {

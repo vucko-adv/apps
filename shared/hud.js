@@ -526,7 +526,8 @@ const STRIP_CUT = [0, STRIP_TOP, 1920, 720 - STRIP_TOP];
 // reads as the theme in its place now
 const RENAMED = { sunrise: 'dark_moon', sunrise_hills: 'ember', peaks: 'ember', map: 'dark_moon', map_underpass: 'dark_moon', map_mist: 'dark_moon',
     mist: 'dark_moon', underpass: 'dark_moon', vintage_amber: 'vintage',
-    vintage_green: 'vintage', vintage_cyan: 'vintage', apex_sport: 'apex' };
+    vintage_green: 'vintage', vintage_cyan: 'vintage', apex_sport: 'apex',
+    e39: 'concours' };   // (0.80.2: E39 removed, the user)
 // Vintage Green and Vintage Cyan are one theme since Zeiger 0.50.4, its colour the setting vintageColor: a car that had
 // Cyan saved (as its theme, or a drive mode's) keeps cyan until the colour is picked
 const VINTAGE_COLOUR = { vintage_green: 'green', vintage_cyan: 'cyan' };
