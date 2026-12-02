@@ -4,6 +4,8 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 1 2026
 
+- **Zeiger 0.77.5:** **the consumption pointer led by the throttle** (the user: tie it to the throttle, predict, smooth it): the engine unit gives its fuel rate only twice a second, so between reads hud.js predicts it from the engine's power (sent many times a second): the last read plus 0.3 l/h per kW of change from the power smoothed like the read (about 250 g/kWh); each read anchors it again. The glide 0.2 s (was 0.45 s). Without a power figure, as before.
+
 - **Zeiger 0.77.4:** the consumption pointer back to 0.77.2's timing (1 s at the read, 0.45 s glide): the user wants it real, without 0.77.3's extra lag.
 
 - **Zeiger 0.77.3:** **the consumption pointer smoother still** (the user, after trying 0.77.2): hud.js smooths the engine unit's fuel rate over 1.5 s at the read (was 1 s) and glides the pointer over 0.9 s (was 0.45 s); it follows a change about half a second later.

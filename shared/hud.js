@@ -624,7 +624,11 @@ const FUEL_RATE = [
 // (0.77.2, the user: the pointer stepped, "chopped", where the G-force one glides) read twice a second, smoothed less
 // at the read (RATE_TAU_MS) and then glided every frame toward the value (CONS_GLIDE_MS) as the G pointer's average
 // (0.77.4) back to these after 0.77.3 tried 1.5 s / 0.9 s: the user wants it real, without the lag
-const RATE_EVERY_MS = 500, RATE_RETRY_MS = 60000, RATE_STALE_MS = 3000, RATE_TAU_MS = 1000, CONS_GLIDE_MS = 450;
+// (0.77.5, the user: tie it to the throttle) between two reads the rate is predicted from the engine's power, which the
+// car sends many times a second: the last read plus CONS_KW_LPH l/h for each kW more (or less) than the power smoothed
+// the same way as the read (a petrol engine burns about 0.3 l an hour per kW: 250 g/kWh at 0.745 kg/l); each read
+// anchors it to the engine unit's own figure again, so only the short moves come from the guess; the glide shorter
+const RATE_EVERY_MS = 500, RATE_RETRY_MS = 60000, RATE_STALE_MS = 3000, RATE_TAU_MS = 1000, CONS_GLIDE_MS = 200, CONS_KW_LPH = 0.3;
 const HV_EVERY_MS = 5000, HV_RETRY_MS = 60000, HV_STALE_MS = 20000;
 // BMW's speed scale: even steps to 120 mph (180 km/h), then wider ones to 200 mph (320 km/h)
 const SPEED_SCALE = { us: [0, 20, 40, 60, 80, 100, 120, 160, 200], metric: [0, 30, 60, 90, 120, 150, 180, 250, 320] };
@@ -1381,7 +1385,11 @@ class HudApp {
                         const t = Date.now(), dt = t - (this.rateAt || 0);
                         if (rateMiss >= 3 || !isNum(this.rateLph)) this.log.info('fuel rate: ' + v.toFixed(2) + ' l/h from the engine unit');
                         // smoothed (about 2 s) so the needle doesn't twitch; a long gap starts again
-                        this.rateLph = isNum(this.rateLph) && dt < 5000 ? this.rateLph + (v - this.rateLph) * (1 - Math.exp(-dt / RATE_TAU_MS)) : v;
+                        const keep = isNum(this.rateLph) && dt < 5000, k = 1 - Math.exp(-dt / RATE_TAU_MS);
+                        this.rateLph = keep ? this.rateLph + (v - this.rateLph) * k : v;
+                        // (0.77.5) the power at the read, smoothed alike, for the prediction between reads
+                        const kw = this._raw('powerKw');
+                        this.rateKw = !isNum(kw) ? null : keep && isNum(this.rateKw) ? this.rateKw + (kw - this.rateKw) * k : kw;
                         this.rateAt = t; rateMiss = 0;
                     } else if (++rateMiss === 3) {
                         this.log.info('fuel rate: the engine unit gives none (5656, OBD 5E, 4521); asked once a minute');
@@ -2258,7 +2266,9 @@ class HudApp {
         if (name === 'consNow') {
             // (0.76.1) first the engine unit's fuel rate: l/100 km while moving, the l/h itself under 5 km/h (idle)
             if (isNum(this.rateLph) && Date.now() - this.rateAt < RATE_STALE_MS) {
-                const kmh = this._raw('speed'), v = Math.min(99, isNum(kmh) && kmh >= 5 ? this.rateLph / kmh * 100 : this.rateLph);
+                const kw = this._raw('powerKw');
+                const lph = isNum(kw) && isNum(this.rateKw) ? Math.max(0, this.rateLph + CONS_KW_LPH * (kw - this.rateKw)) : this.rateLph;
+                const kmh = this._raw('speed'), v = Math.min(99, isNum(kmh) && kmh >= 5 ? lph / kmh * 100 : lph);
                 // (0.77.2) glided toward it by the time since the last call, so the pointer moves every frame, not in steps
                 const t = Date.now(), c = this.consGlide, dt = c ? t - c.at : Infinity;
                 const out = c && dt < 1500 ? c.v + (v - c.v) * (1 - Math.exp(-dt / CONS_GLIDE_MS)) : v;
