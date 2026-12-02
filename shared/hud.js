@@ -629,6 +629,8 @@ const FUEL_RATE = [
 // the same way as the read (a petrol engine burns about 0.3 l an hour per kW: 250 g/kWh at 0.745 kg/l); each read
 // anchors it to the engine unit's own figure again, so only the short moves come from the guess; the glide shorter
 const RATE_EVERY_MS = 500, RATE_RETRY_MS = 60000, RATE_STALE_MS = 3000, RATE_TAU_MS = 1000, CONS_GLIDE_MS = 200, CONS_KW_LPH = 0.3;
+// (0.78.0) where the KOMBI draws its Check Control pop-ups on the panel: x, y, w, h (_ccmWindow)
+const CCM_WINDOW = [697, 595, 525, 125];
 const HV_EVERY_MS = 5000, HV_RETRY_MS = 60000, HV_STALE_MS = 20000;
 // BMW's speed scale: even steps to 120 mph (180 km/h), then wider ones to 200 mph (320 km/h)
 const SPEED_SCALE = { us: [0, 20, 40, 60, 80, 100, 120, 160, 200], metric: [0, 30, 60, 90, 120, 150, 180, 250, 320] };
@@ -1039,6 +1041,24 @@ class HudApp {
      * a drive shows what this car sends before a theme relies on it. Field names as BMW's interfaces have them (the
      * same ones other community apps read); the decoding of the {{cd:...}} tokens (_cdText) is a first guess to check.
      */
+    /**
+     * (0.78.0) A window for BMW's own pop-ups ("Press brake for drive-ready mode", Check Control): while the cluster's
+     * message list (KombiIF statusMenuCCMessage) holds a message, none of the theme's layers draw over CCM_WINDOW, so the
+     * pop-up the KOMBI draws there shows through (cluster-render 0.8.19 cutout; the rect and the signal from
+     * james10424/idrive7-custom, seen on a G20: a pop-up's number stays in the list exactly while it shows; 0 none, 65534
+     * an empty slot, 65535 not available). The panel target only; an older renderer or iDrive 8 never gets it.
+     */
+    _ccmWindow(msg) {
+        if (this.target !== 'panel') return;
+        const ids = [1, 2, 3].map((i) => msg && msg['numberCheckControlMessage' + i]).filter((n) => isNum(n) && n > 0 && n < 65534);
+        const open = ids.length > 0;
+        if (open === !!this.ccmOpen) return;
+        this.ccmOpen = open;
+        const [x, y, w, h] = CCM_WINDOW;
+        this._clientAt(0).cutout('panel', open ? { x, y, w, h } : null);
+        this.log.info('check control window ' + (open ? 'open (message ' + ids.join(', ') + ')' : 'closed'));
+    }
+
     _cdField(key) {
         return (v) => {
             const now = Date.now(), was = this.cdata[key], raw = cdRaw(v);
@@ -1084,6 +1104,8 @@ class HudApp {
                 },
                 statusBordcomputerAverage: cd('avg'),
                 statusBordcomputerTravelData: cd('trip'),
+                // (0.78.0) BMW's Check Control pop-ups show through the theme while the cluster lists one (_ccmWindow)
+                statusMenuCCMessage: (v) => this._ccmWindow(v),
             },
             // tyre pressure and temperature per corner, in the car's own display units (_tyreBar / _tyreC).
             // The car never notifies these (BMW's own x_call only ever reads them), so they are polled.

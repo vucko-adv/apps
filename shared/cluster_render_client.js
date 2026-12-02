@@ -144,6 +144,8 @@ class ClusterRender extends EventEmitter {
         this.hostLayers = false;       /* the service takes host() from layers (cluster-render 0.8.2) */
         this.layerHosts = new Map();   /* hosted target -> { into, msg }: sent again after each hello */
         this.texts = false;            /* the service takes fonts and text layers (cluster-render 0.8.11, hello text) */
+        this.canCut = false;           /* the service takes cut-outs (cluster-render 0.8.19, hello cutout) */
+        this.cuts = new Map();         /* target:id -> its cutout message: sent again after each hello */
     }
 
     connect() {
@@ -235,6 +237,7 @@ class ClusterRender extends EventEmitter {
              * animation of the target again, so an app may replace one many times a second */
             this.curves = ev.curves === 1;
             this.texts = ev.text === 1;
+            this.canCut = ev.cutout === 1;
             this.ready = true;
             /* fonts and text layers wait for this hello (an older service never gets them): the fonts, then the
              * text layers, then their animations */
@@ -247,6 +250,7 @@ class ClusterRender extends EventEmitter {
             this.backoff = 0;
             /* after the layers, which went at connect (a host needs this app's layers over its rect) */
             if (this.hostLayers) this.layerHosts.forEach((h) => this._send(h.msg));
+            if (this.canCut) this.cuts.forEach((m) => this._send(m));
             this._pump();
             this.emit('ready');
         } else if (ev.ev === 'layer') {
@@ -692,6 +696,17 @@ class ClusterRender extends EventEmitter {
         const h = this.layerHosts.get(target);
         this.layerHosts.delete(target);
         if (this.ready && this.hostLayers) this._send({ op: 'unhost', into: h ? h.into : '', target: target });
+    }
+
+    /* A window through every layer of every app on target (cluster-render 0.8.19, PROTOCOL.md "Cut-outs"), so what the
+     * cluster draws below shows there (BMW's own pop-ups); r null: it goes. One per id (0-255). Kept here and sent again
+     * after every hello; sent only to a service whose hello has cutout 1 (iDrive 8 and older services: never). */
+    cutout(target, r, id) {
+        const k = target + ':' + (id || 0);
+        const m = r ? { op: 'cutout', target: target, id: id || 0, x: r.x, y: r.y, w: r.w, h: r.h } : { op: 'cutout', target: target, id: id || 0 };
+        if (r) this.cuts.set(k, m);
+        else if (!this.cuts.delete(k)) return;
+        if (this.ready && this.canCut) this._send(m);
     }
 
     status() { this._send({ op: 'status' }); }

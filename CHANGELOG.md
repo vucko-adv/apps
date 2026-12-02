@@ -4,6 +4,8 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 1 2026
 
+- **Zeiger 0.78.0:** **BMW's pop-ups show through the theme** (cluster-render 0.8.19 `cutout`): while KombiIF statusMenuCCMessage lists a Check Control message (a pop-up's number stays in it exactly while it shows; 0, 65534 and 65535 are none), hud.js `_ccmWindow` cuts a window through every layer at 697,595 525x125, where the KOMBI draws it (the rect and the signal from james10424/idrive7-custom, seen on a G20); panel target only. cluster_render_client.js gains `cutout(target, rect, id)`, kept and sent again after every hello, only to a service whose hello has `cutout` 1 (iDrive 8 and older renderers never get it). Not tried on a car yet: the log says "check control window open/closed".
+
 - **Zeiger 0.77.5:** **the consumption pointer led by the throttle** (the user: tie it to the throttle, predict, smooth it): the engine unit gives its fuel rate only twice a second, so between reads hud.js predicts it from the engine's power (sent many times a second): the last read plus 0.3 l/h per kW of change from the power smoothed like the read (about 250 g/kWh); each read anchors it again. The glide 0.2 s (was 0.45 s). Without a power figure, as before.
 
 - **Zeiger 0.77.4:** the consumption pointer back to 0.77.2's timing (1 s at the read, 0.45 s glide): the user wants it real, without 0.77.3's extra lag.

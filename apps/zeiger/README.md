@@ -60,6 +60,8 @@ A sunrise seen from orbit, drawn in code by `cluster-design/darkmoon/build.html`
 
 ## Corsa (0.73.0)
 
+**0.78.0**: BMW's Check Control pop-ups show through every theme (a cut-out at the bottom middle while one shows; cluster-render 0.8.19+).
+
 **0.77.5**: the consumption pointer predicted from the engine's power between fuel readings, so it follows the throttle at once.
 
 **0.77.4**: the consumption pointer answers without delay again (0.77.2's timing).
