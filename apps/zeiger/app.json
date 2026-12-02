@@ -2,8 +2,8 @@
   "id": "zeiger",
   "title": "Zeiger",
   "description": "Zeiger is in beta: custom themes for the BMW instrument cluster, from 80s LCD dashes to photo themes. A hobby project by an enthusiast, made to make every drive a little nicer and to give back to the community that keeps custom iDrive apps going. Not made by or connected with BMW. Improved all the time.",
-  "whatsNew": "The E39 theme is gone again; if it was your pick, the cluster shows Concours. Corsa: the oil and water bars show again, and picking another small ring in Customise now changes only that ring, without the old one mixing into the new for a moment.",
-  "version": "0.80.2",
+  "whatsNew": "New: tint BMW's own cluster. With Zeiger off, BMW's Sport red gets a colour of your own (violet, blue, cyan, green, orange or pink), in Sport or in every mode; there is an outline setting to check where it lies. In Corsa, the BC button on the left stalk now changes the right ring. Zeiger also reads the distance to the car ahead from the radar, for themes to come.",
+  "version": "0.81.0",
   "vendor": "custom",
   "loggingId": "OAZG",
   "maxDiskUsage": 67108864,
@@ -96,7 +96,8 @@
     "de.bmw.infotainment.KombiIF": {
       "statusRangeTankStatus": "rs",
       "statusBordcomputerTravelData": "rs",
-      "statusBordcomputerAverage": "rs"
+      "statusBordcomputerAverage": "rs",
+      "statusKombiSelection": "s"
     },
     "de.bmw.infotainment.vehicle.Vehicle": {
       "statusNewCurrentUnitsStatusExt": "rs",
@@ -116,16 +117,23 @@
       "ExteriorTemperature": "s"
     },
     "de.bmw.body.Light": {
-      "_optional": "the Lab's Car data test: turn signals, low and high beam, rear fog light",
+      "_optional": "the Lab's Car data test: turn signals, low and high beam, rear fog light; the BC button on the left stalk",
       "StatusFunctionsIndicators": "s",
       "LowBeam": "rs",
       "LampExterior": "s",
       "LampExterior2": "s",
-      "StatusFunctionsIndicators2": "s"
+      "StatusFunctionsIndicators2": "s",
+      "IndicatorSteeringColumn": "s",
+      "IndicatorSteeringColumnComplete": "s"
     },
     "de.bmw.powertrain.AcceleratorPedal": {
       "_optional": "the Lab's Car test: the accelerator pedal",
       "AngleAcceleratorPedal": "s"
+    },
+    "de.bmw.dass.GapVehicleAhead": {
+      "_optional": "the car ahead (radar / camera): its gap, the time gap and the closing speed",
+      "GapVehicleDrivingAhead": "s",
+      "DataFrontVehicle": "s"
     }
   },
   "screens": [
@@ -1026,6 +1034,12 @@
       ]
     },
     {
+      "key": "bcButton",
+      "label": "BC button on the stalk changes Corsa's right ring",
+      "type": "bool",
+      "default": true
+    },
+    {
       "key": "emberFont",
       "label": "Ember: font",
       "type": "choice",
@@ -1582,6 +1596,78 @@
           "Off"
         ]
       ]
+    },
+    {
+      "key": "bmwTint",
+      "label": "Tint BMW's own cluster (while Zeiger is off)",
+      "type": "choice",
+      "default": "off",
+      "options": [
+        [
+          "off",
+          "Off"
+        ],
+        [
+          "violet",
+          "Violet"
+        ],
+        [
+          "blue",
+          "Blue"
+        ],
+        [
+          "cyan",
+          "Cyan"
+        ],
+        [
+          "green",
+          "Green"
+        ],
+        [
+          "orange",
+          "Orange"
+        ],
+        [
+          "pink",
+          "Pink"
+        ]
+      ]
+    },
+    {
+      "key": "bmwTintIn",
+      "label": "Tint in",
+      "type": "choice",
+      "default": "sport",
+      "options": [
+        [
+          "sport",
+          "Sport"
+        ],
+        [
+          "always",
+          "Every drive mode"
+        ]
+      ]
+    },
+    {
+      "key": "bmwTintStrength",
+      "label": "Tint strength",
+      "type": "number",
+      "unit": "%",
+      "default": 70,
+      "steps": [
+        40,
+        55,
+        70,
+        85,
+        100
+      ]
+    },
+    {
+      "key": "bmwTintOutline",
+      "label": "Tint: outline its edges (for a photo)",
+      "type": "bool",
+      "default": false
     }
   ],
   "config": {

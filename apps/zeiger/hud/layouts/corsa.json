@@ -2,6 +2,7 @@
  "schemaVersion": 2,
  "name": "Corsa",
  "author": "vucko-adv",
+  "bcCycle": "corsaRing2",
  "copyright": "Copyright (c) 2026 vucko-adv. Zeiger theme artwork.",
  "packWaste": 1.5,
  "theme": "corsa",

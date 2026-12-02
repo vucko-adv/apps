@@ -473,10 +473,31 @@ const TICK_MS = 50;              // 20 Hz: shift bar and gauges
 const TEXT_LAYERS = true, TEXT_FONTS = 4, TEXT_MAX_GLYPHS = 48;
 // (0.58.0) Car data under test (_cdField): the fields, how many changes of each are logged, and the indicator's codes
 // (activeFunctionIndicateDirection: these left, right, both; 0 none) as other community apps read them
-const CD_KEYS = ['ind', 'ind2', 'low', 'lamp1', 'lamp2', 'hb', 'still', 'dsc', 'avg', 'trip', 'daynight', 'pedal'];
+const CD_KEYS = ['ind', 'ind2', 'low', 'lamp1', 'lamp2', 'hb', 'still', 'dsc', 'avg', 'trip', 'daynight', 'pedal', 'lead', 'front', 'stalk', 'bcsel'];
 const CD_WORDS = { turnL: 'TURN LEFT', turnR: 'TURN RIGHT', low: 'LOW BEAM', dipped: 'DIPPED BEAM', high: 'HIGH BEAM', fog: 'REAR FOG',
     hb: 'HANDBRAKE', epb: 'PARK BRAKE', daynight: 'NIGHT' };
-const CD_NAMES = { ind: 'turn', ind2: 'turn 2', low: 'low beam', lamp1: 'rear fog', lamp2: 'high/dipped', hb: 'handbrake', still: 'park brake', dsc: 'DSC', avg: 'avg', trip: 'trip', daynight: 'day/night', pedal: 'pedal' };
+const CD_NAMES = { ind: 'turn', ind2: 'turn 2', low: 'low beam', lamp1: 'rear fog', lamp2: 'high/dipped', hb: 'handbrake', still: 'park brake', dsc: 'DSC', avg: 'avg', trip: 'trip', daynight: 'day/night', pedal: 'pedal',
+    lead: 'car ahead', front: 'car ahead (fine)', stalk: 'BC button', bcsel: 'BC page' };
+// (0.81.0) the car ahead, from the radar / camera (de.bmw.dass.GapVehicleAhead; field names as chyiz/idrive7-cluster-plus
+// reads them, facts only): GapVehicleDrivingAhead gapVehicleDrivingAhead in m with statusMeasurementVehicleDrivingAhead
+// 1-4 measured (0, 5+ none), DataFrontVehicle frontVehicleGapX in 1/16 m (0, 4090+ none, frontVehicleObjectID 250+
+// none). Stale after LEAD_STALE_MS; the closing speed from the gap's change over LEAD_REL_MS, smoothed; the time gap
+// only from LEAD_MIN_KMH
+const LEAD_STALE_MS = 2500, LEAD_REL_MS = [250, 2200], LEAD_REL_KEEP = 0.6, LEAD_MIN_KMH = 12, LEAD_FINE_MS = 900;
+// (0.81.0) the BC button on the left stalk: a short press is a change of de.bmw.body.Light IndicatorSteeringColumn
+// operationColumnStalks (255 none) and back within BC_PRESS_MS, not while a turn signal moves (BC_TURN_MS), or a change of
+// KombiIF statusKombiSelection (the cluster's BC page). Either, at most once per BC_GAP_MS, steps the layout's
+// "bcCycle" setting to its next choice (Corsa: its right ring), with the setting "bcButton" on
+const BC_PRESS_MS = [20, 1100], BC_TURN_MS = 320, BC_GAP_MS = 600, BC_HOLD_MS = 1500;
+// (0.81.0) BMW's own cluster tinted (setting "bmwTint", after StandartCoder/dash-tint's idea): while Zeiger is off, a
+// see-through colour over BMW's Sport red, in two bands round its dials, with BMW's lights and readouts left clear. Its
+// geometry is a first estimate (dash-tint's, a G30's keep-out boxes as chyiz/idrive7-cluster-plus measured them): the
+// setting "bmwTintOutline" draws every edge in white for a photo, to set them right on a G20
+const TINT_COLORS = { violet: [143, 0, 255], blue: [40, 110, 255], cyan: [0, 200, 255], green: [40, 220, 90], orange: [255, 130, 0], pink: [255, 64, 200] };
+const TINT_BANDS = [[520, 384, 250, 370, 100, 260], [1400, 384, 250, 370, -80, 80]];   // cx, cy, r0, r1, arc from, to (degrees, 0 right, 90 down)
+const TINT_KEEP = [[108, 120, 190, 220], [10, 220, 195, 405], [6, 418, 210, 642], [420, 340, 620, 428], [495, 536, 580, 672], [126, 650, 480, 716],
+    [505, 648, 760, 716], [1228, 586, 1274, 634], [1230, 652, 1426, 720], [1406, 342, 1597, 419], [1540, 652, 1668, 712], [1680, 650, 1814, 714],
+    [1748, 144, 1916, 265], [1810, 260, 1910, 340], [1805, 340, 1920, 425], [1782, 415, 1916, 642]];
 const CD_LOG_CHANGES = 12, CD_LEFT = [7, 9, 18, 20, 22], CD_RIGHT = [8, 10, 19, 21, 23], CD_BOTH = [1, 5, 6, 11, 12, 13, 16, 17, 24, 25];
 // enum names the binding may hand over instead of numbers (BMW's German names)
 const CD_ENUM = { TAG: 1, NACHT: 2, HANDBREMSE_GELOEST: 1, HANDBREMSE_ANGEZOGEN: 2, DSC_EIN: 0, DSC_AUS: 1, ANFAHRHILFE_AKTIV: 2, TRAKTIONSMODUS_EIN: 4,
@@ -1062,6 +1083,114 @@ class HudApp {
         this.log.info('check control window ' + (open ? 'open (message ' + ids.join(', ') + ')' : 'closed'));
     }
 
+    /** (0.81.0) GapVehicleDrivingAhead: the gap in m while measured (LEAD_*); the finer DataFrontVehicle wins while fresh. */
+    _leadGap(v) {
+        if (!v || typeof v !== 'object') return;
+        const st = v.statusMeasurementVehicleDrivingAhead, g = v.gapVehicleDrivingAhead, now = Date.now();
+        const none = st === 0 || (isNum(st) && st >= 5) || (typeof st === 'string' && /KEIN_ELEMENT|UNGUELTIG|FEHLER/.test(st));
+        const seen = (isNum(st) && st >= 1 && st <= 4) || (typeof st === 'string' && /GEMESSEN|PRAEDIZIERT/.test(st) && !none);
+        const fine = this.lead && this.lead.fineAt && now - this.lead.fineAt < LEAD_FINE_MS;
+        if (none) { if (!fine) this.lead = null; return; }
+        if (seen && !fine && isNum(g) && g > 0 && g < 250) this._leadAt(g, null, now, false);
+    }
+
+    /** (0.81.0) DataFrontVehicle: frontVehicleGapX in 1/16 m, its object's id (a new id: the closing speed starts over). */
+    _leadFront(v) {
+        if (!v || typeof v !== 'object') return;
+        const gx = v.frontVehicleGapX, id = isNum(v.frontVehicleObjectID) ? v.frontVehicleObjectID : null, q = v.qualifierEventDataFunctionFrontVehicle;
+        const bad = q === 2 || q === 15 || (typeof q === 'string' && /NOT_AVAILABLE|UNBEFUELLT|INVALID/.test(q));
+        if (bad || (id !== null && id >= 250) || (isNum(gx) && (gx <= 0 || gx >= 4090))) { this.lead = null; return; }
+        if (isNum(gx)) this._leadAt(gx / 16, id, Date.now(), true);
+    }
+
+    _leadAt(gap, id, now, fine) {
+        if (!(gap >= 0.4 && gap <= 260)) return;
+        const L = this.lead && (id === null || this.lead.id === null || this.lead.id === id) ? this.lead : { rel: null, refGap: gap, refAt: now, id };
+        const dt = now - L.refAt;
+        if (dt >= LEAD_REL_MS[0] && dt <= LEAD_REL_MS[1]) {
+            const r = -(gap - L.refGap) / (dt / 1000) * 3.6;   // + while closing
+            if (Math.abs(r) <= 140) L.rel = L.rel === null ? r : L.rel * LEAD_REL_KEEP + r * (1 - LEAD_REL_KEEP);
+            L.refGap = gap; L.refAt = now;
+        } else if (dt > LEAD_REL_MS[1] || dt < 0) { L.refGap = gap; L.refAt = now; }
+        if (id !== null) L.id = id;
+        L.gap = gap; L.at = now;
+        if (fine) L.fineAt = now;
+        this.lead = L;
+    }
+
+    /** (0.81.0) The car ahead now: { gap, rel } or null (none, stale); demo: 32 m, closing 4 km/h. */
+    _leadNow() {
+        const L = this.lead;
+        if (L && Date.now() - L.at <= LEAD_STALE_MS) return { gap: L.gap, rel: L.rel };
+        return !L && this.car.data().demo ? { gap: 32, rel: 4 } : null;
+    }
+
+    /** (0.81.0) The stalk's buttons (BC_*): a short change and back is a BC press. */
+    _stalkIn(v) {
+        const raw = v && typeof v === 'object' ? v.operationColumnStalks : v, now = Date.now();
+        if (!isNum(raw) || raw === 255) return;
+        if (this.stalkRest === undefined || this.stalkRest === null) { this.stalkRest = raw; return; }
+        if (now - (this.turnAt || 0) < BC_TURN_MS) { this.stalkDown = null; this.stalkRest = raw; return; }
+        if (raw !== this.stalkRest) {
+            if (!this.stalkDown) this.stalkDown = { v: raw, at: now };
+            else if (now - this.stalkDown.at > BC_HOLD_MS) { this.stalkRest = raw; this.stalkDown = null; }   // a lever left there
+            return;
+        }
+        const d = this.stalkDown;
+        this.stalkDown = null;
+        if (d && now - d.at >= BC_PRESS_MS[0] && now - d.at <= BC_PRESS_MS[1]) this._bcPress('stalk ' + this.stalkRest + '>' + d.v);
+    }
+
+    /** (0.81.0) KombiIF statusKombiSelection: the BC page changed (its first value is the start). */
+    _bcSel(v) {
+        if (!v || typeof v !== 'object') return;
+        const a = v.statusActivationInstrumentPackContent, b = v.statusActivationInstrumentPackBC;
+        const sig = (isNum(a) && a < 65535 ? a : '-') + ':' + (isNum(b) && b < 2147483647 ? b : '-');
+        if (sig === '-:-') return;
+        const was = this.bcSig;
+        this.bcSig = sig;
+        if (was !== undefined && was !== sig) this._bcPress('BC page ' + was + '>' + sig);
+    }
+
+    /** (0.81.0) A BC press: the layout's "bcCycle" setting to its next choice (setting "bcButton" on). */
+    _bcPress(why) {
+        const now = Date.now();
+        if (now - (this.bcAt || 0) < BC_GAP_MS) return;
+        this.bcAt = now;
+        const key = this.bcCycle, st = this.ctx.settings;
+        if (!key || this.setting('bcButton') === false || !st.item(key) || typeof st.cycle !== 'function') { this.log.info('BC button (' + why + ')'); return; }
+        st.cycle(key);
+        this.log.info('BC button (' + why + '): ' + key + ' ' + st.get(key));
+    }
+
+    /** (0.81.0) BMW's own cluster tinted while Zeiger is off (TINT_*): the layer made once, shown in its modes. */
+    _tintShow() {
+        const pick = this.setting('bmwTint'), outline = this.setting('bmwTintOutline') === true;
+        const want = this.target === 'panel' && this.activeName === 'off' && TINT_COLORS[pick] && (outline || this.setting('bmwTintIn') === 'always' || this.driveMode === 'sport');
+        const c = this._clientAt(0);
+        if (!want) { if (this.tint && this.tint.shown) { this.tint.shown = false; this._guard('tint', () => this.tint.c.set(this.tint.ref, { visible: false })); } return; }
+        if (!c.ready) return;
+        if (!this.tint || this.tint.c !== c) {
+            const ref = c.effect({ target: this.target, klass: 'ambient', z: 0, x: 0, y: 0, w: this.size[0], h: this.size[1], visible: false, fs: shaders.tintFs(TINT_BANDS, TINT_KEEP) });
+            if (!ref) { this.log.warn('bmw tint: layer refused'); return; }
+            this.tint = { c, ref, shown: false };
+            c.uniform(ref, 'u_size', [this.size[0], this.size[1]]);
+        }
+        const t = this.tint, rgb = TINT_COLORS[pick];
+        c.uniform(t.ref, 'u_color', rgb.map((x) => x / 255));
+        c.uniform(t.ref, 'u_strength', [Math.max(0.2, Math.min(1, (this.setting('bmwTintStrength') || 70) / 100))]);
+        c.uniform(t.ref, 'u_outline', [outline ? 1 : 0]);
+        if (!t.shown) { t.shown = true; c.set(t.ref, { visible: true }); this.log.info('bmw tint on: ' + pick + (outline ? ', outline' : '')); }
+    }
+
+    /** (0.81.0) The tint layer gone (a theme comes, the target changes). */
+    _tintDrop() {
+        if (!this.tint) return;
+        const t = this.tint;
+        this.tint = null;
+        this._guard('tint drop', () => t.c.drop(t.ref));
+    }
+
     _cdField(key) {
         return (v) => {
             const now = Date.now(), was = this.cdata[key], raw = cdRaw(v);
@@ -1109,6 +1238,8 @@ class HudApp {
                 statusBordcomputerTravelData: cd('trip'),
                 // (0.78.0) BMW's Check Control pop-ups show through the theme while the cluster lists one (_ccmWindow)
                 statusMenuCCMessage: (v) => this._ccmWindow(v),
+                // (0.81.0) the cluster's BC page: a change is a press of the BC button (_bcSel)
+                statusKombiSelection: (v) => { cd('bcsel')(v); this._bcSel(v); },
             },
             // tyre pressure and temperature per corner, in the car's own display units (_tyreBar / _tyreC).
             // The car never notifies these (BMW's own x_call only ever reads them), so they are polled.
@@ -1135,7 +1266,19 @@ class HudApp {
             },
             // (0.58.0) under test (_cdField, the Lab's Car test): turn signals and lamps, the handbrake, the parking brake
             // (either indicator field may be the one a car fills: another app watches both)
-            'de.bmw.body.Light': { StatusFunctionsIndicators: cd('ind'), StatusFunctionsIndicators2: cd('ind2'), LowBeam: cd('low'), LampExterior: cd('lamp1'), LampExterior2: cd('lamp2') },
+            'de.bmw.body.Light': {
+                StatusFunctionsIndicators: (v) => { cd('ind')(v); this.turnAt = Date.now(); },
+                StatusFunctionsIndicators2: (v) => { cd('ind2')(v); this.turnAt = Date.now(); },
+                LowBeam: cd('low'), LampExterior: cd('lamp1'), LampExterior2: cd('lamp2'),
+                // (0.81.0) the left stalk's buttons: the BC button (_stalkIn)
+                IndicatorSteeringColumn: (v) => { cd('stalk')(v); this._stalkIn(v); },
+                IndicatorSteeringColumnComplete: (v) => this._stalkIn(v),
+            },
+            // (0.81.0) the car ahead (LEAD_*): {{leadGap}} {{leadTime}} {{leadRel}}
+            'de.bmw.dass.GapVehicleAhead': {
+                GapVehicleDrivingAhead: (v) => { cd('lead')(v); this._leadGap(v); },
+                DataFrontVehicle: (v) => { cd('front')(v); this._leadFront(v); },
+            },
             // the accelerator pedal, raw x 0.025 % (sent on change)
             'de.bmw.powertrain.AcceleratorPedal': { AngleAcceleratorPedal: cd('pedal') },
             'de.bmw.infotainment.vehicle.CDS': { $pollMs: FIELD_REFRESH_MS, statusHandBrake: cd('hb') },   // (0.71: the temperatures re-read every minute too)
@@ -1204,6 +1347,7 @@ class HudApp {
                     if (m === this.driveMode && variant === this.driveVariant) return;
                     this.log.info('drive mode ' + MODE_NAME[m] + (variant ? ' ' + variant : '') + ' (' + raw + ')');
                     this.driveMode = m; this.driveVariant = variant;
+                    this._guard('bmw tint', () => this._tintShow());
                     const lk = this.modeLook ? Object.keys(BY_MODE).find((k) => this.setting(k) === 'auto') : null;
                     if (this._layoutName() !== this.activeName || (lk && this._look(lk) !== this.modeLook)) this._rebuild();
                     else { this._guard('drive mode widgets', () => this._modeLiveCheck(false)); this._status(); }
@@ -2229,6 +2373,17 @@ class HudApp {
             return isNum(n) && n !== now ? n : null;
         }
         if (name === 'nextLimitOn') return isNum(this._raw('nextLimit')) ? 1 : 0;
+        // (0.81.0) the car ahead: its gap (m), the time gap (s, from LEAD_MIN_KMH), the closing speed (km/h, + closing), 1
+        // while one is seen; demo: 32 m
+        if (name === 'leadGap' || name === 'leadTime' || name === 'leadRel' || name === 'leadOn') {
+            const L = this._leadNow();
+            if (name === 'leadOn') return L ? 1 : 0;
+            if (!L) return null;
+            if (name === 'leadGap') return L.gap;
+            if (name === 'leadRel') return L.rel;
+            const kmh = this.car.data().speed;
+            return isNum(kmh) && kmh >= LEAD_MIN_KMH ? Math.min(9.9, L.gap / (kmh / 3.6)) : null;
+        }
         // the cruise control (0.50.6): ACC holding / ready (1 + the distance bars lit), a plain cruise control holding /
         // ready (1), ACC's unlit bars (1 while ACC shows)
         if (CRUISE_RAW[name] === true) {
@@ -2484,6 +2639,10 @@ class HudApp {
             // the speed limit the camera reads, '' while there's no sign (Zeiger 0.50.0)
             case 'speedLimit': { const v = this._raw('speedLimit'); return isNum(v) ? String(v) : ''; }
             case 'nextLimit': { const v = this._raw('nextLimit'); return isNum(v) ? String(v) : ''; }
+            // (0.81.0) the car ahead, '' while none: the gap in m, the time gap in s (one decimal), the closing speed in km/h
+            case 'leadGap': { const v = this._raw('leadGap'); return isNum(v) ? String(Math.round(v)) : ''; }
+            case 'leadTime': { const v = this._raw('leadTime'); return isNum(v) ? v.toFixed(1) : ''; }
+            case 'leadRel': { const v = this._raw('leadRel'); return isNum(v) ? (v > 0.5 ? '+' : '') + Math.round(v) : ''; }
             // the cruise control's set speed and its word, holding (On) or ready (Rdy), '' otherwise
             case 'cruiseOn': case 'cruiseRdy': case 'cruiseLabelOn': case 'cruiseLabelRdy': {
                 const c = this._cruiseNow(), on = /On$/.test(tok);
@@ -3014,6 +3173,7 @@ class HudApp {
         if (!this.client.ready) return; // the 'ready' handler calls us again
         if (this.held) this._holdEnd('another change');
         this._guideHold(false);
+        this.bcCycle = null;
         const oldPx = this.pixelBytes;
         // the layout shown until now: its layers are dropped before the new ones are made (cluster-render's pixel
         // memory), all but an image sheet the new layout has again, pixel for pixel (_keepable, _createSheet)
@@ -3055,8 +3215,10 @@ class HudApp {
             this._wazeWant();
             this.problem = null; this.layoutTheme = null; this.needsBoost = false; this.needsIntake = false; this.needsHv = false; this.needsFuel = false;
             this.log.info('off: nothing drawn, BMW\'s own ' + (this.target === 'panel' ? 'cluster' : 'HUD') + ' shows');
+            this._guard('bmw tint', () => this._tintShow());
             return;
         }
+        this._tintDrop();
         let layout;
         try { layout = this.layouts.load(name); } catch (e) {
             this.problem = e.message;
@@ -3139,6 +3301,8 @@ class HudApp {
         const lt = tb || layout.theme;
         this.layoutTheme = lt && THEMES[lt] ? lt : null;
         this.themeName = this._themeName();
+        // (0.81.0) the setting the BC button steps (_bcPress), if the layout names one
+        this.bcCycle = typeof layout.bcCycle === 'string' ? layout.bcCycle : null;
         this.theme = THEMES[this.themeName] || THEMES.classic;
         // "noNightDim": a layout whose face is a picture (picture widgets keep their colours) stays as drawn at
         // night too, so its readouts don't turn darker than the face around them

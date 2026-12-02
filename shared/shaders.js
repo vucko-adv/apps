@@ -1500,4 +1500,63 @@ void main() {
 }
 `;
 
-module.exports = { glowbg: GLOWBG, ringtint: RINGTINT, texpic: TEXPIC, texpatch: TEXPATCH, curtain: CURTAIN, bandflash: BANDFLASH, shiftbar: SHIFTBAR, arc: ARC, revbar: REVBAR, lights: LIGHTS, fill: FILL, box: BOX, grid: GRID, segbar: SEGBAR, mdash: MDASH, mtach: MTACH, sdash: SDASH, boxes: BOXES, atext: ATEXT, dial: DIAL, meter: METER, gmeter: GMETER, revarc: REVARC, tiles: TILES };
+/**
+ * (Zeiger 0.81.0) BMW's own cluster tinted (hud.js TINT_*): a see-through colour over bands round BMW's dials, BMW's
+ * lights and readouts in the keep-out boxes left clear, soft edges. Blended over BMW's picture: it can't read it, so a
+ * violet over BMW's red comes out red-violet. u_outline 1: every edge drawn white, for a photo to set the geometry.
+ * bands: [cx, cy, r0, r1, from, to] (px, degrees: 0 right, 90 down); keep: [x0, y0, x1, y1] px. Worked in units of
+ * 100 px, so mediump stays well inside its range.
+ */
+function tintFs(bands, keep) {
+    const f = (n) => { const t = String(Math.round(n * 10000) / 10000); return t.indexOf('.') < 0 && t.indexOf('e') < 0 ? t + '.0' : t; };
+    const u = (px) => f(px / 100), rad = Math.PI / 180;
+    const bandLines = bands.map((b) => {
+        const mid = (b[4] + b[5]) / 2 * rad, half = (b[5] - b[4]) / 2 * rad, soft = 0.28 / ((b[2] + b[3]) / 200);
+        return '    t = max(t, band(p, vec2(' + u(b[0]) + ', ' + u(b[1]) + '), ' + u(b[2]) + ', ' + u(b[3]) + ', ' + f(mid) + ', ' + f(half) + ', ' + f(soft) + ', e));';
+    }).join('\n');
+    const keepLines = keep.map((k) => '    t *= 1.0 - inBox(p, vec4(' + u(k[0]) + ', ' + u(k[1]) + ', ' + u(k[2]) + ', ' + u(k[3]) + '), e);').join('\n');
+    return `// BMW's own cluster tinted (Zeiger 0.81.0), a cluster-render "effect" layer (GLSL ES 1.00)
+precision mediump float;
+varying vec2 v_uv;
+uniform vec2 u_size;
+uniform vec3 u_color;
+uniform float u_strength;
+uniform float u_outline;
+const float SOFT = 0.28;
+const float KEEP_SOFT = 0.08;
+const float LINE = 0.02;
+
+// how far inside a band (radii r0..r1 round c, an arc of +-halfArc round mid; 'half' is a reserved word in GLSL ES) p is, 0..1 with soft edges; e: its edge line
+float band(vec2 p, vec2 c, float r0, float r1, float mid, float halfArc, float soft, inout float e) {
+    vec2 d = p - c;
+    float r = length(d);
+    float a = atan(d.y, d.x) - mid;
+    a = mod(a + 3.14159265, 6.2831853) - 3.14159265;
+    float ra = min(r - r0, r1 - r);
+    float aa = halfArc - abs(a);
+    float in1 = clamp(ra / SOFT, 0.0, 1.0) * clamp(aa / soft, 0.0, 1.0);
+    if (ra > -LINE && aa > -LINE && (abs(ra) < LINE || abs(aa) * r < LINE)) e = 1.0;
+    return in1;
+}
+
+// 1 inside a keep-out box (soft edged), its edge line in e
+float inBox(vec2 p, vec4 b, inout float e) {
+    vec2 q = min(p - b.xy, b.zw - p);
+    float m = min(q.x, q.y);
+    if (abs(m) < LINE) e = 1.0;
+    return clamp((m + KEEP_SOFT) / KEEP_SOFT, 0.0, 1.0);
+}
+
+void main() {
+    vec2 p = v_uv * u_size / 100.0;
+    float e = 0.0;
+    float t = 0.0;
+${bandLines}
+${keepLines}
+    if (u_outline > 0.5 && e > 0.5) { gl_FragColor = vec4(1.0, 1.0, 1.0, 1.0); return; }
+    gl_FragColor = vec4(u_color, t * u_strength);
+}
+`;
+}
+
+module.exports = { tintFs, glowbg: GLOWBG, ringtint: RINGTINT, texpic: TEXPIC, texpatch: TEXPATCH, curtain: CURTAIN, bandflash: BANDFLASH, shiftbar: SHIFTBAR, arc: ARC, revbar: REVBAR, lights: LIGHTS, fill: FILL, box: BOX, grid: GRID, segbar: SEGBAR, mdash: MDASH, mtach: MTACH, sdash: SDASH, boxes: BOXES, atext: ATEXT, dial: DIAL, meter: METER, gmeter: GMETER, revarc: REVARC, tiles: TILES };
