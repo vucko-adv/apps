@@ -1,0 +1,403 @@
+{
+ "schemaVersion": 2,
+ "name": "E39",
+ "author": "vucko-adv",
+ "copyright": "Copyright (c) 2026 vucko-adv. Zeiger theme artwork.",
+ "packWaste": 1.5,
+ "theme": "e39",
+ "noNightDim": true,
+ "_about": "E39 (Zeiger 0.80.0, cluster-design/e39/build.html, the user's E39 M5 design of Nov 15 2026): a picture of every part that does not move (ETC2), the rev counter's warm-up lamps as two arcs (zoneYellow, zoneRed: from where the engine may rev to now) under a picture of the face with the lamps cut out of it, five needles each with its hub (connection 1), and the LCD readouts as texts in fonts baked with their glow from DSEG7 Classic and Barlow Condensed. km/h and °C are drawn into the face.",
+ "widgets": [
+  {
+   "id": "plate",
+   "type": "picture",
+   "picture": "e39_plate",
+   "own": true,
+   "class": "content",
+   "z": 0,
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 720
+  },
+  {
+   "id": "lamps_y",
+   "type": "arc",
+   "class": "content",
+   "z": 1,
+   "signal": "zoneYellow",
+   "min": 8000,
+   "max": 4000,
+   "start": 135,
+   "sweep": -135,
+   "width": 14,
+   "cap": "butt",
+   "color": [
+    255,
+    154,
+    30
+   ],
+   "trackColor": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "x": 995,
+   "y": 55,
+   "w": 470,
+   "h": 470
+  },
+  {
+   "id": "lamps_r",
+   "type": "arc",
+   "class": "content",
+   "z": 1,
+   "signal": "zoneRed",
+   "min": 8000,
+   "max": 4000,
+   "start": 135,
+   "sweep": -135,
+   "width": 14,
+   "cap": "butt",
+   "color": [
+    255,
+    49,
+    34
+   ],
+   "trackColor": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "x": 995,
+   "y": 55,
+   "w": 470,
+   "h": 470
+  },
+  {
+   "id": "grille",
+   "type": "picture",
+   "picture": "e39_grille",
+   "own": true,
+   "class": "content",
+   "z": 2,
+   "x": 1228,
+   "y": 51,
+   "w": 244,
+   "h": 409
+  },
+  {
+   "id": "n_fuel",
+   "type": "needle",
+   "picture": "e39_needle_small",
+   "measure": "fuel",
+   "table": [
+    [
+     0,
+     -62
+    ],
+    [
+     1,
+     62
+    ]
+   ],
+   "own": true,
+   "conn": 1,
+   "class": "content",
+   "z": 3,
+   "x": 236,
+   "y": 350,
+   "w": 64,
+   "h": 148,
+   "pivot": [
+    32,
+    116
+   ]
+  },
+  {
+   "id": "n_cool",
+   "type": "needle",
+   "picture": "e39_needle_small",
+   "measure": "coolant",
+   "table": [
+    [
+     50,
+     -62
+    ],
+    [
+     130,
+     62
+    ]
+   ],
+   "own": true,
+   "conn": 1,
+   "class": "content",
+   "z": 3,
+   "x": 1620,
+   "y": 350,
+   "w": 64,
+   "h": 148,
+   "pivot": [
+    32,
+    116
+   ]
+  },
+  {
+   "id": "n_speed",
+   "type": "needle",
+   "picture": "e39_needle_big",
+   "measure": "speed",
+   "table": [
+    [
+     0,
+     -135
+    ],
+    [
+     300,
+     135
+    ]
+   ],
+   "own": true,
+   "conn": 1,
+   "class": "content",
+   "z": 3,
+   "x": 644,
+   "y": 56,
+   "w": 92,
+   "h": 280,
+   "pivot": [
+    46,
+    234
+   ]
+  },
+  {
+   "id": "n_rpm",
+   "type": "needle",
+   "picture": "e39_needle_big",
+   "measure": "rpm",
+   "table": [
+    [
+     0,
+     -135
+    ],
+    [
+     8000,
+     135
+    ]
+   ],
+   "own": true,
+   "conn": 1,
+   "class": "content",
+   "z": 3,
+   "x": 1184,
+   "y": 56,
+   "w": 92,
+   "h": 280,
+   "pivot": [
+    46,
+    234
+   ]
+  },
+  {
+   "id": "n_oil",
+   "type": "needle",
+   "picture": "e39_needle_oil",
+   "measure": "oil",
+   "table": [
+    [
+     50,
+     235
+    ],
+    [
+     150,
+     124.99999999999999
+    ]
+   ],
+   "own": true,
+   "conn": 1,
+   "class": "content",
+   "z": 4,
+   "x": 1197,
+   "y": 304,
+   "w": 66,
+   "h": 115,
+   "pivot": [
+    33,
+    82
+   ]
+  },
+  {
+   "id": "range",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "text": "{{range}}",
+   "font": "e39_seg",
+   "color": [
+    255,
+    91,
+    28,
+    255
+   ],
+   "align": "right",
+   "x": 262,
+   "y": 589,
+   "w": 130,
+   "h": 58
+  },
+  {
+   "id": "time",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "text": "{{time}}",
+   "font": "e39_seg",
+   "color": [
+    255,
+    91,
+    28,
+    255
+   ],
+   "align": "right",
+   "x": 558,
+   "y": 589,
+   "w": 160,
+   "h": 58
+  },
+  {
+   "id": "mode",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "text": "{{mode}}",
+   "font": "e39_mode",
+   "color": [
+    255,
+    91,
+    28,
+    255
+   ],
+   "align": "center",
+   "x": 835,
+   "y": 598,
+   "w": 330,
+   "h": 47
+  },
+  {
+   "id": "ambient",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "text": "{{ambientN}}°C",
+   "font": "e39_out",
+   "color": [
+    255,
+    91,
+    28,
+    255
+   ],
+   "align": "right",
+   "x": 1194,
+   "y": 594,
+   "w": 140,
+   "h": 50
+  },
+  {
+   "id": "st_P",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "text": "{{is:stage:P}}",
+   "font": "e39_st",
+   "color": [
+    255,
+    91,
+    28,
+    255
+   ],
+   "align": "center",
+   "x": 1438,
+   "y": 596,
+   "w": 40,
+   "h": 48
+  },
+  {
+   "id": "st_R",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "text": "{{is:stage:R}}",
+   "font": "e39_st",
+   "color": [
+    255,
+    91,
+    28,
+    255
+   ],
+   "align": "center",
+   "x": 1478,
+   "y": 596,
+   "w": 40,
+   "h": 48
+  },
+  {
+   "id": "st_N",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "text": "{{is:stage:N}}",
+   "font": "e39_st",
+   "color": [
+    255,
+    91,
+    28,
+    255
+   ],
+   "align": "center",
+   "x": 1518,
+   "y": 596,
+   "w": 40,
+   "h": 48
+  },
+  {
+   "id": "st_D",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "text": "{{is:stage:D}}{{is:stage:S}}",
+   "font": "e39_st",
+   "color": [
+    255,
+    91,
+    28,
+    255
+   ],
+   "align": "center",
+   "x": 1558,
+   "y": 596,
+   "w": 40,
+   "h": 48
+  },
+  {
+   "id": "gear",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "text": "{{gearInD}}",
+   "font": "e39_seg",
+   "color": [
+    255,
+    91,
+    28,
+    255
+   ],
+   "align": "center",
+   "x": 1659,
+   "y": 589,
+   "w": 50,
+   "h": 58
+  }
+ ]
+}

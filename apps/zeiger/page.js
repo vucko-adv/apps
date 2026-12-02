@@ -115,7 +115,7 @@ const WATCH_ROW = 64, WATCH_LH = 22;
 // the gallery's groups (0.44.0), in this order; a swipe goes on into the next group at a group's end. A theme in none
 // goes to MORE at the end, so a new theme shows before it is given a group. Groups with no theme don't show.
 const THEME_GROUPS = [
-    ['CLASSIC', ['concours', 'horizon']],   // (0.66: Horizon's three rings, the user)
+    ['CLASSIC', ['concours', 'horizon', 'e39']],   // (0.66: Horizon's three rings, the user)   // (0.80: E39, the user's E39 M5 design)
     ['VINTAGE', ['vintage', 'vfd']],
     ['SPORT', ['apex', 'corsa']],   // (0.73: Corsa, the user)
     ['PHOTO', ['dark_moon', 'ember']],

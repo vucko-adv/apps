@@ -58,6 +58,10 @@ The glows are one quarter-size picture stretched by the GPU. The rest of the fac
 
 A sunrise seen from orbit, drawn in code by `cluster-design/darkmoon/build.html`: the speed in a dark moon's disc under the sun, the selector and drive mode on the right, today's weather on the left (Open-Meteo, through the Store's Internet uplink), range and coolant at the bottom with a small clock between them (`{{time}}` in the second line's grey), everything mirrored about the middle.
 
+## E39 (0.80.0)
+
+The user's "E39 M5" design (cluster-design/classic/design.html) built as a theme by `cluster-design/e39/build.html`: four grey dials in chrome rims on a charcoal face, red-orange needles, the oil temperature under the rev counter's hub, warm-up lamps along the rev counter lit from where the engine may rev to now (two arcs on `zoneYellow` / `zoneRed` under the face with the lamps cut out), and orange LCD windows along the bottom (range; clock, drive mode, outside temperature; P R N D and the gear). Diesel: `e39_diesel`, the rev counter to 6000.
+
 ## Corsa (0.73.0)
 
 **0.79.1**: Corsa without the intake bar (the cowl cut it); oil and water lower.

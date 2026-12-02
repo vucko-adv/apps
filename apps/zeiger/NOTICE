@@ -52,6 +52,10 @@ The app also ships with:
    Gantrisch peaks by Luca Tettamanti (https://unsplash.com/photos/wsKIUC2P1JQ), under the Unsplash License
    (https://unsplash.com/license), cropped, brightened, graded and drawn over by vucko-adv.
 
+11. E39's LCD readouts (fonts/e39_seg): pre-rendered glyphs of DSEG7 Classic, Copyright (c) 2017 keshikan
+   (https://www.keshikan.net/fonts-e.html), under the SIL Open Font License 1.1. Its other readouts (fonts/e39_mode,
+   e39_out, e39_st) and the numbers drawn into pictures/e39_* are Barlow (3. above).
+
 ----------------------------------------------------------------------------------------------
 Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
 Copyright 2011 The Michroma Project Authors (https://github.com/googlefonts/Michroma-font)
@@ -59,6 +63,7 @@ Copyright 2022 The Inter Project Authors (https://github.com/rsms/inter-tight)
 Copyright 2020 The Jost Project Authors (https://github.com/indestructible-type)
 Copyright 2016 The Saira Project Authors, with reserved font name "Saira"
 Copyright (c) 2011 by Sorkin Type Co (www.sorkintype.com), with Reserved Font Names "Krona" and "Krona One"
+Copyright (c) 2017, keshikan (http://www.keshikan.net), with Reserved Font Name "DSEG"
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
