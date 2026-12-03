@@ -4,6 +4,10 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 3 2026
 
+- **Zeiger 0.82.2:** the tint of BMW's own cluster removed (the user, after the car: "a general disaster").
+  - Why it can't work: cluster-render only draws over BMW's cluster, it can't read or recolour it. The tint was a see-through colour over two bands guessed from StandartCoder/dash-tint, whose own geometry is a first estimate and whose keep-out boxes were measured on a G30 530e, never on a G20. So it coloured the wrong places, and even in the right ones it would only be a haze over BMW's red.
+  - Gone: settings `bmwTint`, `bmwTintIn`, `bmwTintStrength`, `bmwTintOutline`; hud.js `TINT_*`, `_tintShow`, `_tintDrop`; shaders.js `tintFs`. The settings group is now **BC button**, with only that switch.
+
 - **Blitzer 0.4.0:** a new page, and 0.3.0's crash fixed (the user: "it loads for 2-3 seconds and crashes"; "the interface is dull, make it like Zeiger").
   - **The crash:** 0.3.0's edit of main.js `_status` went in half: it used `list`, which was never defined. The first status refresh, 2 s after the start, threw and the app exited. The bench log showed it and was not read before the push. The page now draws the state itself, and nothing on a timer can throw out of the app's start.
   - **The page** (`apps/blitzer/page.js`, a canvas screen instead of the kit's menu), Zeiger's system in Blitzer's amber: Drive (the live warning at 1:1 as on the cluster, a line in words, speed / limit ahead / warnings this drive, GPS, cameras, two switches), Cameras (a card per country, the samples of every kind), Settings (five groups; GPS lists the sources and the catalog page by page).

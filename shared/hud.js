@@ -490,15 +490,6 @@ const LEAD_STALE_MS = 2500, LEAD_REL_MS = [250, 2200], LEAD_REL_KEEP = 0.6, LEAD
 // KombiIF statusKombiSelection (the cluster's BC page). Either, at most once per BC_GAP_MS, steps the layout's
 // "bcCycle" setting to its next choice (Corsa: its right ring), with the setting "bcButton" on
 const BC_PRESS_MS = [20, 1100], BC_TURN_MS = 320, BC_GAP_MS = 600, BC_HOLD_MS = 1500;
-// (0.81.0) BMW's own cluster tinted (setting "bmwTint", after StandartCoder/dash-tint's idea): while Zeiger is off, a
-// see-through colour over BMW's Sport red, in two bands round its dials, with BMW's lights and readouts left clear. Its
-// geometry is a first estimate (dash-tint's, a G30's keep-out boxes as chyiz/idrive7-cluster-plus measured them): the
-// setting "bmwTintOutline" draws every edge in white for a photo, to set them right on a G20
-const TINT_COLORS = { violet: [143, 0, 255], blue: [40, 110, 255], cyan: [0, 200, 255], green: [40, 220, 90], orange: [255, 130, 0], pink: [255, 64, 200] };
-const TINT_BANDS = [[520, 384, 250, 370, 100, 260], [1400, 384, 250, 370, -80, 80]];   // cx, cy, r0, r1, arc from, to (degrees, 0 right, 90 down)
-const TINT_KEEP = [[108, 120, 190, 220], [10, 220, 195, 405], [6, 418, 210, 642], [420, 340, 620, 428], [495, 536, 580, 672], [126, 650, 480, 716],
-    [505, 648, 760, 716], [1228, 586, 1274, 634], [1230, 652, 1426, 720], [1406, 342, 1597, 419], [1540, 652, 1668, 712], [1680, 650, 1814, 714],
-    [1748, 144, 1916, 265], [1810, 260, 1910, 340], [1805, 340, 1920, 425], [1782, 415, 1916, 642]];
 const CD_LOG_CHANGES = 12, CD_LEFT = [7, 9, 18, 20, 22], CD_RIGHT = [8, 10, 19, 21, 23], CD_BOTH = [1, 5, 6, 11, 12, 13, 16, 17, 24, 25];
 // enum names the binding may hand over instead of numbers (BMW's German names)
 const CD_ENUM = { TAG: 1, NACHT: 2, HANDBREMSE_GELOEST: 1, HANDBREMSE_ANGEZOGEN: 2, DSC_EIN: 0, DSC_AUS: 1, ANFAHRHILFE_AKTIV: 2, TRAKTIONSMODUS_EIN: 4,
@@ -1170,34 +1161,6 @@ class HudApp {
         this.log.info('BC button (' + why + '): ' + key + ' ' + st.get(key));
     }
 
-    /** (0.81.0) BMW's own cluster tinted while Zeiger is off (TINT_*): the layer made once, shown in its modes. */
-    _tintShow() {
-        const pick = this.setting('bmwTint'), outline = this.setting('bmwTintOutline') === true;
-        const want = this.target === 'panel' && this.activeName === 'off' && TINT_COLORS[pick] && (outline || this.setting('bmwTintIn') === 'always' || this.driveMode === 'sport');
-        const c = this._clientAt(0);
-        if (!want) { if (this.tint && this.tint.shown) { this.tint.shown = false; this._guard('tint', () => this.tint.c.set(this.tint.ref, { visible: false })); } return; }
-        if (!c.ready) return;
-        if (!this.tint || this.tint.c !== c) {
-            const ref = c.effect({ target: this.target, klass: 'ambient', z: 0, x: 0, y: 0, w: this.size[0], h: this.size[1], visible: false, fs: shaders.tintFs(TINT_BANDS, TINT_KEEP) });
-            if (!ref) { this.log.warn('bmw tint: layer refused'); return; }
-            this.tint = { c, ref, shown: false };
-            c.uniform(ref, 'u_size', [this.size[0], this.size[1]]);
-        }
-        const t = this.tint, rgb = TINT_COLORS[pick];
-        c.uniform(t.ref, 'u_color', rgb.map((x) => x / 255));
-        c.uniform(t.ref, 'u_strength', [Math.max(0.2, Math.min(1, (this.setting('bmwTintStrength') || 70) / 100))]);
-        c.uniform(t.ref, 'u_outline', [outline ? 1 : 0]);
-        if (!t.shown) { t.shown = true; c.set(t.ref, { visible: true }); this.log.info('bmw tint on: ' + pick + (outline ? ', outline' : '')); }
-    }
-
-    /** (0.81.0) The tint layer gone (a theme comes, the target changes). */
-    _tintDrop() {
-        if (!this.tint) return;
-        const t = this.tint;
-        this.tint = null;
-        this._guard('tint drop', () => t.c.drop(t.ref));
-    }
-
     _cdField(key) {
         return (v) => {
             const now = Date.now(), was = this.cdata[key], raw = cdRaw(v);
@@ -1354,7 +1317,6 @@ class HudApp {
                     if (m === this.driveMode && variant === this.driveVariant) return;
                     this.log.info('drive mode ' + MODE_NAME[m] + (variant ? ' ' + variant : '') + ' (' + raw + ')');
                     this.driveMode = m; this.driveVariant = variant;
-                    this._guard('bmw tint', () => this._tintShow());
                     const lk = this.modeLook ? Object.keys(BY_MODE).find((k) => this.setting(k) === 'auto') : null;
                     if (this._layoutName() !== this.activeName || (lk && this._look(lk) !== this.modeLook)) this._rebuild();
                     else { this._guard('drive mode widgets', () => this._modeLiveCheck(false)); this._status(); }
@@ -3265,10 +3227,8 @@ class HudApp {
             this._wazeWant();
             this.problem = null; this.layoutTheme = null; this.needsBoost = false; this.needsIntake = false; this.needsHv = false; this.needsFuel = false;
             this.log.info('off: nothing drawn, BMW\'s own ' + (this.target === 'panel' ? 'cluster' : 'HUD') + ' shows');
-            this._guard('bmw tint', () => this._tintShow());
             return;
         }
-        this._tintDrop();
         let layout;
         try { layout = this.layouts.load(name); } catch (e) {
             this.problem = e.message;

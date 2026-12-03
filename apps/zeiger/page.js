@@ -43,12 +43,9 @@ const GROUPS = [
         ['shiftX', 'Theme position', 'to the right of BMW\'s own cluster'],
         ['stripClear', 'Leave BMW\'s bottom strip clear', 'the theme stays as it is, cut above the strip'],
     ] },
-    // 0.82.1: 0.81.0's tint and BC button had no rows here (the page lists only these), so they could not be set
-    { name: "BMW's cluster", about: "While Zeiger is off, BMW's own cluster can be tinted. The BC button on the stalk changes Corsa's right ring.", rows: [
-        ['bmwTint', 'Tint', "a colour over BMW's own gauges, or off"],
-        ['bmwTintIn', 'Tint in', 'SPORT only, or every drive mode'],
-        ['bmwTintStrength', 'Tint strength', 'how strong the colour is'],
-        ['bmwTintOutline', 'Outline the tinted parts', 'white edges, for a photo to set them right'],
+    // 0.82.1: 0.81.0's BC button had no row here (the page lists only these), so it could not be set
+    // (0.83.0) the tint of BMW's own cluster gone (the user: it made no sense on the car)
+    { name: 'BC button', about: "The BC button on the stalk changes Corsa's right ring.", rows: [
         ['bcButton', 'BC button', "the stalk's BC button changes Corsa's right ring"],
     ] },
     { name: 'Warnings', about: 'Over its limit, the value flashes red on the cluster; a tyre under its pressure turns orange. Not during the start animation.', rows: [
@@ -118,7 +115,7 @@ const PREVIEW_BY = { vintage: 'vintageColor', apex: 'apexStyle', ember: 'emberPh
 const CYCLE_HOLD = 2200, CYCLE_FADE = 600;
 // Zeiger is in beta (0.45.0): a BETA mark in the header, and on a Customise that is newer still ("beta" above)
 const BETA = true;
-// the slot watch (BMW's cluster group): while it is on, the group shows only its switch, the rest is the watch
+// the slot watch (Lab tools group): while it is on, the group shows only its switch, the rest is the watch
 const WATCH_ROW = 64, WATCH_LH = 22;
 // the gallery's groups (0.44.0), in this order; a swipe goes on into the next group at a group's end. A theme in none
 // goes to MORE at the end, so a new theme shows before it is given a group. Groups with no theme don't show.
@@ -128,7 +125,7 @@ const THEME_GROUPS = [
     ['SPORT', ['apex', 'corsa']],   // (0.73: Corsa, the user)
     ['PHOTO', ['dark_moon', 'ember']],
 ];
-// the calibration layouts (hudLayout values), for the row in BMW's cluster
+// the calibration layouts (hudLayout values), for the row in Lab
 // (0.58.0) Car test: a theme of every reading Zeiger has, the new ones lit when on (hud.js _cdField), to try in the car
 const CALIB = [['', 'Off'], ['grid', 'Grid'], ['mapcal', 'Map frame'], ['cardata', 'Car test']];
 const CREDITS = [
@@ -362,7 +359,6 @@ class Page {
         if (k === 'yellowFrom') return v > 0 ? num(v) + ' rpm' : 'Auto · ' + num(this.hud.setting('yellowLine'));
         if (k === 'shiftBefore') return v ? num(v) + ' rpm' : 'At the redline';
         if (k === 'tankLitres') return v + ' L';
-        if (k === 'bmwTintStrength') return v + ' %';
         if (k === 'timeZone') return tz.name(v);
         if (it.type === 'bool') return v ? 'On' : 'Off';
         return this.optLabel(k, v);
@@ -370,7 +366,7 @@ class Page {
     summary(g) {
         const on = (k) => this.get(k) === true;
         if (g.name === 'Cluster') return 'start animation ' + (on('startAnim') ? 'on' : 'off') + ' · position ' + this.valueText('shiftX') + ' · strip ' + (on('stripClear') ? 'clear' : 'covered');
-        if (g.name === "BMW's cluster") return 'tint ' + (this.get('bmwTint') && this.get('bmwTint') !== 'off' ? this.valueText('bmwTint').toLowerCase() + ' ' + this.valueText('bmwTintStrength') + (this.get('bmwTintIn') === 'always' ? '' : ' in SPORT') : 'off') + ' · BC button ' + (this.get('bcButton') === false ? 'off' : 'on');
+        if (g.name === 'BC button') return 'BC button ' + (this.get('bcButton') === false ? 'off' : 'on');
         if (g.name === 'Warnings') {
             const s = [['warnOil', 'oil'], ['warnCoolant', 'coolant'], ['warnBoost', 'boost'], ['warnTyre', 'tyres']].filter((x) => this.get(x[0])).map((x) => x[1] + ' ' + this.valueText(x[0]));
             return s.length ? s.join(' · ') : 'all off';
