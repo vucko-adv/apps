@@ -1,7 +1,7 @@
 'use strict';
 /**
- * Radari: speed camera warnings on the iDrive 7 instrument cluster (the 1920x720 "panel" target, through
- * cluster-render), from the camera packs (packs/, tools/radari/build_packs.py: OpenStreetMap and our own list).
+ * Blitzer: speed camera warnings on the iDrive 7 instrument cluster (the 1920x720 "panel" target, through
+ * cluster-render), from the camera packs (packs/, tools/blitzer/build_packs.py: OpenStreetMap and our own list).
  *
  *   position.js  where the car is (the car's own position once found; the demo drive)
  *   cams.js      the packs near the car, in a grid
@@ -25,7 +25,7 @@ const { Position } = require('./position');
 const PLACES = { top: [740, 64], left: [110, 440], right: [1370, 440] };
 const FIX_STALE_MS = 3000, AROUND_MS = 30000, STATUS_MS = 2000, CAR_SPEED_STALE_MS = 2000, SCAN_DELAY_MS = 4000;
 
-class Radari {
+class Blitzer {
     constructor(ctx) {
         this.ctx = ctx;
         this.log = ctx.log;
@@ -67,7 +67,7 @@ class Radari {
             if (this.view && (!f || Date.now() - f.t > FIX_STALE_MS)) this._show(null);
             this._status();
         }, STATUS_MS);
-        this.log.info('Radari ' + this.ctx.spec.version + ': ' + this.db.index.length + ' packs, ' + this.db.total() + ' cameras and sections');
+        this.log.info('Blitzer ' + this.ctx.spec.version + ': ' + this.db.index.length + ' packs, ' + this.db.total() + ' cameras and sections');
         this._status();
     }
 
@@ -133,11 +133,11 @@ mgu.run({
     start(ctx) {
         let app;
         try {
-            app = new Radari(ctx);
+            app = new Blitzer(ctx);
             app.start();
         } catch (e) {
             // nothing drawn, but stay up: an exit here would count as a crash on the car
-            ctx.log.error('Radari failed to start: ' + (e && e.stack || e));
+            ctx.log.error('Blitzer failed to start: ' + (e && e.stack || e));
             return;
         }
         process.on('exit', () => app.stop());

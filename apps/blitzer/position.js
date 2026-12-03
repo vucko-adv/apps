@@ -20,7 +20,7 @@ const path = require('path');
 const EventEmitter = require('events');
 const geo = require('./geo');
 
-const CATALOG = [process.env.RADARI_CATALOG, '/etc/oap/someip/someip-interfaces.json'].filter(Boolean);
+const CATALOG = [process.env.BLITZER_CATALOG, '/etc/oap/someip/someip-interfaces.json'].filter(Boolean);
 const POS_WORDS = /latitude|longitude|wgs84|gnss|gps|geoposition|geo_position|coordinate/i;
 const HEADING_MOVE_M = 8, SCREEN_LINES = 120;     // lines of the list on the centre screen
 const SCALES = [1, 1e-7, 1e-6, 180 / 2147483648, 1 / 3600000];
@@ -78,7 +78,7 @@ class Position extends EventEmitter {
         if (!db) { this.scanned = { error: err || 'no catalog' }; this.log.info('position scan: ' + this.scanned.error); return this.scanned; }
         const r = scanCatalog(db), by = new Map();
         r.hits.forEach((h) => { if (!by.has(h.iface)) by.set(h.iface, []); by.get(h.iface).push(h.at); });
-        const lines = ['Radari: position scan, ' + new Date().toISOString(), r.interfaces + ' interfaces in the catalog, ' + by.size + ' name a position:', ''];
+        const lines = ['Blitzer: position scan, ' + new Date().toISOString(), r.interfaces + ' interfaces in the catalog, ' + by.size + ' name a position:', ''];
         by.forEach((ats, iface) => { lines.push(iface); ats.slice(0, 60).forEach((a) => lines.push('    ' + a)); if (ats.length > 60) lines.push('    ... ' + (ats.length - 60) + ' more'); });
         try { fs.writeFileSync(path.join(dataDir, 'position.txt'), lines.join('\n') + '\n'); } catch (e) { this.log.warn('position.txt: ' + e); }
         this.log.info('position scan: ' + r.interfaces + ' interfaces, ' + by.size + ' name a position: ' + Array.from(by.keys()).slice(0, 12).join(', '));

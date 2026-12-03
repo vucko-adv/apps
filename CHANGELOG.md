@@ -4,10 +4,10 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 3 2026
 
-- **Radari 0.1.0** (new app, `apps/radari`): speed camera warnings on the cluster. The user asked for an app of our own like SpeedCam UA, with nothing taken from that repository; the code and the data pipeline are written from scratch.
-  - **Data:** OpenStreetMap, through `tools/radari/build_packs.py`.
+- **Blitzer 0.1.0** (new app, `apps/blitzer`): speed camera warnings on the cluster. The user asked for an app of our own like SpeedCam UA, with nothing taken from that repository; the code and the data pipeline are written from scratch.
+  - **Data:** OpenStreetMap, through `tools/blitzer/build_packs.py`.
     - It takes speed-camera nodes and enforcement relations (maxspeed, average speed, red light). Packs for RS, BA, ME, MK, HR, SI, HU and BG. RO, GR, AL and AT are listed too, but Overpass timed out on them on Dec 3; Kosovo came back empty.
-    - Our own list (`data/radari/<cc>_extra.json`) is added on top. It is empty for now.
+    - Our own list (`data/blitzer/<cc>_extra.json`) is added on top. It is empty for now.
     - Serbia has 479 cameras (441 with a limit, 144 with a direction) and 5 average-speed sections.
     - ODbL; NOTICE says so.
     - Compared and left out: SCDB and Lufop (licences), Waze and Google (no API, terms), HERE and TomTom (commercial).
@@ -16,7 +16,7 @@ Newest first. Dates are when the build was pushed.
     - In an average-speed section it shows the average so far and the distance to the end.
     - It shows only cameras ahead, on your side of the road when the direction is known, and not again once passed.
   - **Position:** not known yet. The app scans the head unit's SOME/IP catalog for every interface that names a latitude, longitude, WGS84, GNSS or GPS. The list goes to `data/position.txt` and to the centre screen, to photograph. The next version reads the one that fits.
-  - **Testing:** a demo drive at real Serbian cameras on the bench. `tools/radari/test_alerts.js` drives made-up roads. Not in a car yet.
+  - **Testing:** a demo drive at real Serbian cameras on the bench. `tools/blitzer/test_alerts.js` drives made-up roads. Not in a car yet.
 
 ## Dec 1 2026
 

@@ -1,13 +1,13 @@
 {
-  "id": "radari",
-  "title": "Radari",
-  "description": "Radari is in beta: speed camera warnings on the BMW instrument cluster. Fixed cameras, red-light cameras and average-speed sections for Serbia and its neighbours, from OpenStreetMap (ODbL, (c) OpenStreetMap contributors) and our own list. It needs the car's GPS position, which this first version is still looking for. A hobby project, not made by or connected with BMW; it does not replace watching the road and the signs.",
+  "id": "blitzer",
+  "title": "Blitzer",
+  "description": "Blitzer is in beta: speed camera warnings on the BMW instrument cluster. Fixed cameras, red-light cameras and average-speed sections for Serbia and its neighbours, from OpenStreetMap (ODbL, (c) OpenStreetMap contributors) and our own list. It needs the car's GPS position, which this first version is still looking for. A hobby project, not made by or connected with BMW; it does not replace watching the road and the signs.",
   "whatsNew": "First version: the camera packs for Serbia, Bosnia and Herzegovina, Montenegro, North Macedonia, Croatia, Slovenia, Hungary and Bulgaria, the warning on the cluster, and a search for the car's GPS position. Open the app once with the car running: it lists what the car offers in position.txt, so the next version can read the position.",
   "version": "0.1.0",
   "vendor": "custom",
-  "loggingId": "OARD",
+  "loggingId": "OABL",
   "maxDiskUsage": 16777216,
-  "iconGlyph": "RAD",
+  "iconGlyph": "BLZ",
   "shared": [
     "cluster_render_client.js"
   ],
@@ -20,7 +20,7 @@
     {
       "name": "MAIN",
       "kind": "menu",
-      "title": "Radari",
+      "title": "Blitzer",
       "settings": true,
       "items": [
         ["text", "ST_NOW", ""],

@@ -1,8 +1,8 @@
 'use strict';
-// Radari's warning logic on made-up drives: node tools/radari/test_alerts.js
+// Blitzer's warning logic on made-up drives: node tools/blitzer/test_alerts.js
 const assert = require('assert');
 const path = require('path');
-const A = path.join(__dirname, '..', '..', 'apps', 'radari');
+const A = path.join(__dirname, '..', '..', 'apps', 'blitzer');
 const geo = require(path.join(A, 'geo'));
 const Cams = require(path.join(A, 'cams'));
 const Alerts = require(path.join(A, 'alerts'));

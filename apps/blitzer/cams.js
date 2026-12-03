@@ -1,6 +1,6 @@
 'use strict';
 /**
- * cams.js - the camera packs (packs/<cc>.json, tools/radari/build_packs.py) and a grid to find the ones near the car.
+ * cams.js - the camera packs (packs/<cc>.json, tools/blitzer/build_packs.py) and a grid to find the ones near the car.
  *
  *   const db = new Cams(store, log);   store.json(name): a file of the packs folder (kit/runtime/pack.js), {} when missing
  *   db.around(lat, lon)        loads the packs whose box is within MARGIN of the point (once each), true if any

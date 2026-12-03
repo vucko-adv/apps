@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Radari: builds the camera packs the app ships, apps/radari/packs/<cc>.json, from OpenStreetMap and our own list.
+"""Blitzer: builds the camera packs the app ships, apps/blitzer/packs/<cc>.json, from OpenStreetMap and our own list.
 
-    python tools/radari/build_packs.py               # every country in COUNTRIES
-    python tools/radari/build_packs.py rs hr         # some
+    python tools/blitzer/build_packs.py               # every country in COUNTRIES
+    python tools/blitzer/build_packs.py rs hr         # some
 
 Sources
     OpenStreetMap (Overpass): nodes highway=speed_camera, and the relations type=enforcement with
         enforcement=maxspeed / average_speed / traffic_signals (their device, from and to nodes).
         (c) OpenStreetMap contributors, ODbL 1.0: the packs are under the ODbL too, and the app says so.
-    data/radari/<cc>_extra.json: what we add by hand (cameras and average-speed sections OSM lacks), see its README.
+    data/blitzer/<cc>_extra.json: what we add by hand (cameras and average-speed sections OSM lacks), see its README.
 
 A pack:
     { "cc": "rs", "name": "Srbija", "built": "2026-12-03", "source": "...",
@@ -20,11 +20,11 @@ A failed query keeps the pack that is there. Python 3, no packages.
 import datetime, json, os, re, sys, time, urllib.parse, urllib.request
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
-OUT = os.path.join(ROOT, 'apps', 'radari', 'packs')
-EXTRA = os.path.join(ROOT, 'data', 'radari')
+OUT = os.path.join(ROOT, 'apps', 'blitzer', 'packs')
+EXTRA = os.path.join(ROOT, 'data', 'blitzer')
 SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter',
            'https://overpass.private.coffee/api/interpreter']
-AGENT = 'radari-packs/0.1 (BMW iDrive app; OpenStreetMap camera packs)'
+AGENT = 'blitzer-packs/0.1 (BMW iDrive app; OpenStreetMap camera packs)'
 # Serbia, its neighbours and the roads to the coast and to the west
 COUNTRIES = {
     'rs': 'Srbija', 'ba': 'Bosna i Hercegovina', 'me': 'Crna Gora', 'mk': 'Severna Makedonija', 'xk': 'Kosovo',
@@ -122,7 +122,7 @@ def build(cc, data):
 
 
 def add_extra(cc, cams, sections):
-    """data/radari/<cc>_extra.json: { cams: [[lat, lon, limit, dir, kind, note]], sections: [[lat1, lon1, lat2, lon2, limit, note]] }"""
+    """data/blitzer/<cc>_extra.json: { cams: [[lat, lon, limit, dir, kind, note]], sections: [[lat1, lon1, lat2, lon2, limit, note]] }"""
     f = os.path.join(EXTRA, cc + '_extra.json')
     if not os.path.exists(f):
         return 0, 0
@@ -151,7 +151,7 @@ def main():
         nc, ns = add_extra(cc, cams, sections)
         cams.sort(key=lambda c: (c[0], c[1])); sections.sort(key=lambda s: (s[0], s[1], s[2], s[3]))
         pack = {'cc': cc, 'name': COUNTRIES.get(cc, cc), 'built': today,
-                'source': 'OpenStreetMap contributors, ODbL 1.0' + (' + Radari list' if nc or ns else ''),
+                'source': 'OpenStreetMap contributors, ODbL 1.0' + (' + Blitzer list' if nc or ns else ''),
                 'cams': cams, 'sections': sections}
         with open(os.path.join(OUT, cc + '.json'), 'w', encoding='utf-8', newline='\n') as f:
             json.dump(pack, f, ensure_ascii=False, separators=(',', ':'))

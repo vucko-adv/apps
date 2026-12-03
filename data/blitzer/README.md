@@ -1,6 +1,6 @@
-# Radari: our own camera list
+# Blitzer: our own camera list
 
-OpenStreetMap is the base. This folder holds what it lacks, country by country: `<cc>_extra.json` (`rs_extra.json` for Serbia). `tools/radari/build_packs.py` adds these to the country's pack. It skips a camera that OSM already has within about 30 m.
+OpenStreetMap is the base. This folder holds what it lacks, country by country: `<cc>_extra.json` (`rs_extra.json` for Serbia). `tools/blitzer/build_packs.py` adds these to the country's pack. It skips a camera that OSM already has within about 30 m.
 
 ```json
 {
