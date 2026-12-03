@@ -6,7 +6,7 @@ Speed camera warnings on the BMW iDrive 7 instrument cluster: fixed cameras, red
 
 ## What it shows
 
-A badge, 440 x 150 px, at the top centre of the cluster (or on the left or right, a setting):
+A badge, 440 x 150 px, at the bottom centre of the cluster (or at the top, on the left or on the right: a setting):
 
 - **A camera ahead:** the limit as a road sign, the distance, and a bar that empties toward the camera. A red-light camera shows a traffic light, a camera with no known limit shows a camera. The badge turns red, "USPORI", when the car is over the limit plus the tolerance (setting, 3 km/h by default).
 - **An average-speed section:** the average so far, from the distance driven over the time, and the distance to the end. Red when the average is over the limit.

@@ -34,7 +34,7 @@
   "settings": [
     {"key": "enabled", "label": "Warnings on the cluster", "type": "bool", "default": true},
     {"key": "lang", "label": "Language on the cluster", "type": "choice", "default": "sr", "options": [["sr", "Srpski"], ["en", "English"]]},
-    {"key": "place", "label": "Where on the cluster", "type": "choice", "default": "top", "options": [["top", "Top centre"], ["left", "Left"], ["right", "Right"]]},
+    {"key": "place", "label": "Where on the cluster", "type": "choice", "default": "bottom", "options": [["bottom", "Bottom centre"], ["top", "Top centre"], ["left", "Left"], ["right", "Right"]]},
     {"key": "tol", "label": "Over the limit from", "type": "number", "unit": "km/h", "default": 3, "steps": [0, 3, 5, 10], "labels": {"0": "At the limit"}},
     {"key": "red", "label": "Red-light cameras", "type": "bool", "default": true},
     {"key": "mobile", "label": "Places with mobile cameras", "type": "bool", "default": false},

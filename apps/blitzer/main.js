@@ -22,7 +22,8 @@ const Alerts = require('./alerts');
 const badge = require('./badge');
 const { Position } = require('./position');
 
-const PLACES = { top: [740, 64], left: [110, 440], right: [1370, 440] };
+// (the user, Dec 3 2026: at the bottom of the cluster, not the top) bottom centre by default, over BMW's bottom strip
+const PLACES = { bottom: [740, 552], top: [740, 64], left: [110, 440], right: [1370, 440] };
 const FIX_STALE_MS = 3000, AROUND_MS = 30000, STATUS_MS = 2000, CAR_SPEED_STALE_MS = 2000, SCAN_DELAY_MS = 4000;
 
 class Blitzer {
@@ -71,7 +72,7 @@ class Blitzer {
         this._status();
     }
 
-    _place() { return PLACES[this.st.get('place')] || PLACES.top; }
+    _place() { return PLACES[this.st.get('place')] || PLACES.bottom; }
 
     /** km/h: the car's own speed while it is fresh (the demo drive has its own) */
     _kmh(f) {
