@@ -1,0 +1,51 @@
+{
+  "id": "radari",
+  "title": "Radari",
+  "description": "Radari is in beta: speed camera warnings on the BMW instrument cluster. Fixed cameras, red-light cameras and average-speed sections for Serbia and its neighbours, from OpenStreetMap (ODbL, (c) OpenStreetMap contributors) and our own list. It needs the car's GPS position, which this first version is still looking for. A hobby project, not made by or connected with BMW; it does not replace watching the road and the signs.",
+  "whatsNew": "First version: the camera packs for Serbia, Bosnia and Herzegovina, Montenegro, North Macedonia, Croatia, Slovenia, Hungary and Bulgaria, the warning on the cluster, and a search for the car's GPS position. Open the app once with the car running: it lists what the car offers in position.txt, so the next version can read the position.",
+  "version": "0.1.0",
+  "vendor": "custom",
+  "loggingId": "OARD",
+  "maxDiskUsage": 16777216,
+  "iconGlyph": "RAD",
+  "shared": [
+    "cluster_render_client.js"
+  ],
+  "signals": {
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "statusCarSpeed2": "rs"
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "menu",
+      "title": "Radari",
+      "settings": true,
+      "items": [
+        ["text", "ST_NOW", ""],
+        ["text", "ST_POS", ""],
+        ["text", "ST_CAMS", ""],
+        ["text", "ST_SCAN", ""],
+        ["scroll", "ST_LIST", ""]
+      ]
+    }
+  ],
+  "settings": [
+    {"key": "enabled", "label": "Warnings on the cluster", "type": "bool", "default": true},
+    {"key": "lang", "label": "Language on the cluster", "type": "choice", "default": "sr", "options": [["sr", "Srpski"], ["en", "English"]]},
+    {"key": "place", "label": "Where on the cluster", "type": "choice", "default": "top", "options": [["top", "Top centre"], ["left", "Left"], ["right", "Right"]]},
+    {"key": "tol", "label": "Over the limit from", "type": "number", "unit": "km/h", "default": 3, "steps": [0, 3, 5, 10], "labels": {"0": "At the limit"}},
+    {"key": "red", "label": "Red-light cameras", "type": "bool", "default": true},
+    {"key": "mobile", "label": "Places with mobile cameras", "type": "bool", "default": false},
+    {"key": "useDir", "label": "Only cameras for my side of the road", "type": "bool", "default": true},
+    {"key": "posDemo", "label": "Demo drive (no car needed)", "type": "bool", "default": false},
+    {"key": "demo", "label": "Demo speed", "type": "choice", "default": "auto", "options": [["auto", "Until the car answers"], ["on", "On"], ["off", "Off"]]}
+  ],
+  "config": {
+    "target": "panel",
+    "socketPath": "/dev/shm/cluster-render/render.sock",
+    "position": [],
+    "_comment": "target panel: the warning is drawn over the 1920x720 instrument cluster, over BMW's gauges or a Zeiger theme. position: the SOME/IP sources of the car's position (position.js); empty until a car's catalog scan (data/position.txt) shows which one it is."
+  }
+}
