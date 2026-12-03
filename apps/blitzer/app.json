@@ -2,8 +2,8 @@
   "id": "blitzer",
   "title": "Blitzer",
   "description": "Blitzer is in beta: speed camera warnings on the BMW instrument cluster. Fixed cameras, red-light cameras and average-speed sections for Serbia and its neighbours, from OpenStreetMap (ODbL, (c) OpenStreetMap contributors) and our own list. It needs the car's GPS position, which this first version is still looking for. A hobby project, not made by or connected with BMW; it does not replace watching the road and the signs.",
-  "whatsNew": "The car's GPS position: when the Store installs Blitzer, it now looks on your car for the fields that carry the car's position and lets the app read them. The warnings work in the car once one of them gives a position. The app's page lists what it found and which one it uses: if none works, send a photo of that list.",
-  "version": "0.3.0",
+  "whatsNew": "A new page, in the look of Zeiger: Drive shows the warning as the cluster shows it, your speed, the limit ahead and whether the GPS works; Cameras shows the countries and every kind of warning; Settings in groups. Fixed: 0.3.0 closed itself two seconds after it opened.",
+  "version": "0.4.0",
   "vendor": "custom",
   "loggingId": "OABL",
   "maxDiskUsage": 16777216,
@@ -17,19 +17,7 @@
     }
   },
   "screens": [
-    {
-      "name": "MAIN",
-      "kind": "menu",
-      "title": "Blitzer",
-      "settings": true,
-      "items": [
-        ["text", "ST_NOW", ""],
-        ["text", "ST_POS", ""],
-        ["text", "ST_CAMS", ""],
-        ["text", "ST_SCAN", ""],
-        ["scroll", "ST_LIST", ""]
-      ]
-    }
+    { "name": "MAIN", "kind": "canvas", "title": "Blitzer", "buttons": [] }
   ],
   "settings": [
     {"key": "enabled", "label": "Warnings on the cluster", "type": "bool", "default": true},

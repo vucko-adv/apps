@@ -143,4 +143,10 @@ function draw(c, v, lang) {
     return c;
 }
 
-module.exports = { draw, key, W, H, distText, plain };
+/** the view's colour (the rim's), as #rrggbb, for the page around it */
+function accent(v) {
+    const c = style(v, WORDS.en).acc;
+    return '#' + c.slice(0, 3).map((x) => ('0' + x.toString(16)).slice(-2)).join('');
+}
+
+module.exports = { draw, key, W, H, distText, plain, accent };

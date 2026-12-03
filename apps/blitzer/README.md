@@ -2,7 +2,7 @@
 
 Speed camera warnings on the BMW iDrive 7 instrument cluster: fixed cameras, red-light cameras and average-speed sections, for Serbia and its neighbours. The warning is drawn through cluster-render over BMW's own gauges, or over a Zeiger theme.
 
-**Status: 0.3.0, the car's position to be tried in a car.** The camera data, the warning logic and the cluster picture work on the bench. The car's GPS position comes from sources the Store finds on the car itself when it builds the app (see "The position" below); which of them works is still to be seen in a car.
+**Status: 0.4.0, the car's position to be tried in a car.** The camera data, the warning logic and the cluster picture work on the bench. The car's GPS position comes from sources the Store finds on the car itself when it builds the app (see "The position" below); which of them works is still to be seen in a car.
 
 ## What it shows
 
@@ -21,7 +21,7 @@ A capsule, 560 x 132 px, in the look the user picked on Dec 3 2026 (`cluster-des
 - Not again for a camera already passed, for 3 minutes.
 - **Settings for the camera kinds:** red-light cameras can be turned off. Places with mobile cameras are off by default.
 
-**The centre screen** is the kit's menu: four status lines (now, position, cameras, GPS search), then the settings. **Demo drive** (a setting) drives the car at real Serbian cameras and a section, too fast and then at the limit, with no car needed.
+**The centre screen** is Blitzer's own page (`page.js`, a canvas screen in Zeiger's look: the header's tabs, glass cards, the same fonts; Blitzer's colour is the camera amber). **Drive:** the warning as the cluster shows it now, with a line in words under it (or "Road clear", "Waiting for GPS", "No GPS found"); the speed, the limit ahead and the warnings this drive; on the right the GPS (a tap opens Settings › GPS), the camera data and two switches, warnings on the cluster and the demo drive. **Cameras:** a card per country pack, the ones near the car in amber, and the four main kinds of warning drawn as on the cluster. **Settings:** groups on the left (Warnings, What to warn about, GPS, Demo, About), the open group's rows on the right. GPS lists the sources the Store found and the catalog's position names, page by page (a tap: the next). `node tools/blitzer/page_preview.js` draws every tab to PNGs from the built app (`dist/blitzer-page/`). **Demo drive** drives the car at real Serbian cameras, a section and the A2, with no car needed.
 
 ## The data
 
@@ -54,6 +54,7 @@ Which SOME/IP field carries the car's own position on iDrive 7 is not documented
 | File | What |
 |---|---|
 | `main.js` | starts everything: the cluster layer, the status lines, the settings |
+| `page.js` | the page on the centre screen: Drive, Cameras, Settings |
 | `position.js` | the position: the Store-found sources, the catalog list, the demo drive |
 | `cams.js` | the packs near the car, the grid |
 | `alerts.js` | which camera to warn about; the section average |

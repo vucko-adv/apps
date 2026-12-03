@@ -4,6 +4,12 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 3 2026
 
+- **Blitzer 0.4.0:** a new page, and 0.3.0's crash fixed (the user: "it loads for 2-3 seconds and crashes"; "the interface is dull, make it like Zeiger").
+  - **The crash:** 0.3.0's edit of main.js `_status` went in half: it used `list`, which was never defined. The first status refresh, 2 s after the start, threw and the app exited. The bench log showed it and was not read before the push. The page now draws the state itself, and nothing on a timer can throw out of the app's start.
+  - **The page** (`apps/blitzer/page.js`, a canvas screen instead of the kit's menu), Zeiger's system in Blitzer's amber: Drive (the live warning at 1:1 as on the cluster, a line in words, speed / limit ahead / warnings this drive, GPS, cameras, two switches), Cameras (a card per country, the samples of every kind), Settings (five groups; GPS lists the sources and the catalog page by page).
+  - The page's images are opaque and scaled nearest-pixel, so the warning is drawn at 1:1 and laid over the card's colour (`over()`); `badge.accent()` gives the page the warning's colour.
+  - `tools/blitzer/page_preview.js`: every tab drawn to PNGs from the built app.
+
 - **Blitzer 0.3.0:** the car's GPS position, found by the Store on the car.
   - Which SOME/IP field carries it is not documented. The Store builds the apps on the head unit, so the build can read the unit's catalog: new `tools/store_build.py` (mgu-repo.json "build"). For Blitzer it ranks the fields and events whose type holds a latitude and a longitude and writes the best 6 into app.json "signals" (`_optional`) and `config.position`. Then the kit build runs as before, for every app.
   - position.js watches them all and uses the one with a fresh fix that moved most. Scaling: the Balkans first, then Europe, then anywhere. The page lists each source and its state.

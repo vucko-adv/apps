@@ -7,8 +7,10 @@
  *   cams.js      the packs near the car, in a grid
  *   alerts.js    which camera to warn about, the average in a section
  *   badge.js     the warning's picture
+ *   page.js      the page on the centre screen
  *
- * The centre screen is the kit's menu: four status lines, then the settings. The app keeps running after the page
+ * The centre screen is the app's own page (page.js, a canvas screen, Zeiger's look): the warning now, the cameras,
+ * the settings. The app keeps running after the page
  * is closed (OAP apps stay up in the background).
  */
 const path = require('path');
@@ -21,10 +23,11 @@ const Cams = require('./cams');
 const Alerts = require('./alerts');
 const badge = require('./badge');
 const { Position } = require('./position');
+const Page = require('./page');
 
 // (the user, Dec 3 2026: at the bottom of the cluster, not the top) bottom centre by default, over BMW's bottom strip
 const PLACES = { bottom: [680, 570], top: [680, 64], left: [100, 440], right: [1260, 440] };
-const CAM_NEAR_M = 600, FIX_STALE_MS = 3000, AROUND_MS = 30000, STATUS_MS = 2000, CAR_SPEED_STALE_MS = 2000, SCAN_DELAY_MS = 4000;
+const CAM_NEAR_M = 600, FIX_STALE_MS = 3000, AROUND_MS = 30000, STATUS_MS = 1000, CAR_SPEED_STALE_MS = 2000, SCAN_DELAY_MS = 4000;
 
 class Blitzer {
     constructor(ctx) {
@@ -55,7 +58,7 @@ class Blitzer {
 
         this.pos.on('fix', (f) => this._fix(f));
         this.pos.start();
-        setTimeout(() => { this.pos.scan(this.ctx.dataDir); this._status(); }, SCAN_DELAY_MS);
+        setTimeout(() => { this.pos.scan(this.ctx.dataDir); this.kick(); }, SCAN_DELAY_MS);
         this.st.onChange((key) => {
             if (key === 'place') { const p = this._place(); cr.set(this.ref, { x: p[0], y: p[1] }); }
             if (key === 'posDemo') { this.alerts.reset(); this.pos.setDemo(this.st.get('posDemo'), this.db); }
@@ -66,11 +69,13 @@ class Blitzer {
         this.tick = setInterval(() => {
             const f = this.pos.fix;
             if (this.view && (!f || Date.now() - f.t > FIX_STALE_MS)) this._show(null);
-            this._status();
+            this.kick();
         }, STATUS_MS);
         this.log.info('Blitzer ' + this.ctx.spec.version + ': ' + this.db.index.length + ' packs, ' + this.db.total() + ' cameras and sections');
-        this._status();
     }
+
+    /** the page redraws (it reads view, pos and db itself) */
+    kick() { if (this.page) this.page.kick(); }
 
     _place() { return PLACES[this.st.get('place')] || PLACES.bottom; }
 
@@ -94,7 +99,9 @@ class Blitzer {
             this.warned++;
             this.log.info('warning: ' + v.mode + ' ' + (v.kind || '') + ' ' + v.key + (v.limit ? ' limit ' + v.limit : '') + (v.d ? ' at ' + Math.round(v.d) + ' m' : ''));
         }
+        const was = this.view && this.view.key;
         this._show(v);
+        if ((v && v.key) !== was) this.kick();
     }
 
     _show(v, force) {
@@ -110,28 +117,8 @@ class Blitzer {
         this.cr.set(this.ref, { visible: on ? 1 : 0 });
     }
 
-    /** The four lines on the centre screen. */
-    _status() {
-        const f = this.pos.fix, fresh = f && Date.now() - f.t < FIX_STALE_MS, v = this.view, sc = this.pos.scanned;
-        const now = !v ? (fresh ? 'No camera ahead' : 'Waiting for the position')
-            : v.mode === 'road' ? v.ref + (v.to ? ' to ' + v.to : '') + ': average ' + Math.round(v.avg) + ' km/h, ' + badge.distText(v.remain) + ' to go'
-            : v.mode === 'section' ? 'Average-speed section: ' + Math.round(v.avg) + ' km/h' + (v.limit ? ' (limit ' + v.limit + ')' : '')
-            : 'Camera ahead: ' + badge.distText(v.d) + (v.limit ? ', limit ' + v.limit : '');
-        const pos = fresh ? 'Position: ' + (f.src === 'demo' ? 'demo drive' : 'from the car (' + f.src + ')') + ', ' + Math.round(this._kmh(f)) + ' km/h'
-            : this.config.position && this.config.position.length ? 'Position: waiting for the car' : 'Position: no source found on this car (see below)';
-        const names = this.db.names();
-        const cams = this.db.total() + ' cameras and sections in ' + this.db.index.length + ' countries' + (names.length ? '; loaded: ' + names.join(', ') : '');
-        const scan = !sc ? 'Looking for the car\'s GPS...'
-            : sc.error ? 'GPS search: no catalog here (' + sc.error + ')'
-            : 'GPS search: ' + sc.ifaces.length + ' of ' + sc.interfaces + ' interfaces name a position, listed in position.txt';
-        const s = [now, pos, cams, scan, sc && sc.text].join('\n');
-        if (s === this.lastStatus) return;
-        this.lastStatus = s;
-        const ui = this.ctx.ui;
-        ui.text('ST_NOW', now); ui.text('ST_POS', pos); ui.text('ST_CAMS', cams); ui.text('ST_SCAN', scan);
-        // the scan's list itself, to photograph in the car (also in data/position.txt)
-        if (list !== undefined && list !== this.listShown) { this.listShown = list; ui.text('ST_LIST', list); }
-    }
+    /** km/h of a fix, for the page */
+    kmh(f) { return this._kmh(f); }
 
     stop() { clearInterval(this.tick); this.pos.setDemo(false); try { this.cr.close(); } catch (e) { /* exiting */ } }
 }
@@ -142,6 +129,9 @@ mgu.run({
         try {
             app = new Blitzer(ctx);
             app.start();
+            // the page on the centre screen (page.js): the warning now, the cameras, the settings
+            app.page = new Page(ctx, app);
+            app.page.start();
         } catch (e) {
             // nothing drawn, but stay up: an exit here would count as a crash on the car
             ctx.log.error('Blitzer failed to start: ' + (e && e.stack || e));
