@@ -2,7 +2,7 @@
 
 Speed camera warnings on the BMW iDrive 7 instrument cluster: fixed cameras, red-light cameras and average-speed sections, for Serbia and its neighbours. The warning is drawn through cluster-render over BMW's own gauges, or over a Zeiger theme.
 
-**Status: 0.1.0, not yet usable in a car.** The camera data, the warning logic and the cluster picture work on the bench. What is missing is the car's own GPS position. Which SOME/IP interface carries it on iDrive 7 is not known yet, so this version looks for it (see "The position" below).
+**Status: 0.3.0, the car's position to be tried in a car.** The camera data, the warning logic and the cluster picture work on the bench. The car's GPS position comes from sources the Store finds on the car itself when it builds the app (see "The position" below); which of them works is still to be seen in a car.
 
 ## What it shows
 
@@ -39,26 +39,22 @@ Counts on Dec 3 2026: Serbia has 479 cameras (441 with a limit, 144 with a direc
 
 ## The position
 
-`position.js`.
+`position.js`, `tools/store_build.py`.
 
-**0.1.0:** a few seconds after it starts, the app reads the head unit's SOME/IP catalog (`/etc/oap/someip/someip-interfaces.json`). It lists every interface whose fields, events or arguments name a position (latitude, longitude, WGS84, GNSS, GPS, coordinate). The list goes to `data/position.txt` and the log, and the status line counts them.
+Which SOME/IP field carries the car's own position on iDrive 7 is not documented and may differ between firmware versions. An app may only subscribe to interfaces listed in its app.json "signals", so the list must be right when the app is built. The Store builds the repo's apps on the head unit itself (mgu-repo.json "build": `tools/store_build.py <id>`), where the unit's catalog (`/etc/oap/someip/someip-interfaces.json`) can be read:
 
-**Next:** pick the right one from that list. Add it to `app.json` `signals` and `config.position`:
-
-```json
-{ "iface": "...", "inst": "...", "name": "...", "event": false, "lat": "path.to.latitude", "lon": "path.to.longitude", "heading": "path.to.heading" }
-```
-
-- Raw numbers are taken as degrees. Otherwise the first scaling that lands on the earth is used: 1e-7, 1e-6, 2^31 = 180°, or milliseconds of arc.
-- Without a heading, the heading comes from the way the car moved (8 m or more).
-- The speed is the car's own (`Vehicle2.statusCarSpeed2`) while it is fresh.
+- For Blitzer, `store_build.py` finds every field and event whose data type holds a latitude and a longitude member. It ranks them: names that say the car's place (position, current, GNSS, WGS84, CCP, matched) up; destinations, POIs, routes, lists down. The best 6 go into `app.json` "signals" (each `_optional`, read-only) and `config.position`: `{ "iface", "inst", "name", "event", "poll", "lat": "path.to.latitude", "lon": "path.to.longitude" }`. Then the App Kit's build runs as for every app. Off the car nothing is added. `python3 tools/store_build.py --scan <catalog.json>` prints what it finds.
+- The app watches all of them. It uses the one with a fix in the last 3 s that moved most (a destination never moves). When the path misses, the pair is found by its key names.
+- Raw numbers get the scaling that puts them in the Balkans, else Europe, else anywhere: degrees, 1e-7, 1e-6, 2^31 per 180°, ms of arc (1e-7 and 2^31 per 180° differ by only 1.19, so the region decides).
+- The heading comes from the way the car moved (8 m or more). The speed is the car's own (`Vehicle2.statusCarSpeed2`) while it is fresh.
+- The page lists the sources found and what each does (sending, moving, stopped, error), the one in use marked `>`. Under them, as in 0.1, every catalog name that speaks of a position (also `data/position.txt`), for a car where no candidate gives one.
 
 ## Files
 
 | File | What |
 |---|---|
 | `main.js` | starts everything: the cluster layer, the status lines, the settings |
-| `position.js` | the position: catalog scan, sources, the demo drive |
+| `position.js` | the position: the Store-found sources, the catalog list, the demo drive |
 | `cams.js` | the packs near the car, the grid |
 | `alerts.js` | which camera to warn about; the section average |
 | `badge.js` | the picture |

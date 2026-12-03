@@ -118,7 +118,7 @@ class Blitzer {
             : v.mode === 'section' ? 'Average-speed section: ' + Math.round(v.avg) + ' km/h' + (v.limit ? ' (limit ' + v.limit + ')' : '')
             : 'Camera ahead: ' + badge.distText(v.d) + (v.limit ? ', limit ' + v.limit : '');
         const pos = fresh ? 'Position: ' + (f.src === 'demo' ? 'demo drive' : 'from the car (' + f.src + ')') + ', ' + Math.round(this._kmh(f)) + ' km/h'
-            : this.config.position && this.config.position.length ? 'Position: waiting for the car' : 'Position: not known yet in this version (see below)';
+            : this.config.position && this.config.position.length ? 'Position: waiting for the car' : 'Position: no source found on this car (see below)';
         const names = this.db.names();
         const cams = this.db.total() + ' cameras and sections in ' + this.db.index.length + ' countries' + (names.length ? '; loaded: ' + names.join(', ') : '');
         const scan = !sc ? 'Looking for the car\'s GPS...'
@@ -130,7 +130,7 @@ class Blitzer {
         const ui = this.ctx.ui;
         ui.text('ST_NOW', now); ui.text('ST_POS', pos); ui.text('ST_CAMS', cams); ui.text('ST_SCAN', scan);
         // the scan's list itself, to photograph in the car (also in data/position.txt)
-        if (sc && sc.text !== undefined && sc.text !== this.listShown) { this.listShown = sc.text; ui.text('ST_LIST', sc.text || 'Nothing in the catalog names a position.'); }
+        if (list !== undefined && list !== this.listShown) { this.listShown = list; ui.text('ST_LIST', list); }
     }
 
     stop() { clearInterval(this.tick); this.pos.setDemo(false); try { this.cr.close(); } catch (e) { /* exiting */ } }

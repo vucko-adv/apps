@@ -4,6 +4,11 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 3 2026
 
+- **Blitzer 0.3.0:** the car's GPS position, found by the Store on the car.
+  - Which SOME/IP field carries it is not documented. The Store builds the apps on the head unit, so the build can read the unit's catalog: new `tools/store_build.py` (mgu-repo.json "build"). For Blitzer it ranks the fields and events whose type holds a latitude and a longitude and writes the best 6 into app.json "signals" (`_optional`) and `config.position`. Then the kit build runs as before, for every app.
+  - position.js watches them all and uses the one with a fresh fix that moved most. Scaling: the Balkans first, then Europe, then anywhere. The page lists each source and its state.
+  - `tools/blitzer/test_position.js`.
+
 - **Blitzer 0.2.0:** motorway sections, junction to junction (the user: section control on every Serbian motorway).
   - On a motorway, the badge shows the average since the last junction and the distance to the next. It starts again at each junction (Obrenovac - Ub, Ub - Lajkovac, ...).
   - The road comes from OSM, both carriageways, all A motorways. The real length along the road, the junction names in Latin.

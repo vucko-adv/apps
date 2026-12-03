@@ -2,15 +2,14 @@
 /**
  * position.js - where the car is: { lat, lon, heading, kmh, t, src } fixes, from the car or from the demo drive.
  *
- * The car: which SOME/IP interface carries the car's own position on iDrive 7 is not known yet. So:
- *   - scan(): looks through the head unit's SOME/IP catalog (/etc/oap/someip/someip-interfaces.json) for every
- *     interface, field and event whose names speak of a position (latitude, longitude, WGS84, GNSS, GPS ...) and
- *     writes them to data/position.txt (and the log), for the next version to subscribe to the right one;
- *   - SOURCES (app.json config.position) lists the ones to try: { iface, inst, name, event, lat, lon, heading,
- *     scale }, lat / lon / heading being paths into the value ("pos.latitude"). An app may only subscribe to an
- *     interface listed in app.json "signals", so a new source needs a new version. Empty in 0.1.
- * Raw numbers: degrees as they are, or the first scaling that gives a place on earth (1e-7, 1e-6, 2^31 = 180
- * degrees, milliseconds of arc), kept once found. The heading comes from the source or from the way the car moved.
+ * The car: which SOME/IP field carries the car's own position on iDrive 7 is not documented and may differ between
+ * firmware versions. The Store builds the app on the car (tools/store_build.py): it searches the unit's interface
+ * catalog for fields and events whose data type holds a latitude and a longitude and lists the likeliest few in
+ * app.json "signals" and config.position ({ iface, inst, name, event, poll, lat, lon }, lat / lon paths into the
+ * value, "pos.latitude"). All of them are watched; the one used is the one with a fresh fix that moved most. Raw
+ * numbers get the scaling that puts them in the Balkans, else Europe, else anywhere (degrees, 1e-7, 1e-6, 2^31 per
+ * 180 degrees, ms of arc). The heading comes from the way the car moved. scan() still lists every catalog name that
+ * speaks of a position (data/position.txt and the page), for a car where none of the candidates gives a position.
  *
  * The demo drive (setting "posDemo"): the car drives at real cameras and sections of the loaded packs, over the
  * limit, then down to it, so the bench shows every kind of warning.
@@ -23,7 +22,7 @@ const Roads = require('./roads');
 
 const CATALOG = [process.env.BLITZER_CATALOG, '/etc/oap/someip/someip-interfaces.json'].filter(Boolean);
 const POS_WORDS = /latitude|longitude|wgs84|gnss|gps|geoposition|geo_position|coordinate/i;
-const HEADING_MOVE_M = 8, SCREEN_LINES = 120;     // lines of the list on the centre screen
+const HEADING_MOVE_M = 8, SCREEN_LINES = 120, STALE_MS = 3000;     // lines of the list on the centre screen
 const SCALES = [1, 1e-7, 1e-6, 180 / 2147483648, 1 / 3600000];
 
 function pick(o, p) {
@@ -57,6 +56,16 @@ function scanCatalog(db) {
     return { interfaces: ids.length, hits };
 }
 
+/** The first latitude / longitude pair inside v, found by its key names: [lat, lon] or null. */
+function findPair(v, depth) {
+    if (!v || typeof v !== 'object' || (depth || 0) > 6) return null;
+    if (Array.isArray(v)) return v.length ? findPair(v[0], (depth || 0) + 1) : null;
+    const ks = Object.keys(v), la = ks.find((k) => /^(lat|latitude)$|latitude$/i.test(k)), lo = ks.find((k) => /^(lon|lng|longitude)$|longitude$/i.test(k));
+    if (la && lo && typeof v[la] === 'number' && typeof v[lo] === 'number') return [v[la], v[lo]];
+    for (const k of ks) { const p = findPair(v[k], (depth || 0) + 1); if (p) return p; }
+    return null;
+}
+
 class Position extends EventEmitter {
     constructor(ctx, sources) {
         super();
@@ -65,7 +74,6 @@ class Position extends EventEmitter {
         this.sources = sources || [];
         this.fix = null;             // the latest fix
         this.anchor = null;          // where the heading from movement is measured from
-        this.scale = {};             // source name -> the scaling found
         this.scanned = null;         // { interfaces, hits, ifaces: [names] } or { error }
         this.demo = null;
     }
@@ -87,37 +95,73 @@ class Position extends EventEmitter {
         return this.scanned;
     }
 
-    /** Subscribes to the configured sources. */
+    /** Subscribes to the configured sources, one proxy per interface. */
     start() {
         const sig = this.ctx.signals;
         if (!sig || !sig.watch) return;
-        this.sources.forEach((s) => {
-            const on = (v) => this._raw(s, v);
-            const p = s.event
-                ? sig.proxy(s.iface, s.inst || '1').then((px) => sig.on(px, s.name, on, this.log)).then(() => 'subscribed')
-                : sig.watch(s.iface, s.inst || '1', { [s.name]: on }, this.log).then((r) => r.error || 'subscribed');
-            Promise.resolve(p).then((m) => this.log.info('position source ' + s.iface + '.' + s.name + ': ' + m),
-                (e) => this.log.warn('position source ' + s.iface + '.' + s.name + ': ' + e));
+        this.sources.forEach((s) => Object.assign(s, { count: 0, last: null, error: null }));
+        const groups = new Map();
+        this.sources.forEach((s) => { const k = s.iface + '|' + (s.inst || '1'); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(s); });
+        groups.forEach((list) => {
+            const s0 = list[0], fields = list.filter((s) => !s.event), events = list.filter((s) => s.event);
+            const note = (s, m) => { s.error = m === 'subscribed' ? null : String(m); this.log.info('position source ' + s.iface + '.' + s.name + ': ' + m); };
+            if (fields.length) {
+                const handlers = {};
+                fields.forEach((s) => { handlers[s.name] = (v) => this._raw(s, v); });
+                Promise.resolve(sig.watch(s0.iface, s0.inst || '1', handlers, this.log, fields.some((s) => s.poll) ? { pollMs: 1000 } : undefined))
+                    .then((r) => fields.forEach((s) => note(s, (r && r.error) || 'subscribed')), (e) => fields.forEach((s) => note(s, e)));
+            }
+            events.forEach((s) => Promise.resolve(sig.proxy(s.iface, s.inst || '1')).then((px) => sig.on(px, s.name, (v) => this._raw(s, v), this.log))
+                .then(() => note(s, 'subscribed'), (e) => note(s, e)));
         });
     }
 
-    _deg(s, which, raw) {
-        if (typeof raw !== 'number' || !isFinite(raw)) return null;
-        const max = which === 'lat' ? 90 : 180, k = s.iface + '.' + s.name + '.' + which;
-        if (s.scale) return raw * s.scale;
-        if (this.scale[k]) return raw * this.scale[k];
-        for (const f of SCALES) {
-            const v = raw * f;
-            if (Math.abs(v) <= max && (f === 1 ? Math.abs(raw) > 0.0001 : true)) { this.scale[k] = f; this.log.info('position: ' + k + ' scaled by ' + f); return v; }
+    /**
+     * The scaling that puts a raw pair on earth: degrees, 1e-7, 1e-6, 2^31 per 180, ms of arc. The Balkans first, then
+     * Europe, then anywhere: 1e-7 and 2^31 per 180 differ by only 1.19, and Serbia under the wrong one lands up north.
+     */
+    _scale(lat, lon) {
+        const boxes = [[40, 47.5, 13, 24], [34, 72, -25, 45], [-90, 90, -180, 180]];
+        for (const [a0, a1, o0, o1] of boxes) {
+            const f = SCALES.find((k) => { const a = lat * k, o = lon * k; return a >= a0 && a <= a1 && o >= o0 && o <= o1 && (Math.abs(a) > 0.01 || Math.abs(o) > 0.01); });
+            if (f) return f;
         }
         return null;
     }
 
     _raw(s, v) {
-        const lat = this._deg(s, 'lat', pick(v, s.lat)), lon = this._deg(s, 'lon', pick(v, s.lon));
-        if (lat === null || lon === null || (lat === 0 && lon === 0)) return;
+        let a = pick(v, s.lat), o = pick(v, s.lon);
+        if (typeof a !== 'number' || typeof o !== 'number') { const p = findPair(v); if (!p) return; a = p[0]; o = p[1]; }
+        if (!isFinite(a) || !isFinite(o) || (a === 0 && o === 0)) return;
+        if (!s.scale || Math.abs(a * s.scale) > 90 || Math.abs(o * s.scale) > 180) {
+            s.scale = this._scale(a, o);
+            if (!s.scale) return;
+            this.log.info('position: ' + s.iface + '.' + s.name + ' scaled by ' + s.scale);
+        }
+        const now = Date.now(), lat = a * s.scale, lon = o * s.scale;
+        s.moved = s.last && (s.last.lat !== lat || s.last.lon !== lon) ? (s.moved || 0) + 1 : s.moved || 0;
+        s.last = { lat, lon, t: now };
+        s.count++;
+        if (this._best(now) !== s) return;
         const h = pick(v, s.heading);
-        this.push({ lat, lon, heading: typeof h === 'number' ? h : null, kmh: null, src: s.iface.split('.').pop() });
+        this.push({ lat, lon, heading: typeof h === 'number' ? h : null, kmh: null, src: s.iface.split('.').pop() + '.' + s.name });
+    }
+
+    /** The source in use: of those with a fix in the last 3 s, the one that moved most, then sent most. */
+    _best(now) {
+        const fresh = this.sources.filter((s) => s.last && now - s.last.t <= STALE_MS);
+        fresh.sort((x, y) => (y.moved || 0) - (x.moved || 0) || y.count - x.count);
+        const b = fresh[0] || null;
+        if (b && b !== this.using) this.log.info('position: using ' + b.iface + '.' + b.name);
+        this.using = b;
+        return b;
+    }
+
+    /** For the page: one line per source. */
+    sourceLines() {
+        const now = Date.now();
+        return this.sources.map((s) => (s === this.using ? '> ' : '  ') + s.iface.split('.').slice(-1)[0] + '.' + s.name + ': '
+            + (s.error ? 'error ' + s.error : !s.last ? 'nothing yet' : now - s.last.t <= STALE_MS ? 'sending' + (s.moved ? ', moving' : '') : 'stopped'));
     }
 
     /** A fix from anywhere: fills in the heading from movement, emits 'fix'. */
@@ -189,4 +233,4 @@ function demoPlan(db) {
     return legs;
 }
 
-module.exports = { Position, scanCatalog, pick };
+module.exports = { Position, scanCatalog, pick, findPair };
