@@ -9,7 +9,7 @@ Newest first. Dates are when the build was pushed.
   - The road comes from OSM, both carriageways, all A motorways. The real length along the road, the junction names in Latin.
   - New `apps/blitzer/roads.js`; `build_packs.py` builds `roads` in the Serbian pack (Cyrillic "А2" refs included); setting `motorway`; the demo drive has an A2 leg.
   - The warning is now at the bottom centre by default.
-  - A new look is proposed in `cluster-design/blitzer/warnings` (8 SVGs and make.js), for the user to edit; the app still draws the old look.
+  - **New look**, the one proposed in `cluster-design/blitzer/warnings` (the user: "quite OK"). A capsule 560x132 of graphite glass; the kind's colour in the rim, the label, the bar and Blitzer's flash mark (amber camera, red over the limit with the overspeed in a chip, orange red-light, violet dashed mobile, teal sections). The limit as the road sign in a round pod, or a glyph; a section's bar fills with the car as a dot.
 
 - **Zeiger 0.82.1:** fixes from the user's car test (Dec 3 2026).
   - **The tint and the BC button could not be set.** 0.81.0 added their settings to app.json but not to the page, and the page lists only its own rows. So the tint stayed off and the BC button could not be turned off. New settings group **BMW's cluster**: tint colour, in SPORT or always, strength, outline, BC button (page.js GROUPS).

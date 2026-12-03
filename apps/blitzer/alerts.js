@@ -49,7 +49,7 @@ class Alerts {
             if (toEnd < END_M || toEnd > s.len + LEAVE_M || ms > SECTION_MAX_MS) this.sec = null;
             else {
                 const avg = ms > 3000 ? s.dist / (ms / 1000) * 3.6 : fix.kmh;
-                secView = { mode: 'section', key: s.key, limit: s.limit, kmh: fix.kmh, avg: avg, remain: toEnd,
+                secView = { mode: 'section', key: s.key, limit: s.limit, kmh: fix.kmh, avg: avg, remain: toEnd, len: s.len,
                     over: !!s.limit && avg > s.limit + tol };
             }
         }
@@ -86,7 +86,7 @@ class Alerts {
             this.sec = { key: cam.key, end: cam.end, limit: cam.limit, len: cam.len, dist: 0, t0: t };
             this.passed.set(cam.key, t);
             this.cur = null;
-            return { mode: 'section', key: cam.key, limit: cam.limit, kmh: fix.kmh, avg: fix.kmh, remain: cam.len,
+            return { mode: 'section', key: cam.key, limit: cam.limit, kmh: fix.kmh, avg: fix.kmh, remain: cam.len, len: cam.len,
                 over: !!cam.limit && fix.kmh > cam.limit + tol };
         }
         if (cam && (!secView || cam.d < CAM_OVER_SECTION_M)) {

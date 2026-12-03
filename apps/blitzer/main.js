@@ -23,7 +23,7 @@ const badge = require('./badge');
 const { Position } = require('./position');
 
 // (the user, Dec 3 2026: at the bottom of the cluster, not the top) bottom centre by default, over BMW's bottom strip
-const PLACES = { bottom: [740, 552], top: [740, 64], left: [110, 440], right: [1370, 440] };
+const PLACES = { bottom: [680, 570], top: [680, 64], left: [100, 440], right: [1260, 440] };
 const CAM_NEAR_M = 600, FIX_STALE_MS = 3000, AROUND_MS = 30000, STATUS_MS = 2000, CAR_SPEED_STALE_MS = 2000, SCAN_DELAY_MS = 4000;
 
 class Blitzer {
