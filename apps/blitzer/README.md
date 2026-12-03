@@ -11,6 +11,9 @@ A badge, 440 x 150 px, at the bottom centre of the cluster (or at the top, on th
 - **A camera ahead:** the limit as a road sign, the distance, and a bar that empties toward the camera. A red-light camera shows a traffic light, a camera with no known limit shows a camera. The badge turns red, "USPORI", when the car is over the limit plus the tolerance (setting, 3 km/h by default).
 - **An average-speed section:** the average so far, from the distance driven over the time, and the distance to the end. Red when the average is over the limit.
 
+- **A motorway section** (roads.js, setting "Motorways", on by default): on every Serbian motorway the average is shown from junction to junction, as section control measures it. Example: on at Obrenovac, the average to Ub; at Ub it starts again for Ub to Lajkovac, then Lajkovac to Ljig, and so on. The badge shows the road's shield (A2), where to ("DO UB"), the average and the distance left, with a bar through the section. Joined from a slip road in the middle of a section, the average counts from there. A camera or a marked section within 600 m comes first.
+  - Data: `build_packs.py` takes every motorway with an A ref in Serbia from OSM, Latin or Cyrillic ("А2"). It joins each carriageway way to way, with the road's real length, and the named junctions (Latin names: name:sr-Latn, or the Cyrillic written over). Junctions without a name, mostly rest areas, are not section ends. Dec 3 2026: 17 carriageways of A1, A2, A3, A4, A5, A7 and A8; the A2 runs whole from Surčin to Prilipac.
+
 **When it warns:**
 - About 30 seconds ahead (400 m at the least, 1.5 km at the most).
 - Only for a camera ahead of the car, within 22° of its heading, wider when close.

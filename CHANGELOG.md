@@ -4,6 +4,13 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 3 2026
 
+- **Blitzer:** motorway sections, junction to junction (the user: section control on every Serbian motorway).
+  - On a motorway, the badge shows the average since the last junction and the distance to the next. It starts again at each junction (Obrenovac - Ub, Ub - Lajkovac, ...).
+  - The road comes from OSM, both carriageways, all A motorways. The real length along the road, the junction names in Latin.
+  - New `apps/blitzer/roads.js`; `build_packs.py` builds `roads` in the Serbian pack (Cyrillic "А2" refs included); setting `motorway`; the demo drive has an A2 leg.
+  - The warning is now at the bottom centre by default.
+  - A new look is proposed in `cluster-design/blitzer/warnings` (8 SVGs and make.js), for the user to edit; the app still draws the old look.
+
 - **Zeiger 0.82.1:** fixes from the user's car test (Dec 3 2026).
   - **The tint and the BC button could not be set.** 0.81.0 added their settings to app.json but not to the page, and the page lists only its own rows. So the tint stayed off and the BC button could not be turned off. New settings group **BMW's cluster**: tint colour, in SPORT or always, strength, outline, BC button (page.js GROUPS).
   - **Vintage ECON stood still.** Its measures (econEco / econLoad) did not ask the engine unit for the fuel rate: `needsRate` looked only for consNow. So ECON used ResetLogic currentConsumption, which gives nothing usable in the car. Now the fuel rate is read for the ECON bar too, and only that is used. Without it, ECON falls back to the torque against its learned peak.

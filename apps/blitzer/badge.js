@@ -11,8 +11,8 @@
  */
 const W = 440, H = 150;
 const WORDS = {
-    sr: { fixed: 'RADAR', mobile: 'MOBILNI RADAR', red: 'SEMAFOR', section: 'PROSEČNA BRZINA', avg: 'PROSEK', left: 'do kraja', over: 'USPORI' },
-    en: { fixed: 'SPEED CAMERA', mobile: 'MOBILE CAMERA', red: 'RED LIGHT', section: 'AVERAGE SPEED', avg: 'AVERAGE', left: 'to the end', over: 'SLOW DOWN' },
+    sr: { fixed: 'RADAR', mobile: 'MOBILNI RADAR', red: 'SEMAFOR', section: 'PROSEČNA BRZINA', avg: 'PROSEK', left: 'do kraja', over: 'USPORI', to: 'DO', still: 'jos' },
+    en: { fixed: 'SPEED CAMERA', mobile: 'MOBILE CAMERA', red: 'RED LIGHT', section: 'AVERAGE SPEED', avg: 'AVERAGE', left: 'to the end', over: 'SLOW DOWN', to: 'TO', still: '' },
 };
 const C = { bg: [12, 15, 18, 228], bgOver: [96, 12, 10, 236], rim: [52, 60, 68, 255], rimOver: [255, 70, 58, 255],
     text: [236, 240, 244, 255], dim: [150, 160, 170, 255], red: [226, 32, 27, 255], white: [250, 250, 250, 255],
@@ -28,7 +28,7 @@ function distText(d) {
 
 function key(v, lang) {
     if (!v) return '';
-    return [lang, v.mode, v.kind, v.limit, v.over ? 1 : 0, v.mode === 'cam' ? distText(v.d) : Math.round(v.avg) + '|' + distText(v.remain)].join('|');
+    return [lang, v.mode, v.kind, v.limit, v.over ? 1 : 0, v.ref, v.to, v.mode === 'cam' ? distText(v.d) : Math.round(v.avg) + '|' + distText(v.remain)].join('|');
 }
 
 function sign(c, cx, cy, v) {
@@ -59,7 +59,21 @@ function draw(c, v, lang) {
     c.strokeRoundRect(1, 1, W - 2, H - 2, 23, 3, over ? C.rimOver : C.rim);
     sign(c, 78, 75, v);
     const x = 156;
-    if (v.mode === 'section') {
+    if (v.mode === 'road') {
+        // a motorway section, junction to junction: the road's shield (green, as Serbia's), where to, the average, the bar
+        // through the section
+        c.roundRect(x, 18, 50, 28, 6, [10, 122, 61, 255]);
+        c.strokeRoundRect(x, 18, 50, 28, 6, 2, C.white);
+        c.text(v.ref, x + 25, 40, 20, C.white, { font: 'bold', align: 'center', literal: true });
+        if (v.to) c.text(plain(w.to + ' ' + v.to).toUpperCase(), x + 60, 40, 22, over ? C.white : C.dim, { font: 'label', literal: true });
+        const a = String(Math.round(v.avg));
+        const aw = c.text(a, x, 104, 64, over ? C.barOver : C.text, { font: 'num', literal: true });
+        c.text('km/h', x + aw + 10, 104, 22, C.dim, { font: 'label', literal: true });
+        c.text(distText(v.remain), W - 26, 104, 22, C.dim, { font: 'label', align: 'right', literal: true });
+        const bw = W - x - 26, f = v.len > 0 ? Math.max(0, Math.min(1, 1 - v.remain / v.len)) : 0;
+        c.roundRect(x, 124, bw, 10, 5, C.track);
+        if (f > 0.01) c.roundRect(x, 124, Math.max(10, bw * f), 10, 5, over ? C.barOver : [34, 199, 184, 255]);
+    } else if (v.mode === 'section') {
         c.text(plain(w.section), x, 40, 22, C.dim, { font: 'label', literal: true });
         const a = String(Math.round(v.avg));
         const aw = c.text(a, x, 104, 64, over ? C.barOver : C.text, { font: 'num', literal: true });

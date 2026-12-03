@@ -24,7 +24,7 @@ const { Position } = require('./position');
 
 // (the user, Dec 3 2026: at the bottom of the cluster, not the top) bottom centre by default, over BMW's bottom strip
 const PLACES = { bottom: [740, 552], top: [740, 64], left: [110, 440], right: [1370, 440] };
-const FIX_STALE_MS = 3000, AROUND_MS = 30000, STATUS_MS = 2000, CAR_SPEED_STALE_MS = 2000, SCAN_DELAY_MS = 4000;
+const CAM_NEAR_M = 600, FIX_STALE_MS = 3000, AROUND_MS = 30000, STATUS_MS = 2000, CAR_SPEED_STALE_MS = 2000, SCAN_DELAY_MS = 4000;
 
 class Blitzer {
     constructor(ctx) {
@@ -84,7 +84,12 @@ class Blitzer {
 
     _fix(f) {
         if (Date.now() - this.aroundAt > AROUND_MS) { this.aroundAt = Date.now(); this.db.around(f.lat, f.lon); }
-        const v = this.alerts.update({ lat: f.lat, lon: f.lon, heading: f.heading, kmh: this._kmh(f), t: f.t }, this.db);
+        const fx = { lat: f.lat, lon: f.lon, heading: f.heading, kmh: this._kmh(f), t: f.t };
+        const a = this.alerts.update(fx, this.db);
+        // (the user, Dec 3 2026) on a motorway: the average from junction to junction, unless a camera or a marked section
+        // is close (CAM_NEAR_M)
+        const r = this.st.get('motorway') !== false ? this.db.roads.update(fx, this.st.get('tol')) : null;
+        const v = a && (a.mode !== 'cam' || a.d < CAM_NEAR_M || !r) ? a : r || a;
         if (v && (!this.view || this.view.key !== v.key)) {
             this.warned++;
             this.log.info('warning: ' + v.mode + ' ' + (v.kind || '') + ' ' + v.key + (v.limit ? ' limit ' + v.limit : '') + (v.d ? ' at ' + Math.round(v.d) + ' m' : ''));
@@ -109,6 +114,7 @@ class Blitzer {
     _status() {
         const f = this.pos.fix, fresh = f && Date.now() - f.t < FIX_STALE_MS, v = this.view, sc = this.pos.scanned;
         const now = !v ? (fresh ? 'No camera ahead' : 'Waiting for the position')
+            : v.mode === 'road' ? v.ref + (v.to ? ' to ' + v.to : '') + ': average ' + Math.round(v.avg) + ' km/h, ' + badge.distText(v.remain) + ' to go'
             : v.mode === 'section' ? 'Average-speed section: ' + Math.round(v.avg) + ' km/h' + (v.limit ? ' (limit ' + v.limit + ')' : '')
             : 'Camera ahead: ' + badge.distText(v.d) + (v.limit ? ', limit ' + v.limit : '');
         const pos = fresh ? 'Position: ' + (f.src === 'demo' ? 'demo drive' : 'from the car (' + f.src + ')') + ', ' + Math.round(this._kmh(f)) + ' km/h'

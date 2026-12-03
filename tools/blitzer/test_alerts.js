@@ -81,3 +81,29 @@ assert.strictEqual(sc.interfaces, 3);
 assert.deepStrictEqual(Array.from(new Set(sc.hits.map((h) => h.iface))).sort(), ['de.bmw.x.Nav', 'de.bmw.x.Positioning']);
 assert.strictEqual(pick({ a: { b: 5 } }, 'a.b'), 5);
 console.log('position scan: all good');
+
+// 7. motorway sections on the real A2 (the Serbian pack): Obrenovac -> Ub -> Lajkovac, reset at Ub, the average along the road
+const Roads = require(path.join(A, 'roads'));
+const rs = JSON.parse(require('fs').readFileSync(path.join(A, 'packs', 'rs.json'), 'utf8'));
+const rd = new Roads();
+(rs.roads || []).forEach((r) => rd.add(r));
+const A2 = rd.roads.find((r) => r.ref === 'A2' && r.j.findIndex((x) => x[1] === 'Ub') > r.j.findIndex((x) => x[1] === 'Obrenovac') && r.j.some((x) => x[1] === 'Obrenovac'));
+assert(A2, 'the A2 towards Ub is in the pack');
+const km = (n) => A2.km[A2.j.find((x) => x[1] === n)[0]];
+let tt = 0, lastV = null, sawUb = null, sawLaj = null;
+for (let s = km('Obrenovac') - 2000; s < km('Lajkovac') - 500; s += 25) {
+    const kmh = s < km('Ub') ? 140 : 110;
+    tt += 25 / (kmh / 3.6) * 1000;
+    const p = Roads.pointAt(A2, s);
+    const v = rd.update({ lat: p[0], lon: p[1], heading: p[2], kmh, t: tt }, 3);
+    assert(v && v.mode === 'road' && v.ref === 'A2', 'on the A2 at ' + Math.round(s));
+    if (v.to === 'Ub' && s > km('Obrenovac') + 3000) sawUb = v;
+    if (v.to === 'Lajkovac' && s > km('Ub') + 3000) sawLaj = v;
+    lastV = v;
+}
+assert(sawUb && Math.abs(sawUb.avg - 140) < 3 && sawUb.over && sawUb.limit, 'Obrenovac-Ub at 140: ' + (sawUb && sawUb.avg));
+assert(sawLaj && Math.abs(sawLaj.avg - 110) < 3 && !sawLaj.over && !sawLaj.joined, 'Ub-Lajkovac reset, 110: ' + (sawLaj && sawLaj.avg));
+// the other carriageway (heading the other way) is not matched as this one
+const p0 = Roads.pointAt(A2, km('Ub') + 4000), back = rd.match(p0[0], p0[1], (p0[2] + 180) % 360);
+assert(!back || rd.roads[back.r] !== A2, 'the other way is another carriageway');
+console.log('motorway sections: all good (' + rd.roads.length + ' carriageways; Obrenovac-Ub ' + Math.round(sawUb.len / 100) / 10 + ' km, limit ' + sawUb.limit + ')');

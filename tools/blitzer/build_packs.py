@@ -44,8 +44,8 @@ def query(cc):
             'out body;>;out body qt;')
 
 
-def fetch(cc):
-    body = urllib.parse.urlencode({'data': query(cc)}).encode()
+def fetch(cc, q=None):
+    body = urllib.parse.urlencode({'data': q or query(cc)}).encode()
     last = None
     for attempt in range(6):
         url = SERVERS[attempt % len(SERVERS)]
@@ -121,6 +121,118 @@ def build(cc, data):
     return cams, sections
 
 
+ROADS = {'rs'}     # countries whose motorways go in as junction-to-junction sections (Serbia measures them so)
+SIMPLIFY_M = 8     # a carriageway's points: the ones within this of the line through their neighbours are left out
+
+
+def roads_query(cc):
+    return ('[out:json][timeout:300];area["ISO3166-1"="%s"][admin_level=2]->.a;'
+            'way["highway"="motorway"]["ref"~"^[AА] ?[0-9]"](area.a)->.m;(.m;node(w.m)["highway"="motorway_junction"];);out body geom;' % cc.upper())
+
+
+def _dist(a, b):
+    import math
+    R, ra = 6371008.8, math.pi / 180
+    dla, dlo = (b[0] - a[0]) * ra, (b[1] - a[1]) * ra
+    h = math.sin(dla / 2) ** 2 + math.cos(a[0] * ra) * math.cos(b[0] * ra) * math.sin(dlo / 2) ** 2
+    return 2 * R * math.asin(min(1, math.sqrt(h)))
+
+
+def _off(p, a, b):
+    """metres from p to the segment a-b (flat, fine at these lengths)"""
+    import math
+    kx, ky = math.cos(a[0] * math.pi / 180) * 111320, 110540
+    bx, by, px, py = (b[1] - a[1]) * kx, (b[0] - a[0]) * ky, (p[1] - a[1]) * kx, (p[0] - a[0]) * ky
+    L2 = bx * bx + by * by
+    t = max(0, min(1, (px * bx + py * by) / L2)) if L2 else 0
+    return math.hypot(px - bx * t, py - by * t)
+
+
+CYR = dict(zip('АБВГДЂЕЖЗИЈКЛЉМНЊОПРСТЋУФХЦЧЏШабвгдђежзијклљмнњопрстћуфхцчџш',
+               ['A','B','V','G','D','Đ','E','Ž','Z','I','J','K','L','Lj','M','N','Nj','O','P','R','S','T','Ć','U','F','H','C','Č','Dž','Š',
+                'a','b','v','g','d','đ','e','ž','z','i','j','k','l','lj','m','n','nj','o','p','r','s','t','ć','u','f','h','c','č','dž','š']))
+
+
+def latin(s):
+    return ''.join(CYR.get(ch, ch) for ch in s or '')
+
+
+def junction_name(tg):
+    """a junction's name in Latin letters: name:sr-Latn, else name written over"""
+    return (tg.get('name:sr-Latn') or latin(tg.get('name', ''))).strip()
+
+
+def build_roads(data):
+    """Motorway carriageways, each one way, joined way to way by ref; junctions named; simplified.
+    -> [{ ref, pts, km, j: [[point index, name]], lim: [[point index, km/h]] }]"""
+    ways = [e for e in data['elements'] if e['type'] == 'way']
+    junc = {e['id']: e.get('tags', {}) for e in data['elements'] if e['type'] == 'node' and e.get('tags', {}).get('highway') == 'motorway_junction'}
+    # a ref in Cyrillic too (the A2 from Ljig to Preljina is "А2")
+    norm = lambda r: re.sub(r'\s+', '', (r or '').split(';')[0]).upper().replace('А', 'A')
+    segs = []
+    for w in ways:
+        t = w.get('tags', {})
+        ids, geom = list(w['nodes']), [(g['lat'], g['lon']) for g in w.get('geometry', [])]
+        if len(ids) != len(geom) or len(ids) < 2:
+            continue
+        if t.get('oneway') == '-1':
+            ids.reverse(); geom.reverse()
+        segs.append({'ref': norm(t.get('ref')), 'ids': ids, 'geom': geom, 'lim': num_kmh(t.get('maxspeed'))})
+    starts = {}
+    for i, s in enumerate(segs):
+        starts.setdefault((s['ref'], s['ids'][0]), []).append(i)
+    ends = {(s['ref'], s['ids'][-1]) for s in segs}
+    used, roads = set(), []
+    heads = [i for i, s in enumerate(segs) if (s['ref'], s['ids'][0]) not in ends] + list(range(len(segs)))
+    for h in heads:
+        if h in used:
+            continue
+        chain, i = [], h
+        while i is not None and i not in used:
+            used.add(i); chain.append(segs[i])
+            nxt = [k for k in starts.get((segs[i]['ref'], segs[i]['ids'][-1]), []) if k not in used]
+            i = nxt[0] if nxt else None
+        ids, pts, lims = [], [], []
+        for s in chain:
+            k0 = 1 if ids else 0
+            ids += s['ids'][k0:]; pts += s['geom'][k0:]; lims += [s['lim']] * (len(s['ids']) - k0)
+        if len(pts) < 2:
+            continue
+        # simplified, keeping the ends, the junctions and where the limit changes
+        keep = [0] + [k for k in range(1, len(pts) - 1) if ids[k] in junc or lims[k] != lims[k - 1]] + [len(pts) - 1]
+        keep = sorted(set(keep))
+        out = []
+        for a, b in zip(keep, keep[1:]):
+            out.append(a)
+            stack = [(a, b)]
+            mids = []
+            while stack:
+                x, y = stack.pop()
+                if y - x < 2:
+                    continue
+                k, d = max(((k, _off(pts[k], pts[x], pts[y])) for k in range(x + 1, y)), key=lambda z: z[1])
+                if d > SIMPLIFY_M:
+                    mids.append(k); stack += [(x, k), (k, y)]
+            out += sorted(mids)
+        out.append(len(pts) - 1)
+        km, acc = [0], 0.0
+        for a, b in zip(out, out[1:]):
+            acc += sum(_dist(pts[k], pts[k + 1]) for k in range(a, b)); km.append(int(round(acc)))
+        j, lim = [], []
+        for n, k in enumerate(out):
+            # a junction with a name is a section's end; the nameless ones (rest areas, mostly) are not
+            nm = junction_name(junc[ids[k]]) if ids[k] in junc else ''
+            if nm and 0 < n < len(out) - 1:
+                j.append([n, nm])
+            if lims[min(k, len(lims) - 1)] is not None and (not lim or lim[-1][1] != lims[k]):
+                lim.append([n, lims[k]])
+        if km[-1] < 2000:
+            continue      # a stub: a slip road piece or a bit across a border
+        roads.append({'ref': chain[0]['ref'], 'pts': [[round(pts[k][0], ROUND), round(pts[k][1], ROUND)] for k in out],
+                      'km': km, 'j': j, 'lim': lim})
+    return roads
+
+
 def add_extra(cc, cams, sections):
     """data/blitzer/<cc>_extra.json: { cams: [[lat, lon, limit, dir, kind, note]], sections: [[lat1, lon1, lat2, lon2, limit, note]] }"""
     f = os.path.join(EXTRA, cc + '_extra.json')
@@ -153,6 +265,15 @@ def main():
         pack = {'cc': cc, 'name': COUNTRIES.get(cc, cc), 'built': today,
                 'source': 'OpenStreetMap contributors, ODbL 1.0' + (' + Blitzer list' if nc or ns else ''),
                 'cams': cams, 'sections': sections}
+        if cc in ROADS:
+            # the motorways, junction to junction (apps/blitzer/roads.js); a failed query keeps the pack's roads
+            old = os.path.join(OUT, cc + '.json')
+            try:
+                pack['roads'] = build_roads(fetch(cc, roads_query(cc)))
+            except Exception as e:
+                print('  motorways FAILED, the ones there stay: %s' % e, flush=True)
+                pack['roads'] = json.load(open(old, encoding='utf-8')).get('roads', []) if os.path.exists(old) else []
+            print('  %d motorway carriageways, %d junctions' % (len(pack['roads']), sum(len(r['j']) for r in pack['roads'])), flush=True)
         with open(os.path.join(OUT, cc + '.json'), 'w', encoding='utf-8', newline='\n') as f:
             json.dump(pack, f, ensure_ascii=False, separators=(',', ':'))
         print('  %d cameras (%d with a limit, %d with a direction), %d average-speed sections; ours: +%d, +%d'

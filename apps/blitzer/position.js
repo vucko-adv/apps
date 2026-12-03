@@ -19,6 +19,7 @@ const fs = require('fs');
 const path = require('path');
 const EventEmitter = require('events');
 const geo = require('./geo');
+const Roads = require('./roads');
 
 const CATALOG = [process.env.BLITZER_CATALOG, '/etc/oap/someip/someip-interfaces.json'].filter(Boolean);
 const POS_WORDS = /latitude|longitude|wgs84|gnss|gps|geoposition|geo_position|coordinate/i;
@@ -148,8 +149,8 @@ class Position extends EventEmitter {
             const kmh = L.speed(d.s);
             d.s += kmh / 3.6 * dt;
             if (d.s > L.len) { d.leg = (d.leg + 1) % d.plan.length; d.s = 0; L = d.plan[d.leg]; this.anchor = null; }
-            const p = geo.move(L.a[0], L.a[1], L.h, d.s);
-            this.push({ lat: p[0], lon: p[1], heading: L.h, kmh, src: 'demo', t: now });
+            const p = L.at ? L.at(d.s) : geo.move(L.a[0], L.a[1], L.h, d.s);
+            this.push({ lat: p[0], lon: p[1], heading: L.at ? p[2] : L.h, kmh, src: 'demo', t: now });
         }, 100);
     }
 }
@@ -176,6 +177,12 @@ function demoPlan(db) {
     if (sec) {
         const a = geo.move(sec.lat, sec.lon, sec.dir + 180, 1000), lim = sec.limit || 100;
         legs.push({ a, h: sec.dir, len: 1000 + Math.min(sec.len, 8000) + 300, speed: (s) => (s < 1000 + sec.len / 2 ? lim + 12 : lim - 4) });
+    }
+    // the A2 from before Obrenovac past Ub: a motorway section junction to junction, the first half too fast
+    const A2 = (db.roads.roads || []).find((r) => r.ref === 'A2' && r.j.some((x) => x[1] === 'Obrenovac') && r.j.findIndex((x) => x[1] === 'Ub') > r.j.findIndex((x) => x[1] === 'Obrenovac'));
+    if (A2) {
+        const kmOf = (n) => A2.km[A2.j.find((x) => x[1] === n)[0]], s0 = kmOf('Obrenovac') - 1500, s1 = kmOf('Ub') + 1500, mid = (s0 + s1) / 2;
+        legs.push({ at: (s) => Roads.pointAt(A2, s0 + s), len: s1 - s0, speed: (s) => (s0 + s < mid ? 142 : 118) });
     }
     const city = all.find((c) => c.kind === 'fixed' && c.limit && c.limit <= 60 && c !== cam);
     if (city) toCam(city, 0);

@@ -10,6 +10,7 @@
  * A camera row in a pack: [lat, lon, limit|null, dir|null, kind]; a section: [lat1, lon1, lat2, lon2, limit|null].
  */
 const geo = require('./geo');
+const Roads = require('./roads');
 
 const CELL = 0.05;          // grid cell, degrees (about 5.5 x 3.7 km here)
 const MARGIN = 0.3;         // a pack is loaded when the car is this close to its box, degrees
@@ -21,6 +22,7 @@ class Cams {
         this.index = [];
         this.loaded = {};       // cc -> { cams, sections } counts
         this.grid = new Map();  // "i:j" -> [item]
+        this.roads = new Roads();   // the loaded packs' motorways, junction to junction (roads.js)
         const idx = store.json('index.json');
         if (Array.isArray(idx)) this.index = idx;
         else if (log) log.error('no camera index');
@@ -53,7 +55,8 @@ class Cams {
         (pack.cams || []).forEach((c, i) => this._put({ key: p.cc + 'c' + i, cc: p.cc, lat: c[0], lon: c[1], limit: c[2], dir: c[3], kind: c[4] || 'fixed' }));
         (pack.sections || []).forEach((s, i) => this._put({ key: p.cc + 's' + i, cc: p.cc, lat: s[0], lon: s[1], end: [s[2], s[3]], limit: s[4],
             dir: geo.bearing(s[0], s[1], s[2], s[3]), kind: 'section', len: geo.dist(s[0], s[1], s[2], s[3]) }));
-        this.loaded[p.cc] = { name: p.name, cams: (pack.cams || []).length, sections: (pack.sections || []).length };
+        (pack.roads || []).forEach((r) => this.roads.add(r));
+        this.loaded[p.cc] = { name: p.name, cams: (pack.cams || []).length, sections: (pack.sections || []).length, roads: (pack.roads || []).length };
         if (this.log) this.log.info('pack ' + p.cc + ' (' + p.name + ', ' + pack.built + '): ' + this.loaded[p.cc].cams + ' cameras, ' + this.loaded[p.cc].sections + ' sections');
     }
 
