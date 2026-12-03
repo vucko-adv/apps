@@ -976,7 +976,8 @@ class HudApp {
         this.needsIntake = /intake/.test(j);
         this.needsHv = /hvSoc/.test(j);
         this.needsFuel = /fuel/i.test(j);
-        this.needsRate = /consNow/.test(j);
+        // (0.82.1) the ECON bar too: without it Vintage's ECON never asked the engine unit for the fuel rate
+        this.needsRate = /consNow|econEco|econLoad/.test(j);
     }
     /** A sensor's value now, as its slot shows it ('--' without one). */
     sensorValue(sn) { return sn ? this._token(sn.tok) : '--'; }
@@ -2496,9 +2497,11 @@ class HudApp {
             if (!isNum(v) || v < 5) return 0;
             // x: -1 all green .. 0 the middle .. 1 all red
             let x = null;
-            const cd = this.cdata && this.cdata.consNow, rateLive = isNum(this.rateLph) && Date.now() - this.rateAt < RATE_STALE_MS;
+            // (0.82.1) only the engine unit's fuel rate: the car's own "consumption now" (ResetLogic) gives nothing usable
+            // (Dec 2 2026), and taken as it was, the bar sat still in the car ("doesn't work at all")
+            const rateLive = isNum(this.rateLph) && Date.now() - this.rateAt < RATE_STALE_MS;
             const avg = this._raw('consAvg');
-            if ((rateLive || (cd && cd.v !== null && cd.v !== undefined)) && isNum(avg) && avg > 0) {
+            if (rateLive && isNum(avg) && avg > 0) {
                 const c = this._raw('consNow');
                 if (isNum(c)) x = c <= avg ? -(avg - c) / avg : (c - avg) / ((ECON_FULL - 1) * avg);
             }
@@ -2950,6 +2953,30 @@ class HudApp {
     _holdTick(now) {
         const h = this.held, refs = this._layerRefs();
         const isShown = (r) => { const st = this.layerStates.get(r.key); return st && st.state === 'shown'; };
+        // (0.82.1, the user: on Corsa a ring picked in Customise showed over the old one for seconds, "as if broken") the
+        // same theme again: an old layer goes as soon as a new layer over it shows, or at once when nothing new comes there,
+        // instead of every old one waiting for the whole new layout (up to HOLD_MAX_MS) under the new layers
+        if (h.partial) {
+            const fresh = [], seen = {}, W = this.size[0], H = this.size[1];
+            this.widgets.forEach((x) => {
+                if (!x.ref || !x.c) return;
+                const k = x.ci + ':' + x.ref;
+                if (seen[k] || h.stay[k]) return;
+                seen[k] = true;
+                const r = x.sheet ? [x.sheet.x, x.sheet.y, x.sheet.w, x.sheet.h] : [x.w.x || 0, x.w.y || 0, x.w.w || W, x.w.h || H];
+                fresh.push({ r, shown: isShown({ key: k }) });
+            });
+            const over = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
+            h.old.refs = h.old.refs.filter((r) => {
+                const rect = h.rects[r.key];
+                if (!rect) return true;
+                const cov = fresh.filter((f) => over(f.r, rect));
+                if (cov.length && !cov.some((f) => f.shown)) return true;
+                this._guard('hold drop', () => r.c.drop(r.ref));
+                return false;
+            });
+            if (!h.old.refs.length) { this._holdEnd('every going layer replaced ' + (now - h.at) + ' ms after the change'); return; }
+        }
         const shown = refs.filter(isShown).length;
         const low = refs.length ? Math.min.apply(null, refs.map((r) => r.ci)) : 0;
         const base = refs.filter((r) => r.ci === low);
@@ -3420,7 +3447,11 @@ class HudApp {
             this.oldPending = null;
             this.log.info('holding "' + before + '" until "' + name + '" shows (' + old.refs.length + ' old layers, ' + mib(oldPx) + ' with the old)');
         } else if (partial) {
-            this.held = { old: Object.assign({}, old, { refs: old.refs.filter((r) => !stay[r.key]) }), at: Date.now() };
+            // (0.82.1) each going layer's rect, so it can go as soon as a new layer over it shows (_holdTick)
+            const rects = {};
+            old.sheets.forEach((s) => { if (s.ref) rects[s.ci + ':' + s.ref] = [s.x, s.y, s.w, s.h]; });
+            old.own.forEach((o) => { rects[o.ci + ':' + o.ref] = [o.w.x || 0, o.w.y || 0, o.w.w || this.size[0], o.w.h || this.size[1]]; });
+            this.held = { old: Object.assign({}, old, { refs: old.refs.filter((r) => !stay[r.key]) }), at: Date.now(), partial: true, rects, stay };
             this.oldPending = null;
         } else {
             // (0.75) the old assets after the new layers: a kept layer may still sample one until its new one is bound

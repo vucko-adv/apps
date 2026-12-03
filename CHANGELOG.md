@@ -4,6 +4,12 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 3 2026
 
+- **Zeiger 0.82.1:** fixes from the user's car test (Dec 3 2026).
+  - **The tint and the BC button could not be set.** 0.81.0 added their settings to app.json but not to the page, and the page lists only its own rows. So the tint stayed off and the BC button could not be turned off. New settings group **BMW's cluster**: tint colour, in SPORT or always, strength, outline, BC button (page.js GROUPS).
+  - **Vintage ECON stood still.** Its measures (econEco / econLoad) did not ask the engine unit for the fuel rate: `needsRate` looked only for consNow. So ECON used ResetLogic currentConsumption, which gives nothing usable in the car. Now the fuel rate is read for the ECON bar too, and only that is used. Without it, ECON falls back to the torque against its learned peak.
+  - **Corsa: the old ring stayed under the new one for seconds.** A Customise pick holds the going layers until the new ones show. Before, every one of them waited for the whole new layout, up to HOLD_MAX_MS (5 s). Now an old layer goes as soon as a new layer over its rect shows, or at once when nothing new comes there (hud.js _holdTick, `held.partial`).
+  - Vintage's TURBO bar is unchanged: it shows the boost as the car reads it, and a turbo engine builds little of it at part throttle.
+
 - **Blitzer 0.1.0** (new app, `apps/blitzer`): speed camera warnings on the cluster. The user asked for an app of our own like SpeedCam UA, with nothing taken from that repository; the code and the data pipeline are written from scratch.
   - **Data:** OpenStreetMap, through `tools/blitzer/build_packs.py`.
     - It takes speed-camera nodes and enforcement relations (maxspeed, average speed, red light). Packs for RS, BA, ME, MK, HR, SI, HU and BG. RO, GR, AL and AT are listed too, but Overpass timed out on them on Dec 3; Kosovo came back empty.

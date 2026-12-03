@@ -43,6 +43,14 @@ const GROUPS = [
         ['shiftX', 'Theme position', 'to the right of BMW\'s own cluster'],
         ['stripClear', 'Leave BMW\'s bottom strip clear', 'the theme stays as it is, cut above the strip'],
     ] },
+    // 0.82.1: 0.81.0's tint and BC button had no rows here (the page lists only these), so they could not be set
+    { name: "BMW's cluster", about: "While Zeiger is off, BMW's own cluster can be tinted. The BC button on the stalk changes Corsa's right ring.", rows: [
+        ['bmwTint', 'Tint', "a colour over BMW's own gauges, or off"],
+        ['bmwTintIn', 'Tint in', 'SPORT only, or every drive mode'],
+        ['bmwTintStrength', 'Tint strength', 'how strong the colour is'],
+        ['bmwTintOutline', 'Outline the tinted parts', 'white edges, for a photo to set them right'],
+        ['bcButton', 'BC button', "the stalk's BC button changes Corsa's right ring"],
+    ] },
     { name: 'Warnings', about: 'Over its limit, the value flashes red on the cluster; a tyre under its pressure turns orange. Not during the start animation.', rows: [
         ['warnOil', 'Oil temperature', 'flashes from', 'OIL', '#ffb23e'],
         ['warnCoolant', 'Coolant temperature', 'flashes from', 'H₂O', '#59c7ff'],
@@ -354,6 +362,7 @@ class Page {
         if (k === 'yellowFrom') return v > 0 ? num(v) + ' rpm' : 'Auto · ' + num(this.hud.setting('yellowLine'));
         if (k === 'shiftBefore') return v ? num(v) + ' rpm' : 'At the redline';
         if (k === 'tankLitres') return v + ' L';
+        if (k === 'bmwTintStrength') return v + ' %';
         if (k === 'timeZone') return tz.name(v);
         if (it.type === 'bool') return v ? 'On' : 'Off';
         return this.optLabel(k, v);
@@ -361,6 +370,7 @@ class Page {
     summary(g) {
         const on = (k) => this.get(k) === true;
         if (g.name === 'Cluster') return 'start animation ' + (on('startAnim') ? 'on' : 'off') + ' · position ' + this.valueText('shiftX') + ' · strip ' + (on('stripClear') ? 'clear' : 'covered');
+        if (g.name === "BMW's cluster") return 'tint ' + (this.get('bmwTint') && this.get('bmwTint') !== 'off' ? this.valueText('bmwTint').toLowerCase() + ' ' + this.valueText('bmwTintStrength') + (this.get('bmwTintIn') === 'always' ? '' : ' in SPORT') : 'off') + ' · BC button ' + (this.get('bcButton') === false ? 'off' : 'on');
         if (g.name === 'Warnings') {
             const s = [['warnOil', 'oil'], ['warnCoolant', 'coolant'], ['warnBoost', 'boost'], ['warnTyre', 'tyres']].filter((x) => this.get(x[0])).map((x) => x[1] + ' ' + this.valueText(x[0]));
             return s.length ? s.join(' · ') : 'all off';
