@@ -4,6 +4,11 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 4 2026
 
+- **Blitzer 0.6.1:** the cluster's warning still stuck, went and came back (the user: "better now, but it still glitches on the cluster, while the app on the centre screen is fine").
+  - **Why:** each time a warning went, even for one fix, the layer was hidden (`visible: 0`). With no visible layer the renderer lets the panel go after its 3 s linger, and the next warning has to ask the KOMBI for the panel again (fetch and map), which takes seconds and can stall. The page never has to do that, so it stayed right.
+  - **Now:** a warning goes by `opacity: 0`; the layer stays visible, so the panel stays mapped (empty and transparent) and the next warning shows at once. The layer is hidden and the panel let go only after 2 minutes with no warning. A warning that drops out for a moment waits 1.5 s before it goes (at once when the GPS is gone, the demo jumps or warnings are turned off).
+  - The renderer's target events (shown, waiting, parked...) go to the log, so a car log shows the panel's state.
+
 - **Blitzer 0.6.0** (0.5.0 was never pushed, its fixes are in here): after comparing with SpeedCam and a code review (the user: "look at the app we started from again, check everything").
   - **Sound** (new `sound.js`, our own code; the interface facts as other MGU apps found them): the audio manager (GENIVI CommandControl) connects the app source OAPGenericOverlay (1048, over the music) or OAPGenericInterrupt (1047, the music stops) to MediaSink_Front (1024), BMW's MediaPlayer instance for that source plays a WAV made in the app (`playFile`), then it disconnects. A chime when a camera or a marked section comes (not a motorway's junction to junction), an alarm once a warning is over the limit. Our open connection is noted in the data folder, so a crash does not leave the music ducked. Settings `sound`, `alarm`, `volume`; Settings › Sound with a sound test and the audio state. Not tried in a car.
   - **Test warning** (Settings › Demo): 14 s on the cluster, a 50 camera from 800 m, over then under the limit, with the sound.
