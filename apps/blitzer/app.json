@@ -1,9 +1,9 @@
 {
   "id": "blitzer",
   "title": "Blitzer",
-  "description": "Blitzer is in beta: speed camera warnings on the BMW instrument cluster. Fixed cameras, red-light cameras and average-speed sections for Serbia and its neighbours, from OpenStreetMap (ODbL, (c) OpenStreetMap contributors) and our own list. It needs the car's GPS position, which this first version is still looking for. A hobby project, not made by or connected with BMW; it does not replace watching the road and the signs.",
-  "whatsNew": "A new page, in the look of Zeiger: Drive shows the warning as the cluster shows it, your speed, the limit ahead and whether the GPS works; Cameras shows the countries and every kind of warning; Settings in groups. Fixed: 0.3.0 closed itself two seconds after it opened.",
-  "version": "0.4.0",
+  "description": "Blitzer is in beta: speed camera warnings on the BMW instrument cluster. Fixed cameras, red-light cameras and average-speed sections for Serbia and its neighbours, from OpenStreetMap (ODbL, (c) OpenStreetMap contributors) and our own list. With a chime and an alarm from the car's speakers. A hobby project, not made by or connected with BMW; it does not replace watching the road and the signs.",
+  "whatsNew": "A sound with the warning: a chime from the car's speakers when a camera comes, an alarm when you are over its limit (Settings, Sound: over the music or the music stops, volume, a sound test). A Test warning button: 14 seconds on the cluster, parked too. Steadier warnings: the GPS no longer jumps between two sources, a camera is not lost in a bend or a GPS jolt just before it, the camera for the other side of the road stays quiet after you pass yours, and a camera in a street beside yours no longer warns. In a tunnel the distance counts down on its own. The demo drive no longer mixes with the car's own GPS. North Macedonia does not allow camera warnings: there they are off unless you turn them on, at your own risk.",
+  "version": "0.6.0",
   "vendor": "custom",
   "loggingId": "OABL",
   "maxDiskUsage": 16777216,
@@ -14,6 +14,16 @@
   "signals": {
     "de.bmw.infotainment.vehicle.Vehicle2": {
       "statusCarSpeed2": "rs"
+    },
+    "org.genivi.am.commandinterface.CommandControl": {
+      "_optional": "the warning sound (sound.js): an app's audio source to the speakers",
+      "_instances": "1",
+      "_methods": ["getListMainConnections", "connect", "disconnect"]
+    },
+    "de.bmw.infotainment.entertainment.mediaplayer.MediaPlayer": {
+      "_optional": "the warning sound (sound.js): BMW's media player for apps",
+      "_instances": ["OapGenericOverlay", "OapGenericInterrupt"],
+      "_methods": ["playFile"]
     }
   },
   "screens": [
@@ -27,7 +37,11 @@
     {"key": "motorway", "label": "Motorways: the average from junction to junction", "type": "bool", "default": true},
     {"key": "red", "label": "Red-light cameras", "type": "bool", "default": true},
     {"key": "mobile", "label": "Places with mobile cameras", "type": "bool", "default": false},
+    {"key": "banned", "label": "Countries where warnings are not allowed (North Macedonia): warn there too, at my own risk", "type": "bool", "default": false},
     {"key": "useDir", "label": "Only cameras for my side of the road", "type": "bool", "default": true},
+    {"key": "sound", "label": "Warning sound", "type": "choice", "default": "overlay", "options": [["overlay", "Over the music"], ["interrupt", "Music stops"], ["off", "Off"]]},
+    {"key": "alarm", "label": "Alarm when over the limit", "type": "bool", "default": true},
+    {"key": "volume", "label": "Sound volume", "type": "number", "unit": "%", "default": 70, "steps": [30, 50, 70, 85, 100]},
     {"key": "posDemo", "label": "Demo drive (no car needed)", "type": "bool", "default": false},
     {"key": "demo", "label": "Demo speed", "type": "choice", "default": "auto", "options": [["auto", "Until the car answers"], ["on", "On"], ["off", "Off"]]}
   ],

@@ -27,7 +27,8 @@ const plain = (s) => String(s).replace(/[ČĆ]/g, 'C').replace(/[čć]/g, 'c').r
 const alpha = (c, a) => [c[0], c[1], c[2], Math.round(c[3] * a)];
 
 function distText(d) {
-    return d < 1000 ? Math.max(0, Math.round(d / 10) * 10) + ' m' : (Math.round(d / 100) / 10).toFixed(1) + ' km';
+    // (0.5.0) 50 m steps: every step is a new picture for the cluster
+    return d < 1000 ? Math.max(0, Math.round(d / 50) * 50) + ' m' : (Math.round(d / 100) / 10).toFixed(1) + ' km';
 }
 /** the number and its unit apart, for the big readout */
 function distParts(d) { const s = distText(d).split(' '); return [s[0], s[1]]; }
@@ -35,9 +36,16 @@ function distParts(d) { const s = distText(d).split(' '); return [s[0], s[1]]; }
 function key(v, lang) {
     if (!v) return '';
     const over = v.over && v.mode === 'cam' && v.limit ? Math.round(v.kmh - v.limit) : 0;
-    return [lang, v.mode, v.kind, v.limit, v.over ? 1 : 0, over, v.ref, v.to,
-        v.mode === 'cam' ? distText(v.d) : Math.round(v.avg) + '|' + distText(v.remain) + '|' + Math.round(40 * frac(v))].join('|');
+    return ident(v, lang) + '|' + [over,
+        v.mode === 'cam' ? distText(v.d) : Math.round(v.avg) + '|' + distText(v.remain) + '|' + Math.round(20 * frac(v))].join('|');
 }
+
+/** (0.5.0) what the warning is, without its numbers: while it stays, only LIVE (the number, the chip, the bar) changes */
+function ident(v, lang) {
+    return v ? [lang, v.key, v.mode, v.kind, v.limit, v.over ? 1 : 0, v.ref, v.to].join('|') : '';
+}
+/** the part of the picture the numbers and the bar are in: x, y, w, h */
+const LIVE = { x: X - 10, y: 48, w: W - 20 - (X - 10), h: 76 };
 
 /** the bar: a camera's empties toward it (full at 1 km), a section's fills to its end */
 function frac(v) {
@@ -149,4 +157,4 @@ function accent(v) {
     return '#' + c.slice(0, 3).map((x) => ('0' + x.toString(16)).slice(-2)).join('');
 }
 
-module.exports = { draw, key, W, H, distText, plain, accent };
+module.exports = { draw, key, ident, LIVE, W, H, distText, plain, accent };

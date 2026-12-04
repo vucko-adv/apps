@@ -107,3 +107,46 @@ assert(sawLaj && Math.abs(sawLaj.avg - 110) < 3 && !sawLaj.over && !sawLaj.joine
 const p0 = Roads.pointAt(A2, km('Ub') + 4000), back = rd.match(p0[0], p0[1], (p0[2] + 180) % 360);
 assert(!back || rd.roads[back.r] !== A2, 'the other way is another carriageway');
 console.log('motorway sections: all good (' + rd.roads.length + ' carriageways; Obrenovac-Ub ' + Math.round(sawUb.len / 100) / 10 + ' km, limit ' + sawUb.limit + ')');
+
+// 8. (0.5.1) a heading spike close to a camera holds it, never passes it; a parallel street's camera is not ahead; the
+// other carriageway's camera (no direction) right beside a passed one stays quiet; a banned country only when allowed
+{
+    const C1 = [44.30, 20.40], E = (m, side) => geo.move(...geo.move(C1[0], C1[1], 90, m), 0, side || 0);
+    const pk2 = {
+        'index.json': [{ cc: 'yy', name: 'T2', built: 'x', cams: 3, sections: 0, box: [44.2, 20.3, 44.4, 20.6] },
+            { cc: 'zz', name: 'T3', built: 'x', cams: 1, sections: 0, box: [44.2, 20.6, 44.4, 20.8], legal: 'banned' }],
+        'yy.json': { cams: [[...E(1500), 60, null, 'fixed'], [...E(1520, 25), 60, null, 'fixed'], [...E(3000, 220), 50, null, 'fixed']], sections: [] },
+        'zz.json': { cams: [[...E(5000), 70, null, 'fixed']], sections: [] },
+    };
+    const db2 = new Cams({ json: (n) => pk2[n] || {} }, null);
+    db2.around(44.3, 20.45); db2.around(44.3, 20.7);
+    const run = (opts, spikeAt) => {
+        const a = new Alerts(() => opts), out = [];
+        let t = 0;
+        for (let s = 0; s <= 5300; s += 10) {
+            const p = E(s);
+            t += 10 / (70 / 3.6) * 1000;
+            const heading = spikeAt && Math.abs(s - spikeAt) < 5 ? 150 : 90;
+            out.push({ s, v: a.update({ lat: p[0], lon: p[1], heading, kmh: 70, t }, db2) });
+        }
+        return out;
+    };
+    let o = run({}, 1420);
+    assert(o.filter((x) => x.s > 1300 && x.s < 1490).every((x) => x.v && x.v.key === 'yyc0'), 'held through the spike 80 m before');
+    assert(!o.some((x) => x.s > 1500 && x.v && x.v.key === 'yyc1'), 'the other carriageway\'s camera stays quiet');
+    assert(!o.some((x) => x.v && x.v.key === 'yyc2'), 'a camera 220 m to the side is not ahead');
+    assert(!o.some((x) => x.v && x.v.key === 'zzc0'), 'banned: quiet');
+    o = run({ banned: true });
+    assert(o.some((x) => x.v && x.v.key === 'zzc0'), 'banned, allowed: warns');
+    // slowing down before a camera: the look-ahead shrinks, the warning stays
+    const a = new Alerts(() => ({})), seen = [];
+    let t = 0;
+    for (let s = 0; s <= 1500; s += 10) {
+        const p = E(s), kmh = s < 1000 ? 60 : 40;
+        t += 10 / (kmh / 3.6) * 1000;
+        seen.push({ s, v: a.update({ lat: p[0], lon: p[1], heading: 90, kmh, t }, db2) });
+    }
+    const on = seen.filter((x) => x.v && x.v.key === 'yyc0').map((x) => x.s);
+    assert(on.length && on[on.length - 1] - on[0] === (on.length - 1) * 10, 'no gap while slowing: ' + on[0] + '-' + on[on.length - 1]);
+    console.log('0.5.1 cases: all good');
+}

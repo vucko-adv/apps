@@ -2,11 +2,11 @@
 
 Speed camera warnings on the BMW iDrive 7 instrument cluster: fixed cameras, red-light cameras and average-speed sections, for Serbia and its neighbours. The warning is drawn through cluster-render over BMW's own gauges, or over a Zeiger theme.
 
-**Status: 0.4.0, the car's position to be tried in a car.** The camera data, the warning logic and the cluster picture work on the bench. The car's GPS position comes from sources the Store finds on the car itself when it builds the app (see "The position" below); which of them works is still to be seen in a car.
+**Status: 0.6.0, the car's position to be tried in a car.** The camera data, the warning logic and the cluster picture work on the bench. The car's GPS position comes from sources the Store finds on the car itself when it builds the app (see "The position" below); which of them works is still to be seen in a car.
 
 ## What it shows
 
-A capsule, 560 x 132 px, in the look the user picked on Dec 3 2026 (`cluster-design/blitzer/warnings`: make.js and its SVGs, drawn the same in badge.js), at the bottom centre of the cluster (or at the top, on the left or on the right: a setting):
+A capsule, 560 x 132 px (a new warning drawn at once; while it stays, only its numbers and bar, at most once a second, the distance in 50 m steps: the cluster fell behind with more), in the look the user picked on Dec 3 2026 (`cluster-design/blitzer/warnings`: make.js and its SVGs, drawn the same in badge.js), at the bottom centre of the cluster (or at the top, on the left or on the right: a setting):
 
 - **A camera ahead:** the limit as a road sign, the distance, and a bar that empties toward the camera. A red-light camera shows a traffic light, a camera with no known limit shows a camera. The badge turns red, "USPORI", when the car is over the limit plus the tolerance (setting, 3 km/h by default).
 - **An average-speed section:** the average so far, from the distance driven over the time, and the distance to the end. Red when the average is over the limit.
@@ -17,6 +17,10 @@ A capsule, 560 x 132 px, in the look the user picked on Dec 3 2026 (`cluster-des
 **When it warns:**
 - About 30 seconds ahead (400 m at the least, 1.5 km at the most).
 - Only for a camera ahead of the car, within 22° of its heading, wider when close.
+- On a motorway carriageway, only for a camera within 30 m of a carriageway going the car's way (0.5.0, 0.6.0): the cone ahead is some 600 m wide at 1.5 km, and took in a town's 50 beside the motorway. Elsewhere, a camera over 250 m ahead only within 80 m of the line ahead.
+- A camera is passed when it is behind the car, further again, or reached; a camera with no direction right beside it (the other carriageway's) goes quiet with it.
+- Not in a country where camera warnings are not allowed (North Macedonia), unless the setting says so (at your own risk).
+- **Sound** (0.6.0, sound.js): a chime from the car's speakers when a camera or a section comes, an alarm once over the limit, over the music (OAPGenericOverlay) or with the music stopped (OAPGenericInterrupt), through BMW's media player.
 - Only for a camera on your side of the road, when its direction is known (a setting).
 - Not again for a camera already passed, for 3 minutes.
 - **Settings for the camera kinds:** red-light cameras can be turned off. Places with mobile cameras are off by default.
@@ -59,6 +63,7 @@ Which SOME/IP field carries the car's own position on iDrive 7 is not documented
 | `cams.js` | the packs near the car, the grid |
 | `alerts.js` | which camera to warn about; the section average |
 | `badge.js` | the picture |
+| `sound.js` | the chime and the alarm through the car's audio |
 | `geo.js` | distance, heading, a point along a heading |
 | `../../tools/blitzer/test_alerts.js` | made-up drives through every case: `node tools/blitzer/test_alerts.js` |
 

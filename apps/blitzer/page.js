@@ -44,9 +44,18 @@ const GROUPS = [
         ['red', 'Red-light cameras', 'at traffic lights'],
         ['mobile', 'Mobile camera spots', 'places where the police often stand'],
         ['useDir', 'Only my side of the road', 'cameras facing the other way stay quiet'],
+        ['banned', 'Where not allowed: warn anyway', 'North Macedonia forbids it · at your own risk'],
+    ] },
+    // (0.6.0) the sound through the car's speakers (sound.js)
+    { name: 'Sound', about: 'A chime from the car\'s speakers when a camera comes, an alarm when you are over its limit.', rows: [
+        ['sound', 'Warning sound', 'over the music, as a navigation prompt'],
+        ['alarm', 'Alarm over the limit', 'three quick notes, once a warning'],
+        ['volume', 'Volume', 'of the chime and the alarm'],
+        ['_soundTest', 'Sound test', (p) => p.app.sound.lines()[0], 'soundTest'],
     ] },
     { name: 'GPS', about: 'Where the car is comes from the car\'s own navigation. The Store looked for it when it installed Blitzer.', rows: [], gps: true },
-    { name: 'Demo', about: 'Try Blitzer without driving: a made-up drive past real Serbian cameras and the A2.', rows: [
+    { name: 'Demo', about: 'Try Blitzer without driving: a test warning, or a made-up drive past real Serbian cameras and the A2.', rows: [
+        ['_test', 'Test warning', '14 s on the cluster with the sound, parked too', 'test'],
         ['posDemo', 'Demo drive', 'warnings on the cluster as on a real drive'],
         ['demo', 'Demo speed', 'made-up speed while the car sends none'],
     ] },
@@ -111,6 +120,8 @@ class Page {
         const it = this.item(k);
         if (k === 'tol') return v ? '+' + v + ' km/h' : 'At the limit';
         if (k === 'demo') return { auto: 'Auto', on: 'On', off: 'Off' }[v] || String(v);
+        if (k === 'volume') return v + ' %';
+        if (k === 'sound') return { overlay: 'Over music', interrupt: 'Music stops', off: 'Off' }[v] || String(v);
         if (it.type === 'bool') return v ? 'On' : 'Off';
         const o = (it.options || []).find((x) => x[0] === v);
         return o ? o[1] : String(v);
@@ -123,6 +134,7 @@ class Page {
             return 'speed cameras' + (s.length ? ', ' + s.join(', ') : '');
         }
         if (g.name === 'GPS') return this.gps().line;
+        if (g.name === 'Sound') return this.get('sound') === 'off' ? 'off' : (this.get('sound') === 'interrupt' ? 'music stops' : 'over the music') + ' · ' + this.valueText('volume') + (this.get('alarm') !== false ? ' · alarm' : '');
         if (g.name === 'Demo') return 'demo drive ' + (this.get('posDemo') ? 'on' : 'off');
         return 'version ' + ((this.ctx.spec && this.ctx.spec.version) || '?') + ' · credits';
     }
@@ -263,7 +275,8 @@ class Page {
             cv.text(p.cc.toUpperCase(), x + 52, y + 51, 24, on ? '#111111' : C.soft, { font: B, align: 'center', literal: true });
             cv.text(fit(cv, COUNTRY[p.cc] || badge.plain(p.name), 24, cw - 124, B), x + 100, y + 50, 24, C.text, { font: B, literal: true });
             cv.text(num(p.cams) + ' cameras' + (p.sections ? ' · ' + p.sections + (p.sections === 1 ? ' section' : ' sections') : ''), x + 20, y + ch - 44, 20, C.soft, { font: M, literal: true });
-            cv.text((on ? 'near the car · ' : '') + 'data of ' + dateText(p.built), x + 20, y + ch - 18, 17, on ? C.accSoft : C.dim, { font: M, literal: true });
+            const banned = p.legal === 'banned';
+            cv.text(banned ? (this.get('banned') === true ? 'NOT ALLOWED · ON AT YOUR RISK' : 'NOT ALLOWED THERE · OFF') : (on ? 'near the car · ' : '') + 'data of ' + dateText(p.built), x + 20, y + ch - 18, 17, banned ? C.warn : on ? C.accSoft : C.dim, { font: banned ? B : M, literal: true });
         });
         // the kinds of warning, as on the cluster
         const sy = bottom - 12 - sampleH;
@@ -335,9 +348,19 @@ class Page {
     }
 
     row(cv, x, y, w, h, row) {
-        const [k, label, sub] = row, it = this.item(k), mid = y + h / 2;
+        const k = row[0], label = row[1], sub = typeof row[2] === 'function' ? row[2](this) : row[2], mid = y + h / 2;
         cv.fillRect(x, y, w, 1, C.faint);
         cv.text(label, x, sub ? mid + 1 : mid + 9, 25, C.text, { font: B, literal: true });
+        if (row[3]) {
+            // (0.6.0) a button: the app's method row[3]
+            if (sub) cv.text(fit(cv, sub, 17, w - 260, M), x, mid + 25, 17, C.dim, { font: M, literal: true });
+            const bw = 200, bh = Math.min(54, h - 16), bx = x + w - bw, by = mid - bh / 2, busy = row[3] === 'test' && !!this.app.testTimer;
+            cv.roundRect(bx, by, bw, bh, bh / 2, busy ? A(C.acc, 0.25) : C.acc);
+            cv.text(busy ? 'RUNNING' : 'PLAY', bx + bw / 2, mid + 8, 22, busy ? C.accSoft : '#111111', { font: B, align: 'center', spacing: 1.5, literal: true });
+            cv.target(bx, by, bw, bh, () => { if (row[3] === 'soundTest') this.app.soundTest(); else this.app[row[3]](); this.kick(); }, 'act:' + k, bh / 2);
+            return;
+        }
+        const it = this.item(k);
         if (sub) cv.text(fit(cv, sub, 17, w - 420, M), x, mid + 25, 17, C.dim, { font: M, literal: true });
         if (it.type === 'bool') {
             toggle(cv, x + w - 76, mid - 20, this.get(k) === true, 76, 40);

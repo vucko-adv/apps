@@ -32,6 +32,10 @@ COUNTRIES = {
     'al': 'Albanija', 'at': 'Austrija',
 }
 ROUND = 5          # 5 decimals: about 1 m
+# (Blitzer 0.5.1) where warnings of speed cameras are not allowed: the index marks them "legal": "banned" and the app
+# stays quiet there unless the setting "banned" (warn there too, at your own risk) is on. North Macedonia: such
+# services are not permitted (TomTom offers none there)
+BANNED = {'mk'}
 
 
 def query(cc):
@@ -287,8 +291,11 @@ def main():
             pts = [(c[0], c[1]) for c in p['cams']] + [(s[0], s[1]) for s in p['sections']] + [(s[2], s[3]) for s in p['sections']]
             if not pts:
                 continue
-            idx.append({'cc': p['cc'], 'name': p['name'], 'built': p['built'], 'cams': len(p['cams']), 'sections': len(p['sections']),
-                        'box': [min(a for a, b in pts), min(b for a, b in pts), max(a for a, b in pts), max(b for a, b in pts)]})
+            e = {'cc': p['cc'], 'name': p['name'], 'built': p['built'], 'cams': len(p['cams']), 'sections': len(p['sections']),
+                 'box': [min(a for a, b in pts), min(b for a, b in pts), max(a for a, b in pts), max(b for a, b in pts)]}
+            if p['cc'] in BANNED:
+                e['legal'] = 'banned'
+            idx.append(e)
     with open(os.path.join(OUT, 'index.json'), 'w', encoding='utf-8', newline='\n') as f:
         json.dump(idx, f, ensure_ascii=False, indent=1)
     print('index: %d packs' % len(idx))

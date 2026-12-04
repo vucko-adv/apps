@@ -7,6 +7,7 @@
  *   db.near(lat, lon, m)       cameras and average-speed section starts within m metres, nearest first:
  *                              [{ key, lat, lon, limit, dir, kind, d, cc }]; a section's start has kind "section"
  *                              and end: [lat, lon]
+ * A pack's index entry may say "legal": "banned" (0.5.1): its items carry legal, alerts.js skips them unless allowed.
  * A camera row in a pack: [lat, lon, limit|null, dir|null, kind]; a section: [lat1, lon1, lat2, lon2, limit|null].
  */
 const geo = require('./geo');
@@ -52,8 +53,9 @@ class Cams {
             this.loaded[p.cc] = { name: p.name, cams: 0, sections: 0 };
             return;
         }
-        (pack.cams || []).forEach((c, i) => this._put({ key: p.cc + 'c' + i, cc: p.cc, lat: c[0], lon: c[1], limit: c[2], dir: c[3], kind: c[4] || 'fixed' }));
-        (pack.sections || []).forEach((s, i) => this._put({ key: p.cc + 's' + i, cc: p.cc, lat: s[0], lon: s[1], end: [s[2], s[3]], limit: s[4],
+        const legal = p.legal || 'ok';
+        (pack.cams || []).forEach((c, i) => this._put({ key: p.cc + 'c' + i, cc: p.cc, legal, lat: c[0], lon: c[1], limit: c[2], dir: c[3], kind: c[4] || 'fixed' }));
+        (pack.sections || []).forEach((s, i) => this._put({ key: p.cc + 's' + i, cc: p.cc, legal, lat: s[0], lon: s[1], end: [s[2], s[3]], limit: s[4],
             dir: geo.bearing(s[0], s[1], s[2], s[3]), kind: 'section', len: geo.dist(s[0], s[1], s[2], s[3]) }));
         (pack.roads || []).forEach((r) => this.roads.add(r));
         this.loaded[p.cc] = { name: p.name, cams: (pack.cams || []).length, sections: (pack.sections || []).length, roads: (pack.roads || []).length };

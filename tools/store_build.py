@@ -23,7 +23,7 @@ KEEP = 6
 LAT = re.compile(r'^(lat|latitude|wgs84lat\w*|latitude\w*|\w*latitude)$', re.I)
 LON = re.compile(r'^(lon|lng|long|longitude|wgs84lon\w*|longitude\w*|\w*longitude)$', re.I)
 # words that say "where the car is" and words that say "some other place"
-CAR = re.compile(r'position|location|gnss|gps|wgs84|ccp|current|vehicle|ownpos|carpos|ego|matched|geo', re.I)
+CAR = re.compile(r'position|location|gnss|gps|wgs84|ccp|current|vehicle|ownpos|carpos|matched|geo(?!fence)', re.I)
 OTHER = re.compile(r'dest|poi|route|guid|waypoint|stopover|address|search|favou?r|home|work|histor|last|previous|'
                    r'tile|traffic|weather|charg|parking|contact|photo|picture|camera|hazard|incident|warn|share|'
                    r'target|import|export|request|calendar|message|sms|geofence|map(?!match)', re.I)
@@ -113,7 +113,7 @@ def scan(db):
                 text = ' '.join((iface.split('.')[-1], name, p))
                 score = 0
                 score += 30 if CAR.search(text) else 0
-                score += 20 if re.search(r'current|ccp|ownpos|carpos|vehicleposition|matched|ego', text, re.I) else 0
+                score += 20 if re.search(r'current|ccp|ownpos|carpos|vehicleposition|matched', text, re.I) else 0
                 score += 10 if re.search(r'navi|position|gnss|location', iface, re.I) else 0
                 score -= 100 if OTHER.search(name) or OTHER.search(p) else 0
                 score -= 60 if '[]' in p else 0

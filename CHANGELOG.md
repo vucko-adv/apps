@@ -2,7 +2,25 @@
 
 Newest first. Dates are when the build was pushed.
 
-## Dec 3 2026
+## Dec 4 2026
+
+- **Blitzer 0.6.0** (0.5.0 was never pushed, its fixes are in here): after comparing with SpeedCam and a code review (the user: "look at the app we started from again, check everything").
+  - **Sound** (new `sound.js`, our own code; the interface facts as other MGU apps found them): the audio manager (GENIVI CommandControl) connects the app source OAPGenericOverlay (1048, over the music) or OAPGenericInterrupt (1047, the music stops) to MediaSink_Front (1024), BMW's MediaPlayer instance for that source plays a WAV made in the app (`playFile`), then it disconnects. A chime when a camera or a marked section comes (not a motorway's junction to junction), an alarm once a warning is over the limit. Our open connection is noted in the data folder, so a crash does not leave the music ducked. Settings `sound`, `alarm`, `volume`; Settings › Sound with a sound test and the audio state. Not tried in a car.
+  - **Test warning** (Settings › Demo): 14 s on the cluster, a 50 camera from 800 m, over then under the limit, with the sound.
+  - **North Macedonia** (and any pack marked `"legal": "banned"`, build_packs.py `BANNED`): no warnings unless `banned` is on ("at your own risk"). The Cameras tab says so on the card.
+  - **GPS source kept** (position.js `_best`): the source in use stays while it is fresh and moving; before, two moving sources took turns, each turn a sideways jump of the heading. The heading anchor starts again on a switch.
+  - **Passing** (alerts.js): a camera is passed only behind the car (over 100° off the heading), further again, or reached while the next comes up; one that drops out for a moment is held 2.5 s. Before, a single odd fix within 150 m passed it for 3 minutes. A camera with no direction within 80 m of one passed (the other carriageway's) is passed with it.
+  - **Sideways**: off a motorway, a camera over 250 m ahead counts only within 80 m of the line ahead (the 22° cone is 600 m wide at 1.5 km). On a motorway: within 30 m of any carriageway going the car's way (0.5.0 checked only the one matched, and the motorway is 17 pieces), the motorway remembered 6 s when a fix misses it.
+  - **No fix** (a tunnel): after 3 s the distance counts down at the last speed, the warning goes at 0 or after 6 s.
+  - **Demo drive**: the car's own fixes no longer mix in while it is on (in the car they made it jump between the demo road and the real place); each new leg starts clean (passed cameras, the motorway section); the legs are shorter (the loop took over 11 minutes, minutes without a warning; now about 6): to a camera from about 34 s before it, a section 3 km of it, the A2 6 km through the Ub junction instead of 29 km.
+  - **Slowing down before a camera** no longer makes its warning go and come back: the look-ahead shrinks with the speed, but the camera warned about stays until passed (seen on the bench: the same camera at 476 m, then again at 399 m).
+  - Chimes at least 20 s apart: in a section, its own cameras and the section take turns on the cluster (4 changes in 7 s on the bench).
+  - store_build.py: "ego" no longer scores inside "category".
+  - Tests: tools/blitzer/test_alerts.js "0.5.1 cases".
+
+- **Blitzer 0.5.0** (not pushed, in 0.6.0): fixes from the first drive (the user: on the cluster the warning sticks, disappears and comes back, shows the wrong one, while the page is right; a 50 in the middle of the motorway with no camera there).
+  - **The cluster:** every 10 m of distance was a new 560x132 picture (296 KB), several a second at motorway speed, more than cluster-render uploads to the cluster smoothly, so the cluster ran behind the page; and the layer was shown before its new picture was in. Now: the distance in 50 m steps (the section bar in 20); a new warning at once, but its numbers at most once a second and only their part of the picture (`badge.LIVE`, about 120 KB); a warning shown again waits 300 ms for its picture; it goes after 6 s without a fix (was 3), so a late GPS fix no longer blinks it.
+  - **The motorway 50:** a camera counted when it was within 22° of the heading and up to 1.5 km ahead, a cone some 600 m wide, so a town's 50 camera beside the motorway came in. On a motorway carriageway (roads.js `match`), a camera now counts only within 30 m of that carriageway (`roads.distTo`, alerts.js `update(fix, db, keep)`). Checked: 297 of 297 cameras placed on the Serbian carriageways still warn; one 250 m beside no longer does.
 
 - **Zeiger 0.82.2:** the tint of BMW's own cluster removed (the user, after the car: "a general disaster").
   - Why it can't work: cluster-render only draws over BMW's cluster, it can't read or recolour it. The tint was a see-through colour over two bands guessed from StandartCoder/dash-tint, whose own geometry is a first estimate and whose keep-out boxes were measured on a G30 530e, never on a G20. So it coloured the wrong places, and even in the right ones it would only be a haze over BMW's red.

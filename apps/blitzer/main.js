@@ -24,9 +24,20 @@ const Alerts = require('./alerts');
 const badge = require('./badge');
 const { Position } = require('./position');
 const Page = require('./page');
+const { Sound } = require('./sound');
 
 // (the user, Dec 3 2026: at the bottom of the cluster, not the top) bottom centre by default, over BMW's bottom strip
 const PLACES = { bottom: [680, 570], top: [680, 64], left: [100, 440], right: [1260, 440] };
+// (0.5.0, the car: the cluster's warning stuck, went and came back, showed an old one, while the page was right) the
+// cluster gets few pictures: a new warning at once, its numbers at most every DRAW_MS and only their part (badge.LIVE);
+// it goes only after HIDE_STALE_MS without a fix; and a warning shown again waits SHOW_AFTER_MS for its picture
+const DRAW_MS = 1000, HIDE_STALE_MS = 6000, SHOW_AFTER_MS = 300;
+// (0.5.0, the car: a 50 on the motorway with no camera there) on a motorway, a camera counts only this close to it
+const ON_ROAD_M = 30;
+// (0.5.1) the motorway is remembered this long when a fix does not match it (a GPS offset, a junction)
+const ROAD_HOLD_MS = 6000;
+// (0.6.0) chimes at least this far apart: in a section its own cameras and the section take turns on the cluster
+const CHIME_GAP_MS = 20000;
 const CAM_NEAR_M = 600, FIX_STALE_MS = 3000, AROUND_MS = 30000, STATUS_MS = 1000, CAR_SPEED_STALE_MS = 2000, SCAN_DELAY_MS = 4000;
 
 class Blitzer {
@@ -38,13 +49,15 @@ class Blitzer {
         this.db = new Cams(pack.open(path.join(__dirname, 'packs')), this.log);
         this.car = new Car(ctx, ['speed']);
         this.pos = new Position(ctx, this.config.position || []);
-        this.alerts = new Alerts(() => ({ tol: this.st.get('tol'), red: this.st.get('red'), mobile: this.st.get('mobile'), useDir: this.st.get('useDir') }));
+        this.alerts = new Alerts(() => ({ tol: this.st.get('tol'), red: this.st.get('red'), mobile: this.st.get('mobile'), useDir: this.st.get('useDir'), banned: this.st.get('banned') === true }));
         this.canvas = new Canvas(badge.W, badge.H);
         this.view = null;
         this.shownKey = '';
         this.aroundAt = -Infinity;
         this.lastStatus = '';
         this.warned = 0;
+        this.sound = new Sound(ctx);
+        this.alarmed = '';
     }
 
     start() {
@@ -56,7 +69,10 @@ class Blitzer {
         cr.on('refused', (op, ref, reason) => this.log.warn('refused ' + op + ' ' + ref + ': ' + reason));
         cr.connect();
 
+        this.sound.start();
         this.pos.on('fix', (f) => this._fix(f));
+        // (0.5.1) the demo drive jumped to its next road: nothing of the last one carries over (a passed camera, a section)
+        this.pos.on('jump', () => { this.alerts.reset(); this.db.roads.state = null; this.onRoadAt = -Infinity; this.aroundAt = -Infinity; this._show(null); });
         this.pos.start();
         setTimeout(() => { this.pos.scan(this.ctx.dataDir); this.kick(); }, SCAN_DELAY_MS);
         this.st.onChange((key) => {
@@ -67,8 +83,14 @@ class Blitzer {
         if (this.st.get('posDemo')) this.pos.setDemo(true, this.db);
         // a fix that stops coming: the warning goes
         this.tick = setInterval(() => {
-            const f = this.pos.fix;
-            if (this.view && (!f || Date.now() - f.t > FIX_STALE_MS)) this._show(null);
+            if (this.testTimer) return;
+            const f = this.pos.fix, age = f ? Date.now() - f.t : Infinity;
+            if (this.view && age > HIDE_STALE_MS) this._show(null);
+            else if (this.view && this.view.mode === 'cam' && age > FIX_STALE_MS) {
+                // (0.5.1) no fix for a while (a tunnel, a bridge): the distance counted down at the last speed, gone at 0
+                const d = this.view.d0 - (this.view.kmh || 0) / 3.6 * age / 1000;
+                if (d <= 0) this._show(null); else this._show(Object.assign({}, this.view, { d }));
+            }
             this.kick();
         }, STATUS_MS);
         this.log.info('Blitzer ' + this.ctx.spec.version + ': ' + this.db.index.length + ' packs, ' + this.db.total() + ' cameras and sections');
@@ -90,7 +112,15 @@ class Blitzer {
     _fix(f) {
         if (Date.now() - this.aroundAt > AROUND_MS) { this.aroundAt = Date.now(); this.db.around(f.lat, f.lon); }
         const fx = { lat: f.lat, lon: f.lon, heading: f.heading, kmh: this._kmh(f), t: f.t };
-        const a = this.alerts.update(fx, this.db);
+        // on a motorway carriageway: only the cameras on it (a town's camera beside it is in the look-ahead cone too)
+        // (0.5.1) any carriageway going the car's way counts (a motorway is several pieces in the data), and the motorway
+        // is remembered ROAD_HOLD_MS when a fix misses it
+        const roads = this.db.roads, m = roads.match(fx.lat, fx.lon, fx.heading);
+        if (m) this.onRoadAt = fx.t;
+        const head = fx.heading;
+        const keep = fx.t - (this.onRoadAt || -Infinity) <= ROAD_HOLD_MS && head !== null && head !== undefined
+            ? (c) => { const cm = roads.match(c.lat, c.lon, head); return !!cm && cm.d <= ON_ROAD_M; } : null;
+        const a = this.alerts.update(fx, this.db, keep);
         // (the user, Dec 3 2026) on a motorway: the average from junction to junction, unless a camera or a marked section
         // is close (CAM_NEAR_M)
         const r = this.st.get('motorway') !== false ? this.db.roads.update(fx, this.st.get('tol')) : null;
@@ -100,6 +130,10 @@ class Blitzer {
             this.log.info('warning: ' + v.mode + ' ' + (v.kind || '') + ' ' + v.key + (v.limit ? ' limit ' + v.limit : '') + (v.d ? ' at ' + Math.round(v.d) + ' m' : ''));
         }
         const was = this.view && this.view.key;
+        if (v && v.mode === 'cam') v.d0 = v.d;
+        this.real = v;
+        if (this.testTimer) return;          // the test warning has the cluster
+        this._sound(v, was);
         this._show(v);
         if ((v && v.key) !== was) this.kick();
     }
@@ -107,20 +141,87 @@ class Blitzer {
     _show(v, force) {
         this.view = v;
         const on = !!v && this.st.get('enabled') !== false;
-        const lang = this.st.get('lang') || 'sr', k = on ? badge.key(v, lang) : '';
+        const lang = this.st.get('lang') || 'sr', k = on ? badge.key(v, lang) : '', id = on ? badge.ident(v, lang) : '';
         if (k === this.shownKey && !force) return;
-        this.shownKey = k;
-        if (on) {
-            badge.draw(this.canvas, v, lang);
-            this.cr.pixels(this.ref, null, Buffer.from(this.canvas.d.buffer, this.canvas.d.byteOffset, this.canvas.d.length));
+        const now = Date.now();
+        if (!on) {
+            this.shownKey = ''; this.shownId = '';
+            clearTimeout(this.drawTimer); this.drawTimer = null;
+            clearTimeout(this.showTimer); this.showTimer = null;
+            if (this.visible) { this.visible = false; this.cr.set(this.ref, { visible: 0 }); }
+            return;
         }
-        this.cr.set(this.ref, { visible: on ? 1 : 0 });
+        const same = id === this.shownId && !force;
+        if (same && now - (this.drawnAt || 0) < DRAW_MS) {
+            // the same warning, its numbers changed: drawn when DRAW_MS has passed, with what is newest then
+            if (!this.drawTimer) this.drawTimer = setTimeout(() => { this.drawTimer = null; if (this.view) this._show(this.view); }, DRAW_MS - (now - this.drawnAt));
+            return;
+        }
+        clearTimeout(this.drawTimer); this.drawTimer = null;
+        this.shownKey = k; this.shownId = id; this.drawnAt = now;
+        badge.draw(this.canvas, v, lang);
+        const d = this.canvas.d;
+        if (same && this.visible) {
+            const L = badge.LIVE, rows = [];
+            for (let y = L.y; y < L.y + L.h; y++) { const o = (y * badge.W + L.x) * 4; rows.push(Buffer.from(d.buffer, d.byteOffset + o, L.w * 4)); }
+            this.cr.pixels(this.ref, [L], Buffer.concat(rows));
+        } else {
+            this.cr.pixels(this.ref, null, Buffer.from(d.buffer, d.byteOffset, d.length));
+        }
+        if (!this.visible && !this.showTimer) {
+            // the picture first, then the layer shown: never the last warning's picture for a moment
+            this.showTimer = setTimeout(() => {
+                this.showTimer = null;
+                if (this.shownKey) { this.visible = true; this.cr.set(this.ref, { visible: 1 }); }
+            }, SHOW_AFTER_MS);
+        }
+    }
+
+    /**
+     * (0.6.0) The sound: a chime when a camera or a marked section comes (not a motorway's junction to junction: that is
+     * on all the time), the alarm once a warning turns over the limit.
+     */
+    _sound(v, was) {
+        const route = this.st.get('sound');
+        if (!v || route === 'off' || this.st.get('enabled') === false) return;
+        const o = { route, volume: (this.st.get('volume') || 70) / 100 };
+        if (v.key !== was && v.mode !== 'road' && Date.now() - (this.chimedAt || 0) > CHIME_GAP_MS) { this.chimedAt = Date.now(); this.sound.play('chime', o); }
+        if (v.over && v.mode !== 'road' && this.alarmed !== v.key && this.st.get('alarm') !== false) { this.alarmed = v.key; this.sound.play('alarm', o); }
+    }
+
+    /**
+     * (0.6.0) A 14 s test warning on the cluster, parked too: a 50 camera from 800 m to 0, the first half at 72 (over,
+     * with the alarm), then at 48. The real warnings come back after it.
+     */
+    test() {
+        if (this.testTimer) return;
+        const t0 = Date.now(), DUR = 14000;
+        this.alarmed = '';
+        this.chimedAt = 0;
+        const step = () => {
+            const e = Date.now() - t0;
+            if (e >= DUR) { clearInterval(this.testTimer); this.testTimer = null; this._show(this.real || null, true); this.kick(); return; }
+            const kmh = e < DUR / 2 ? 72 : 48, v = { mode: 'cam', key: 'test', kind: 'fixed', limit: 50, d: 800 * (1 - e / DUR), kmh, over: kmh > 50 + (this.st.get('tol') || 0) };
+            v.d0 = v.d;
+            if (e === 0 || !this.view || this.view.key !== 'test') this._sound(v, null); else this._sound(v, 'test');
+            this._show(v);
+            this.kick();
+        };
+        step();
+        this.testTimer = setInterval(step, 250);
+    }
+
+    /** (0.6.0) The chime now, whatever the settings (Settings › Sound › Sound test). */
+    soundTest() {
+        const route = this.st.get('sound') === 'interrupt' ? 'interrupt' : 'overlay';
+        this.sound.play('chime', { route, volume: (this.st.get('volume') || 70) / 100 });
+        setTimeout(() => this.kick(), 3000);
     }
 
     /** km/h of a fix, for the page */
     kmh(f) { return this._kmh(f); }
 
-    stop() { clearInterval(this.tick); this.pos.setDemo(false); try { this.cr.close(); } catch (e) { /* exiting */ } }
+    stop() { clearInterval(this.tick); clearInterval(this.testTimer); clearTimeout(this.drawTimer); clearTimeout(this.showTimer); this.pos.setDemo(false); try { this.cr.close(); } catch (e) { /* exiting */ } }
 }
 
 mgu.run({

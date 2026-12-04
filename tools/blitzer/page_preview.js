@@ -35,7 +35,7 @@ const db = new Cams(require(path.join(JS, 'kit', 'pack')).open(path.join(JS, 'pa
 db.around(44.66, 20.2);
 const pos = { fix: null, sources: [], scanned: { interfaces: 2140, hits: 9, ifaces: ['x'], text: 'de.bmw.infotainment.navigation.Positioning\n    fields.currentPosition.wgs84.latitude' },
     sourceLines: () => pos.sources.map((s, i) => (i ? '  ' : '> ') + s + (i ? ': nothing yet' : ': sending, moving')) };
-const app = { view: null, pos, db, warned: 0, kmh: (f) => f.kmh };
+const app = { view: null, pos, db, warned: 0, kmh: (f) => f.kmh, sound: { lines: () => ['Audio: ready', 'Last sound:', '  playFile: {}'] } };
 const page = new Page(ctx, app);
 page.start();
 
@@ -62,4 +62,4 @@ save('drive_road');
 app.view = null;
 page.openTab(1); save('cameras');
 page.openTab(2);
-[0, 1, 2, 3, 4].forEach((g) => { page.group = g; save('settings_' + g); });
+[0, 1, 2, 3, 4, 5].forEach((g) => { page.group = g; save('settings_' + g); });
