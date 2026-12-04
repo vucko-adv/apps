@@ -37,6 +37,12 @@ const DRAW_MS = 1000, HIDE_STALE_MS = 6000, SHOW_AFTER_MS = 300;
 // seconds and can stall. Now a warning goes by opacity 0: the layer stays visible, so the panel stays mapped (empty and
 // transparent) for KEEP_MS after the last warning; and a warning that drops out for a moment waits HIDE_GRACE_MS first.
 const HIDE_GRACE_MS = 1500, KEEP_MS = 120000;
+// (0.6.2, the user: "it still lags on the cluster, not smooth, the page is fine") the numbers go as the renderer's text
+// layers (cluster-render 0.8.11): a string a change, no pixels; the distance counts down between fixes every FLOW_MS
+// at the car's speed, in 10 m steps; the picture is written only for a new warning, and the bar's strip (badge.BAR)
+// at most every DRAW_MS. A renderer without text layers gets the pixels as before.
+const FLOW_MS = 250, TEXT_BOX_W = 320, TEXT_SLOTS = ['num', 'unit', 'chip', 'remain'];
+const kitFonts = require('./kit/fonts');
 // (0.5.0, the car: a 50 on the motorway with no camera there) on a motorway, a camera counts only this close to it
 const ON_ROAD_M = 30;
 // (0.5.1) the motorway is remembered this long when a fix does not match it (a GPS offset, a junction)
@@ -69,7 +75,11 @@ class Blitzer {
         const cr = this.cr = new ClusterRender(this.ctx.spec.id, process.env.HUD_CLUSTER_SOCKET || this.config.socketPath || DEFAULT_PATH);
         const at = this._place();
         this.ref = cr.image({ target: this.config.target || 'panel', klass: 'alert', z: 10, x: at[0], y: at[1], w: badge.W, h: badge.H, visible: 0, opacity: 0 });
-        cr.on('ready', () => this.log.info('cluster-render ready (backend=' + cr.backend + ')'));
+        cr.on('ready', () => {
+            this.log.info('cluster-render ready (backend=' + cr.backend + ', text layers ' + (cr.texts ? 'yes' : 'no') + ')');
+            if (cr.texts && !this.tx) { try { this._makeTexts(); } catch (e) { this.tx = null; this.log.warn('text layers: ' + e.message); } }
+            if (this.view) this._show(this.view, true);
+        });
         cr.on('layer', (ref, state, reason) => this.log.info('layer ' + ref + ': ' + state + (reason ? ' (' + reason + ')' : '')));
         cr.on('target', (t, state, holder, reason) => this.log.info('target ' + t + ': ' + state + (holder ? ' holder ' + holder : '') + (reason ? ' (' + reason + ')' : '')));
         cr.on('refused', (op, ref, reason) => this.log.warn('refused ' + op + ' ' + ref + ': ' + reason));
@@ -82,7 +92,11 @@ class Blitzer {
         this.pos.start();
         setTimeout(() => { this.pos.scan(this.ctx.dataDir); this.kick(); }, SCAN_DELAY_MS);
         this.st.onChange((key) => {
-            if (key === 'place') { const p = this._place(); cr.set(this.ref, { x: p[0], y: p[1] }); }
+            if (key === 'place') {
+                const p = this._place();
+                cr.set(this.ref, { x: p[0], y: p[1] });
+                if (this.tx) { this.tx.geo = {}; if (this.lit && this.view) this._texts(this.view, this.st.get('lang') || 'sr'); }
+            }
             if (key === 'posDemo') { this.alerts.reset(); this.pos.setDemo(this.st.get('posDemo'), this.db); }
             if (key === 'enabled' || key === 'lang' || key === 'posDemo') this._show(this.view, true);
         });
@@ -99,6 +113,14 @@ class Blitzer {
             }
             this.kick();
         }, STATUS_MS);
+        // (0.6.2) the distance between fixes: counted down at the car's speed (text layers only: a string, no pixels)
+        this.flow = setInterval(() => {
+            const v = this.view;
+            if (!v || v.mode !== 'cam' || !v.at || !this.lit || this.testTimer || this.shownMode !== 'text' || !this._textMode()) return;
+            const age = Date.now() - v.at;
+            if (age > FIX_STALE_MS) return;
+            this._texts(Object.assign({}, v, { d: Math.max(0, v.d - (v.kmh || 0) / 3.6 * age / 1000) }), this.st.get('lang') || 'sr');
+        }, FLOW_MS);
         this.log.info('Blitzer ' + this.ctx.spec.version + ': ' + this.db.index.length + ' packs, ' + this.db.total() + ' cameras and sections');
     }
 
@@ -136,7 +158,7 @@ class Blitzer {
             this.log.info('warning: ' + v.mode + ' ' + (v.kind || '') + ' ' + v.key + (v.limit ? ' limit ' + v.limit : '') + (v.d ? ' at ' + Math.round(v.d) + ' m' : ''));
         }
         const was = this.view && this.view.key;
-        if (v && v.mode === 'cam') v.d0 = v.d;
+        if (v && v.mode === 'cam') { v.d0 = v.d; v.at = fx.t; }
         this.real = v;
         if (this.testTimer) return;          // the test warning has the cluster
         this._sound(v, was);
@@ -155,16 +177,17 @@ class Blitzer {
             return;
         }
         clearTimeout(this.offTimer); this.offTimer = null;
-        if (k === this.shownKey && !force) return;
+        if (this._textMode()) { this._showText(v, lang, force); return; }
+        if (k === this.shownKey && !force && this.shownMode === 'px') return;
         const now = Date.now();
-        const same = id === this.shownId && !force;
+        const same = id === this.shownId && !force && this.shownMode === 'px';
         if (same && now - (this.drawnAt || 0) < DRAW_MS) {
             // the same warning, its numbers changed: drawn when DRAW_MS has passed, with what is newest then
             if (!this.drawTimer) this.drawTimer = setTimeout(() => { this.drawTimer = null; if (this.view) this._show(this.view); }, DRAW_MS - (now - this.drawnAt));
             return;
         }
         clearTimeout(this.drawTimer); this.drawTimer = null;
-        this.shownKey = k; this.shownId = id; this.drawnAt = now;
+        this.shownKey = k; this.shownId = id; this.drawnAt = now; this.shownMode = 'px';
         badge.draw(this.canvas, v, lang);
         const d = this.canvas.d;
         if (same && this.lit) {
@@ -174,17 +197,122 @@ class Blitzer {
         } else {
             this.cr.pixels(this.ref, null, Buffer.from(d.buffer, d.byteOffset, d.length));
         }
+        this._showSoon();
+    }
+
+    /** the picture first, then the layer shown: never the last warning's picture for a moment */
+    _showSoon() {
         clearTimeout(this.releaseTimer); this.releaseTimer = null;
-        if (!this.lit && !this.showTimer) {
-            // the picture first, then the layer shown: never the last warning's picture for a moment
-            this.showTimer = setTimeout(() => {
-                this.showTimer = null;
-                if (!this.shownKey) return;
-                this.lit = true;
-                if (this.visible) this.cr.set(this.ref, { opacity: 1 });
-                else { this.visible = true; this.cr.set(this.ref, { visible: 1, opacity: 1 }); }
-            }, SHOW_AFTER_MS);
+        if (this.lit || this.showTimer) return;
+        this.showTimer = setTimeout(() => {
+            this.showTimer = null;
+            if (!this.shownKey) return;
+            this.lit = true;
+            if (this.visible) this.cr.set(this.ref, { opacity: 1 });
+            else { this.visible = true; this.cr.set(this.ref, { visible: 1, opacity: 1 }); this._textsVisible(1); }
+            if (this.pendingT) { const p = this.pendingT; this.pendingT = null; this._texts(p[0], p[1]); }
+        }, SHOW_AFTER_MS);
+    }
+
+    _textMode() { return !!(this.tx && this.cr.ready && this.cr.texts); }
+
+    /**
+     * (0.6.2) The renderer's fonts for the badge's texts (kit fonts, the baked size the picture uses for each) and a
+     * text layer for each of TEXT_SLOTS, over the picture.
+     */
+    _makeTexts() {
+        const lang = this.st.get('lang') || 'sr';
+        const probe = badge.texts(this.canvas, { mode: 'cam', d: 500, limit: 50, kmh: 80, over: true }, lang);
+        const probe2 = badge.texts(this.canvas, { mode: 'road', avg: 100, remain: 1000, len: 2000 }, lang);
+        const items = [probe.num, probe.unit, probe.chip, probe2.remain];
+        const fonts = {}, layers = {};
+        items.forEach((t) => {
+            const f = kitFonts.get(t.font, t.size), key = t.font + ':' + f.size;
+            if (fonts[key]) return;
+            const glyphs = Object.keys(f.glyphs).map(Number).sort((a, b) => a - b).map((code) => {
+                const g = f.glyphs[code];
+                return code + ':' + [g[0], g[1], g[2], g[3], Math.round(g[4]), Math.round(f.ascent + g[5]), Math.max(0, Math.round(g[6]))].join(',');
+            }).join(' ');
+            const pw = Math.ceil(f.atlasW / 8) * 8;
+            let px = f.alpha;
+            if (pw !== f.atlasW) { px = Buffer.alloc(pw * f.atlasH); for (let y = 0; y < f.atlasH; y++) f.alpha.copy(px, y * pw, y * f.atlasW, (y + 1) * f.atlasW); }
+            const ref = this.cr.font({ target: this.config.target || 'panel', w: pw, h: f.atlasH, pixels: px, line: f.ascent + f.descent, glyphs });
+            if (!ref) throw new Error('font ' + key + ' refused');
+            fonts[key] = { ref, size: f.size, ascent: f.ascent, descent: f.descent };
+        });
+        TEXT_SLOTS.forEach((n, i) => {
+            const t = items[i], f = fonts[t.font + ':' + kitFonts.get(t.font, t.size).size];
+            const ref = this.cr.text({ target: this.config.target || 'panel', klass: 'alert', z: 11, x: 0, y: 0, w: TEXT_BOX_W, h: 40,
+                visible: this.visible ? 1 : 0, font: f.ref, max: 24, align: t.align, text: '' });
+            if (!ref) throw new Error('text layer ' + n + ' refused');
+            layers[n] = ref;
+        });
+        this.tx = { fonts, layers, geo: {}, str: {} };
+        this.log.info('text layers: ' + Object.keys(fonts).join(', '));
+    }
+
+    _textsVisible(on) { if (this.tx) TEXT_SLOTS.forEach((n) => this.cr.set(this.tx.layers[n], { visible: on })); }
+
+    /** (0.6.2) the texts of a view on the cluster now (or when the layer shows, while it waits for its picture) */
+    _texts(v, lang) {
+        if (!this.tx) return;
+        if (!this.lit) { this.pendingT = [v, lang]; return; }
+        // the distance never goes up by a little (a fix behind the count-down); by a lot (a new route) it does
+        const id = badge.ident(v, lang);
+        if (v.mode === 'cam') {
+            if (this.flowId === id && v.d > this.flowD && v.d - this.flowD < 100) v = Object.assign({}, v, { d: this.flowD });
+            this.flowId = id; this.flowD = v.d;
         }
+        const T = badge.texts(this.canvas, v, lang, 10), at = this._place();
+        TEXT_SLOTS.forEach((n) => {
+            const t = T[n], ref = this.tx.layers[n];
+            if (!t) { if (this.tx.str[n]) { this.tx.str[n] = ''; this.cr.setText(ref, ''); } return; }
+            const f = this.tx.fonts[t.font + ':' + kitFonts.get(t.font, t.size).size], k = t.size / f.size;
+            const x = at[0] + Math.round(t.align === 'right' ? t.x - TEXT_BOX_W : t.align === 'center' ? t.x - TEXT_BOX_W / 2 : t.x);
+            const y = at[1] + Math.round(t.y - f.ascent * k), h = Math.round((f.ascent + f.descent) * k);
+            const g = [x, y, h, t.color.join(',')].join('|');
+            if (this.tx.geo[n] !== g) {
+                this.tx.geo[n] = g;
+                this.cr.set(ref, { x, y, w: TEXT_BOX_W, h });
+                this.cr.textStyle(ref, { size: h, align: t.align, color: t.color.map((c) => Math.round(c / 255 * 1000) / 1000) });
+            }
+            if (this.tx.str[n] !== t.str) { this.tx.str[n] = t.str; this.cr.setText(ref, t.str); }
+        });
+    }
+
+    /** (0.6.2) the bar's strip alone (badge.BAR), from the picture without the texts */
+    _bar(v, lang) {
+        this.barK = badge.barKey(v); this.drawnAt = Date.now();
+        badge.draw(this.canvas, v, lang, { texts: false });
+        const d = this.canvas.d, L = badge.BAR, rows = [];
+        for (let y = L.y; y < L.y + L.h; y++) { const o = (y * badge.W + L.x) * 4; rows.push(Buffer.from(d.buffer, d.byteOffset + o, L.w * 4)); }
+        this.cr.pixels(this.ref, [L], Buffer.concat(rows));
+    }
+
+    /** (0.6.2) a view with the texts on text layers: a new warning's picture whole, then only strings and the bar */
+    _showText(v, lang, force) {
+        const id = badge.ident(v, lang), now = Date.now();
+        if (id !== this.shownId || force || this.shownMode !== 'text') {
+            clearTimeout(this.drawTimer); this.drawTimer = null;
+            this.shownKey = id; this.shownId = id; this.shownMode = 'text'; this.drawnAt = now; this.barK = badge.barKey(v);
+            this.flowId = null;
+            badge.draw(this.canvas, v, lang, { texts: false });
+            const d = this.canvas.d;
+            this.cr.pixels(this.ref, null, Buffer.from(d.buffer, d.byteOffset, d.length));
+            this._texts(v, lang);
+            this._showSoon();
+            return;
+        }
+        this._texts(v, lang);
+        if (badge.barKey(v) !== this.barK) {
+            if (now - this.drawnAt >= DRAW_MS) this._bar(v, lang);
+            else if (!this.drawTimer) this.drawTimer = setTimeout(() => {
+                this.drawTimer = null;
+                const w = this.view;
+                if (w && this.shownMode === 'text' && badge.ident(w, lang) === this.shownId) this._bar(w, lang);
+            }, DRAW_MS - (now - this.drawnAt));
+        }
+        this._showSoon();
     }
 
     /**
@@ -195,12 +323,13 @@ class Blitzer {
         clearTimeout(this.offTimer); this.offTimer = null;
         clearTimeout(this.drawTimer); this.drawTimer = null;
         clearTimeout(this.showTimer); this.showTimer = null;
-        this.shownKey = ''; this.shownId = '';
+        this.shownKey = ''; this.shownId = ''; this.pendingT = null;
         if (this.lit) { this.lit = false; this.cr.set(this.ref, { opacity: 0 }); }
+        if (this.tx) TEXT_SLOTS.forEach((n) => { if (this.tx.str[n]) { this.tx.str[n] = ''; this.cr.setText(this.tx.layers[n], ''); } });
         if (this.visible && !this.releaseTimer) {
             this.releaseTimer = setTimeout(() => {
                 this.releaseTimer = null;
-                if (!this.lit && this.visible) { this.visible = false; this.cr.set(this.ref, { visible: 0 }); }
+                if (!this.lit && this.visible) { this.visible = false; this.cr.set(this.ref, { visible: 0 }); this._textsVisible(0); }
             }, KEEP_MS);
         }
     }
@@ -249,7 +378,7 @@ class Blitzer {
     /** km/h of a fix, for the page */
     kmh(f) { return this._kmh(f); }
 
-    stop() { clearInterval(this.tick); clearInterval(this.testTimer); clearTimeout(this.drawTimer); clearTimeout(this.showTimer); clearTimeout(this.offTimer); clearTimeout(this.releaseTimer); this.pos.setDemo(false); try { this.cr.close(); } catch (e) { /* exiting */ } }
+    stop() { clearInterval(this.tick); clearInterval(this.flow); clearInterval(this.testTimer); clearTimeout(this.drawTimer); clearTimeout(this.showTimer); clearTimeout(this.offTimer); clearTimeout(this.releaseTimer); this.pos.setDemo(false); try { this.cr.close(); } catch (e) { /* exiting */ } }
 }
 
 mgu.run({

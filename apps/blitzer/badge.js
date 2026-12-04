@@ -26,12 +26,14 @@ const words = (lang) => WORDS[lang] || WORDS.sr;
 const plain = (s) => String(s).replace(/[ČĆ]/g, 'C').replace(/[čć]/g, 'c').replace(/Š/g, 'S').replace(/š/g, 's').replace(/Ž/g, 'Z').replace(/ž/g, 'z').replace(/Đ/g, 'Dj').replace(/đ/g, 'dj');
 const alpha = (c, a) => [c[0], c[1], c[2], Math.round(c[3] * a)];
 
-function distText(d) {
-    // (0.5.0) 50 m steps: every step is a new picture for the cluster
-    return d < 1000 ? Math.max(0, Math.round(d / 50) * 50) + ' m' : (Math.round(d / 100) / 10).toFixed(1) + ' km';
+function distText(d, step) {
+    // (0.5.0) 50 m steps: every step is a new picture for the cluster; (0.6.2) 10 m when the cluster writes the number
+    // itself (a text layer)
+    const k = step || 50;
+    return d < 1000 ? Math.max(0, Math.round(d / k) * k) + ' m' : (Math.round(d / 100) / 10).toFixed(1) + ' km';
 }
 /** the number and its unit apart, for the big readout */
-function distParts(d) { const s = distText(d).split(' '); return [s[0], s[1]]; }
+function distParts(d, step) { const s = distText(d, step).split(' '); return [s[0], s[1]]; }
 
 function key(v, lang) {
     if (!v) return '';
@@ -46,6 +48,26 @@ function ident(v, lang) {
 }
 /** the part of the picture the numbers and the bar are in: x, y, w, h */
 const LIVE = { x: X - 10, y: 48, w: W - 20 - (X - 10), h: 76 };
+/** (0.6.2) the bar's part alone (with the section's dot), when the numbers are text layers */
+const BAR = { x: X - 10, y: 104, w: BX1 - X + 20, h: 20 };
+/** (0.6.2) the bar's length in whole pixels (and where its dot is): it changes the picture only when this does */
+function barKey(v) { return Math.round((BX1 - X) * frac(v)); }
+
+/**
+ * (0.6.2) The texts that change while a warning stays, as the cluster's text layers draw them: { num, unit, chip,
+ * remain }, each { str, x, y (the baseline), size, font, color, align } or null. draw() with { texts: false } leaves
+ * them out of the picture (the chip's pill stays: it is there while over). c measures the number, for the unit's place.
+ */
+function texts(c, v, lang, step) {
+    const w = words(lang), s = style(v, w), acc = s.acc;
+    const [num, unit] = v.mode === 'cam' ? distParts(v.d, step) : [String(Math.round(v.avg)), 'km/h'];
+    const nw = c.textWidth(num, 62, { font: 'num', literal: true });
+    const T = { num: { str: num, x: X, y: 98, size: 62, font: 'num', color: v.mode !== 'cam' && v.over ? acc : C.text, align: 'left' },
+        unit: { str: unit, x: X + nw + 8, y: 98, size: 26, font: 'label', color: C.dim, align: 'left' }, chip: null, remain: null };
+    if (v.mode === 'cam' && v.over && v.limit) T.chip = { str: '+' + Math.max(1, Math.round(v.kmh - v.limit)), x: W - 102, y: 87, size: 28, font: 'bold', color: C.white, align: 'center' };
+    else if (v.mode !== 'cam') T.remain = { str: plain((w.still ? w.still + ' ' : '') + distText(v.remain)), x: BX1, y: 98, size: 24, font: 'label', color: C.dim, align: 'right' };
+    return T;
+}
 
 /** the bar: a camera's empties toward it (full at 1 km), a section's fills to its end */
 function frac(v) {
@@ -110,7 +132,8 @@ function pod(c, v, s) {
     }
 }
 
-function draw(c, v, lang) {
+function draw(c, v, lang, opts) {
+    const withTexts = !opts || opts.texts !== false;
     const w = words(lang), s = style(v, w), acc = s.acc;
     c.clear([0, 0, 0, 0]);
     // the glow round an over-the-limit badge: the rim drawn wide and faint, then narrower and stronger
@@ -131,16 +154,11 @@ function draw(c, v, lang) {
     }
 
     // the big number: metres to the camera, or the average; its unit after it
-    const [num, unit] = v.mode === 'cam' ? distParts(v.d) : [String(Math.round(v.avg)), 'km/h'];
-    const nw = c.text(num, X, 98, 62, v.mode !== 'cam' && v.over ? acc : C.text, { font: 'num', literal: true });
-    c.text(unit, X + nw + 8, 98, 26, C.dim, { font: 'label', literal: true });
-    if (v.mode === 'cam' && v.over && v.limit) {
-        // the chip: how far over
-        const t = '+' + Math.max(1, Math.round(v.kmh - v.limit));
-        c.roundRect(W - 150, 58, 96, 40, 20, acc);
-        c.text(t, W - 102, 87, 28, C.white, { font: 'bold', align: 'center', literal: true });
-    } else if (v.mode !== 'cam') {
-        c.text(plain((w.still ? w.still + ' ' : '') + distText(v.remain)), BX1, 98, 24, C.dim, { font: 'label', align: 'right', literal: true });
+    // the chip: how far over (its pill; the number in it is a text)
+    if (v.mode === 'cam' && v.over && v.limit) c.roundRect(W - 150, 58, 96, 40, 20, acc);
+    if (withTexts) {
+        const T = texts(c, v, lang);
+        ['num', 'unit', 'chip', 'remain'].forEach((n) => { const t = T[n]; if (t) c.text(t.str, t.x, t.y, t.size, t.color, { font: t.font, align: t.align, literal: true }); });
     }
 
     // the bar
@@ -157,4 +175,4 @@ function accent(v) {
     return '#' + c.slice(0, 3).map((x) => ('0' + x.toString(16)).slice(-2)).join('');
 }
 
-module.exports = { draw, key, ident, LIVE, W, H, distText, plain, accent };
+module.exports = { draw, key, ident, texts, barKey, LIVE, BAR, W, H, distText, plain, accent };

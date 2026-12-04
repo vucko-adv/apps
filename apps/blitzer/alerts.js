@@ -30,6 +30,10 @@ const LATERAL_M = 80, LATERAL_FROM_M = 250;
 // passed is only behind the car (BEHIND_DEG) or further again; and a camera with no direction this close to one passed
 // is for the other carriageway: passed with it
 const HOLD_MS = 2500, BEHIND_DEG = 100, PAIR_M = 80, AT_M = 30;
+// (0.6.2, the user: a 50 camera on Bulevar oslobodjenja, 150 m beside the Belgrade motorway, warned on it) a camera's
+// road (its axis, from the pack) must run within AXIS_DEG of the car's way; the camera already warned about keeps its
+// warning on a bend
+const AXIS_DEG = 40;
 
 class Alerts {
     constructor(opts) {
@@ -85,6 +89,7 @@ class Alerts {
                 if (!(off <= AHEAD_DEG || (c.d < NEAR_M && off <= AHEAD_NEAR_DEG))) continue;
                 if (!keep && c.d > LATERAL_FROM_M && c.d * Math.sin(off * Math.PI / 180) > LATERAL_M) continue;
                 if (c.dir !== null && c.dir !== undefined && o.useDir !== false && geo.angle(fix.heading, c.dir) > DIR_DEG) continue;
+                if (c.axis !== null && c.axis !== undefined && c.key !== cur) { const x = geo.angle(fix.heading, c.axis); if (Math.min(x, 180 - x) > AXIS_DEG) continue; }
                 cam = c;
                 break;
             }

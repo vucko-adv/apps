@@ -214,7 +214,7 @@ class Position extends EventEmitter {
 
 /**
  * The demo's legs: to a camera with a limit (fast, then down to the limit), to a red-light camera, through a
- * section (a bit fast), each a straight line from 1.6 km before to 300 m past, along its direction.
+ * section (a bit fast), each a straight line from 1.6 km before to 300 m past, along its direction (0.6.2: or its road, the axis).
  */
 function demoPlan(db) {
     db.around(44.8, 20.46);                     // Belgrade: the Serbian pack
@@ -223,7 +223,7 @@ function demoPlan(db) {
     const legs = [];
     // (0.6.0) shorter legs: the loop took over 11 minutes, minutes on end without a warning
     const toCam = (c, fast) => {
-        const h = c.dir !== null && c.dir !== undefined ? c.dir : 90, lim = c.limit || 60, before = Math.max(600, Math.min(1300, lim / 3.6 * 34));
+        const h = c.dir !== null && c.dir !== undefined ? c.dir : c.axis !== null && c.axis !== undefined ? c.axis : 90, lim = c.limit || 60, before = Math.max(600, Math.min(1300, lim / 3.6 * 34));
         const a = geo.move(c.lat, c.lon, h + 180, before);
         legs.push({ a, h, len: before + 250, speed: (s) => (s < before / 2 ? lim + fast : lim - 2) });
     };

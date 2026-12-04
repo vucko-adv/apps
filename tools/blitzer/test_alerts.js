@@ -150,3 +150,29 @@ console.log('motorway sections: all good (' + rd.roads.length + ' carriageways; 
     assert(on.length && on[on.length - 1] - on[0] === (on.length - 1) * 10, 'no gap while slowing: ' + on[0] + '-' + on[on.length - 1]);
     console.log('0.5.1 cases: all good');
 }
+
+// 9. (0.6.2, the user: a 50 on the Belgrade motorway past the emergency centre) a camera on a road crossing the car's
+// way (its axis) stays quiet though the road points at it; driven along its own road, it warns
+{
+    const CAM = [44.79411, 20.46591];
+    const pk3 = {
+        'index.json': [{ cc: 'ww', name: 'T4', built: 'x', cams: 1, sections: 0, box: [44.7, 20.4, 44.9, 20.6] }],
+        'ww.json': { cams: [[CAM[0], CAM[1], 50, null, 'fixed', 159]], sections: [] },
+    };
+    const db3 = new Cams({ json: (n) => pk3[n] || {} }, null);
+    db3.around(44.79, 20.46);
+    const drive = (heading) => {
+        const a = new Alerts(() => ({})), start = geo.move(CAM[0], CAM[1], heading + 180, 900);
+        let t = 0, warned = false;
+        for (let s = 0; s < 880; s += 20) {
+            const p = geo.move(start[0], start[1], heading, s);
+            t += 1000;
+            const v = a.update({ lat: p[0], lon: p[1], heading, kmh: 80, t }, db3);
+            if (v && v.key === 'wwc0') warned = true;
+        }
+        return warned;
+    };
+    assert(!drive(107), 'the motorway (107 deg) pointing at the boulevard camera: quiet');
+    assert(drive(159) && drive(339), 'along the boulevard, either way: warns');
+    console.log('0.6.2 road axis: all good');
+}

@@ -12,9 +12,10 @@ Sources
 
 A pack:
     { "cc": "rs", "name": "Srbija", "built": "2026-12-03", "source": "...",
-      "cams": [[lat, lon, limit|null, dir|null, kind], ...],      kind: "fixed", "red" (red light), "mobile"
+      "cams": [[lat, lon, limit|null, dir|null, kind, axis|null], ...],      kind: "fixed", "red" (red light), "mobile"
       "sections": [[lat1, lon1, lat2, lon2, limit|null], ...] }   average speed: from (lat1, lon1) to (lat2, lon2)
     dir: the heading in degrees (0 north, clockwise) of the traffic the camera checks, null when not known.
+    axis: (0.6.2) the camera's road, 0-179 degrees either way along it, null when not known (add_axes).
 A failed query keeps the pack that is there. Python 3, no packages.
 """
 import datetime, json, os, re, sys, time, urllib.parse, urllib.request
@@ -79,8 +80,10 @@ def num_kmh(v):
 
 
 def heading(tags):
-    """The direction tag as degrees: '90', 'E', 'forward'/'backward' (needs the way: unknown here) -> None."""
+    """The direction tag as degrees: '90', 'E'; 'forward'/'backward' stay words until add_axes finds the way; else None."""
     v = (tags.get('direction') or tags.get('camera:direction') or '').strip()
+    if v.lower() in ('forward', 'backward'):
+        return v.lower()
     names = {'N': 0, 'NNE': 22, 'NE': 45, 'ENE': 67, 'E': 90, 'ESE': 112, 'SE': 135, 'SSE': 157, 'S': 180,
              'SSW': 202, 'SW': 225, 'WSW': 247, 'W': 270, 'WNW': 292, 'NW': 315, 'NNW': 337}
     if v.upper() in names:
@@ -237,6 +240,71 @@ def build_roads(data):
     return roads
 
 
+ROAD_KINDS = '^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|road|service)(_link)?$'
+AXIS_NEAR_M = 20     # a camera's road: a highway way within this
+AXIS_AGREE_DEG = 30  # several roads that close (a junction): an axis only when they all run within this of each other
+
+
+def ways_query(cc):
+    """(Blitzer 0.6.2) the roads round every camera, for its road's axis"""
+    area = 'area["ISO3166-1"="%s"][admin_level=2]->.a;' % cc.upper() if cc != 'xk' else 'area["ISO3166-1"="XK"]->.a;'
+    return ('[out:json][timeout:300];' + area +
+            'relation["type"="enforcement"]["enforcement"~"^(maxspeed|traffic_signals)$"](area.a)->.r;'
+            '(node["highway"="speed_camera"](area.a);node(r.r:"device"););'
+            'way(around:%d)["highway"~"%s"];out body geom;' % (AXIS_NEAR_M, ROAD_KINDS))
+
+
+def _bearing(a, b):
+    import math
+    ra = math.pi / 180
+    y = math.sin((b[1] - a[1]) * ra) * math.cos(b[0] * ra)
+    x = math.cos(a[0] * ra) * math.sin(b[0] * ra) - math.sin(a[0] * ra) * math.cos(b[0] * ra) * math.cos((b[1] - a[1]) * ra)
+    return (math.degrees(math.atan2(y, x)) + 360) % 360
+
+
+def add_axes(cams, data):
+    """(Blitzer 0.6.2, the user: a 50 camera on Bulevar oslobodjenja, 150 m beside the Belgrade motorway, warned on it)
+    Each camera gets its road's axis, 0-179 degrees, as its 6th field (null: no road within AXIS_NEAR_M, or a junction
+    of roads running different ways); the app skips a camera whose road crosses the car's way. A camera whose direction
+    is 'forward'/'backward' gets it in degrees from its road too."""
+    import math
+    segs = []      # (a, b, bearing a->b, way id)
+    for w in data.get('elements', []):
+        g = [(p['lat'], p['lon']) for p in w.get('geometry', []) if p]
+        for a, b in zip(g, g[1:]):
+            if a != b:
+                segs.append((a, b, _bearing(a, b), w['id']))
+    # a coarse grid, 0.002 deg (about 200 m), so each camera looks only at the segments round it
+    grid = {}
+    for s in segs:
+        for la in range(int(min(s[0][0], s[1][0]) / 0.002), int(max(s[0][0], s[1][0]) / 0.002) + 1):
+            for lo in range(int(min(s[0][1], s[1][1]) / 0.002), int(max(s[0][1], s[1][1]) / 0.002) + 1):
+                grid.setdefault((la, lo), []).append(s)
+    n = 0
+    for c in cams:
+        p, cand = (c[0], c[1]), {}
+        for dla in (-1, 0, 1):
+            for dlo in (-1, 0, 1):
+                for s in grid.get((int(c[0] / 0.002) + dla, int(c[1] / 0.002) + dlo), []):
+                    d = _off(p, s[0], s[1])
+                    if d <= AXIS_NEAR_M and (s[3] not in cand or d < cand[s[3]][0]):
+                        cand[s[3]] = (d, s[2])
+        axis = None
+        if cand:
+            best = min(v[0] for v in cand.values())
+            near = [v[1] % 180 for v in cand.values() if v[0] <= best + 8]
+            spread = max(min(abs(x - y), 180 - abs(x - y)) for x in near for y in near)
+            if spread <= AXIS_AGREE_DEG:
+                axis = int(round(near[0])) % 180
+                n += 1
+        c.append(axis)
+        if c[3] in ('forward', 'backward'):
+            back, c[3] = c[3] == 'backward', None
+            if axis is not None and len(cand) == 1:
+                c[3] = int(round(list(cand.values())[0][1] + (180 if back else 0))) % 360
+    return n
+
+
 def add_extra(cc, cams, sections):
     """data/blitzer/<cc>_extra.json: { cams: [[lat, lon, limit, dir, kind, note]], sections: [[lat1, lon1, lat2, lon2, limit, note]] }"""
     f = os.path.join(EXTRA, cc + '_extra.json')
@@ -265,6 +333,14 @@ def main():
             print('  FAILED, the pack there stays: %s' % e, flush=True)
             continue
         nc, ns = add_extra(cc, cams, sections)
+        try:
+            print('  %d cameras with their road\'s axis' % add_axes(cams, fetch(cc, ways_query(cc))), flush=True)
+        except Exception as e:
+            print('  roads round the cameras FAILED, no axes: %s' % e, flush=True)
+            for c in cams:
+                c[5:] = [None]
+                if c[3] in ('forward', 'backward'):
+                    c[3] = None
         cams.sort(key=lambda c: (c[0], c[1])); sections.sort(key=lambda s: (s[0], s[1], s[2], s[3]))
         pack = {'cc': cc, 'name': COUNTRIES.get(cc, cc), 'built': today,
                 'source': 'OpenStreetMap contributors, ODbL 1.0' + (' + Blitzer list' if nc or ns else ''),

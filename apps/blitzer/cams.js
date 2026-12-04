@@ -8,7 +8,7 @@
  *                              [{ key, lat, lon, limit, dir, kind, d, cc }]; a section's start has kind "section"
  *                              and end: [lat, lon]
  * A pack's index entry may say "legal": "banned" (0.5.1): its items carry legal, alerts.js skips them unless allowed.
- * A camera row in a pack: [lat, lon, limit|null, dir|null, kind]; a section: [lat1, lon1, lat2, lon2, limit|null].
+ * A camera row in a pack: [lat, lon, limit|null, dir|null, kind, axis|null] (axis: its road, 0-179 deg, 0.6.2); a section: [lat1, lon1, lat2, lon2, limit|null].
  */
 const geo = require('./geo');
 const Roads = require('./roads');
@@ -54,7 +54,7 @@ class Cams {
             return;
         }
         const legal = p.legal || 'ok';
-        (pack.cams || []).forEach((c, i) => this._put({ key: p.cc + 'c' + i, cc: p.cc, legal, lat: c[0], lon: c[1], limit: c[2], dir: c[3], kind: c[4] || 'fixed' }));
+        (pack.cams || []).forEach((c, i) => this._put({ key: p.cc + 'c' + i, cc: p.cc, legal, lat: c[0], lon: c[1], limit: c[2], dir: c[3], kind: c[4] || 'fixed', axis: c[5] === undefined ? null : c[5] }));
         (pack.sections || []).forEach((s, i) => this._put({ key: p.cc + 's' + i, cc: p.cc, legal, lat: s[0], lon: s[1], end: [s[2], s[3]], limit: s[4],
             dir: geo.bearing(s[0], s[1], s[2], s[3]), kind: 'section', len: geo.dist(s[0], s[1], s[2], s[3]) }));
         (pack.roads || []).forEach((r) => this.roads.add(r));
