@@ -1,5 +1,12 @@
 {
  "_comment": "Blitzer: cameras and average-speed sections in Serbia that OpenStreetMap lacks. See README.md here.",
  "cams": [],
- "sections": []
+ "sections": [],
+ "remove": [
+  [
+   44.79501,
+   20.43644,
+   "OSM node 9894040620 (Bulevar vojvode Mišića by the Sajam, 50, Mapillary 2021): the driver found no camera there, Dec 6 2026"
+  ]
+ ]
 }

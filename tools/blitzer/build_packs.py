@@ -306,12 +306,18 @@ def add_axes(cams, data):
 
 
 def add_extra(cc, cams, sections):
-    """data/blitzer/<cc>_extra.json: { cams: [[lat, lon, limit, dir, kind, note]], sections: [[lat1, lon1, lat2, lon2, limit, note]] }"""
+    """data/blitzer/<cc>_extra.json: { cams: [[lat, lon, limit, dir, kind, note]], sections: [[lat1, lon1, lat2, lon2, limit, note]],
+    remove: [[lat, lon, note]] } (OSM cameras that are not there: dropped within about 30 m)"""
     f = os.path.join(EXTRA, cc + '_extra.json')
     if not os.path.exists(f):
         return 0, 0
     x = json.load(open(f, encoding='utf-8'))
     near = lambda a, b: abs(a[0] - b[0]) < 0.0003 and abs(a[1] - b[1]) < 0.0004      # about 30 m
+    gone = [c for c in cams if any(near(c, r) for r in x.get('remove', []))]
+    for c in gone:
+        cams.remove(c)
+    if gone:
+        print('  %d cameras removed (%s_extra.json remove)' % (len(gone), cc), flush=True)
     nc = ns = 0
     for c in x.get('cams', []):
         if not any(near(c, o) for o in cams):

@@ -2,6 +2,10 @@
 
 Newest first. Dates are when the build was pushed.
 
+## Dec 6 2026
+
+- **Blitzer 0.6.3:** a 50 camera that is not there (the user: "on Radnicka, by the Fair, already past the Fair, a 50 warning where there is no camera"). It was OSM node 9894040620 on Bulevar vojvode Misica by the Belgrade Fair (50, `direction=both`, from a 2021 Mapillary photo); driving south-west the warning came on at the Fair's east end, 415 m before it. `data/blitzer/<cc>_extra.json` takes a new `remove` list (`[lat, lon, note]`); build_packs.py drops any camera within about 30 m. Serbia's pack: 479 -> 478 cameras (patched in place, no rebuild).
+
 ## Dec 4 2026
 
 - **Blitzer 0.6.2:** smooth numbers on the cluster, and no 50 from a street beside the Belgrade motorway (the user: "it still lags on the cluster, not smooth, the page is fine"; "past the emergency centre, level with the Tresnjin hlad restaurant, a 50 limit and a camera warning on the motorway, where there is no camera and the limit is 80").
