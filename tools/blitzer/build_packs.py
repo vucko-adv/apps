@@ -328,8 +328,12 @@ def add_extra(cc, cams, sections):
 
 
 def main():
+    global OUT
+    args = sys.argv[1:]
+    if '--out' in args:     # the weekly GitHub build writes data/blitzer/packs (0.7.1), the cars' download
+        i = args.index('--out'); OUT = os.path.abspath(args[i + 1]); del args[i:i + 2]
+    want = [a.lower() for a in args] or list(COUNTRIES)
     os.makedirs(OUT, exist_ok=True)
-    want = [a.lower() for a in sys.argv[1:]] or list(COUNTRIES)
     today = datetime.date.today().isoformat()
     for cc in want:
         print('%s %s ...' % (cc, COUNTRIES.get(cc, '')), flush=True)

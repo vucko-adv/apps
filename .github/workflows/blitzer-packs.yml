@@ -1,5 +1,6 @@
 # Blitzer's camera packs, rebuilt from OpenStreetMap every week (tools/blitzer/build_packs.py).
-# A changed pack is committed to apps/blitzer/packs on main; the app in the car downloads it when it is online
+# A changed pack is committed to data/blitzer/packs on main (outside the app's folder, so the Store does not see
+# a new revision of Blitzer each week); the app in the car downloads it when it is online
 # (apps/blitzer/updater.js). A pack with nothing new keeps its date, so nothing is committed or downloaded for it.
 name: Blitzer packs
 
@@ -25,10 +26,10 @@ jobs:
         with:
           python-version: '3.12'
       - name: Build the packs
-        run: python -I tools/blitzer/build_packs.py
+        run: python -I tools/blitzer/build_packs.py --out data/blitzer/packs
       - name: Commit what changed
         run: |
-          git add apps/blitzer/packs
+          git add data/blitzer/packs
           if git diff --cached --quiet; then
             echo "No pack changed."
             exit 0

@@ -3,7 +3,7 @@
  * updater.js - (0.7.0, the user: "when it gets online, update in the background") newer camera packs from GitHub.
  *
  * A GitHub workflow (.github/workflows/blitzer-packs.yml) rebuilds the packs from OpenStreetMap every week and commits
- * them to apps/blitzer/packs on main. When the car is online the app fetches that index.json, then each pack whose
+ * them to data/blitzer/packs on main (0.7.1; not apps/blitzer/packs, where each commit would be a Store update). When the car is online the app fetches that index.json, then each pack whose
  * "built" date is newer than the one it has, and keeps them in its data folder (<dataDir>/packs). Nothing is replaced
  * until a pack is read and checked whole; a failed try (no network, a timeout, a bad file) changes nothing and is tried
  * again later.
@@ -19,7 +19,8 @@ const path = require('path');
 const https = require('https');
 const urlLib = require('url');
 
-const BASE = 'https://raw.githubusercontent.com/vucko-adv/apps/main/apps/blitzer/packs/';
+// (0.7.1) outside the app's folder: a weekly pack commit there is not a new revision of the app in the Store
+const BASE = 'https://raw.githubusercontent.com/vucko-adv/apps/main/data/blitzer/packs/';
 const FIRST_MS = 60000;             // the first try, a minute after the start (the car's network comes up late)
 const RETRY_MS = 15 * 60000;        // after a failed try (no network yet)
 const CHECK_MS = 12 * 3600000;      // after a good one: the packs change once a week

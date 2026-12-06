@@ -4,6 +4,11 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 6 2026
 
+- **Blitzer 0.7.1 and the Store's updates:** the user: "when I update, it does not show a version like 0.70 but a commit number".
+  - On a branch the Store counts every commit as a new revision of every app and shows its short sha when the version is unchanged; with no `shared` list in mgu-repo.json the whole repository but the other apps' folders counts. Now `mgu-repo.json` names `"shared": ["kit", "shared"]`: an app has an update only when its folder, the build script, kit/ or shared/ changes (mgu-store docs/PUBLISHING.md).
+  - The weekly packs go to `data/blitzer/packs` (`build_packs.py --out`), not the app's folder, so they are not a weekly Blitzer revision; the updater reads them there.
+  - 0.7.0 had no `"internet": true`: the Store keeps an app off the internet without it (`mguInternet`), so its download could not work. Added.
+
 - **Blitzer 0.7.0:** the camera packs update themselves (the user: "when it gets online, update in the background").
   - **Every week on GitHub:** `.github/workflows/blitzer-packs.yml` runs `tools/blitzer/build_packs.py` on Mondays (and by hand from Actions) and commits the packs that changed as vucko-adv. The build keeps a pack's date when nothing in it changed, keeps the pack there when Overpass gives under half its cameras, and keeps it when the roads query for the axes fails and the pack there has axes.
   - **In the car:** `apps/blitzer/updater.js` fetches index.json from raw.githubusercontent.com when online (first a minute after the start, every 15 min until it gets through, then every 12 h), downloads each pack newer than the one in use into `<dataDir>/packs`, checks it whole (rows, dates, at least half the cameras) and writes it by rename. The app reads its packs again between warnings. Per country the newer of the bundled and the downloaded pack counts, so a new app version brings its own; a broken downloaded file falls back to the bundled one. Node 8 safe (tested on the bench's node 8.16.2).
