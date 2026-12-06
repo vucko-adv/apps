@@ -8,6 +8,7 @@
  *   alerts.js    which camera to warn about, the average in a section
  *   badge.js     the warning's picture
  *   page.js      the page on the centre screen
+ *   updater.js   newer packs from GitHub when the car is online (0.7.0)
  *
  * The centre screen is the app's own page (page.js, a canvas screen, Zeiger's look): the warning now, the cameras,
  * the settings. The app keeps running after the page
@@ -25,6 +26,7 @@ const badge = require('./badge');
 const { Position } = require('./position');
 const Page = require('./page');
 const { Sound } = require('./sound');
+const { Updater } = require('./updater');
 
 // (the user, Dec 3 2026: at the bottom of the cluster, not the top) bottom centre by default, over BMW's bottom strip
 const PLACES = { bottom: [680, 570], top: [680, 64], left: [100, 440], right: [1260, 440] };
@@ -57,7 +59,10 @@ class Blitzer {
         this.log = ctx.log;
         this.st = ctx.settings;
         this.config = ctx.spec.config || {};
-        this.db = new Cams(pack.open(path.join(__dirname, 'packs')), this.log);
+        // (0.7.0) the bundled packs, or the newer ones the updater downloaded
+        this.bundled = pack.open(path.join(__dirname, 'packs'));
+        this.up = new Updater(ctx.dataDir, this.log);
+        this.db = new Cams(this.up.store(this.bundled), this.log);
         this.car = new Car(ctx, ['speed']);
         this.pos = new Position(ctx, this.config.position || []);
         this.alerts = new Alerts(() => ({ tol: this.st.get('tol'), red: this.st.get('red'), mobile: this.st.get('mobile'), useDir: this.st.get('useDir'), banned: this.st.get('banned') === true }));
@@ -111,6 +116,7 @@ class Blitzer {
                 const d = this.view.d0 - (this.view.kmh || 0) / 3.6 * age / 1000;
                 if (d <= 0) this._show(null, true); else this._show(Object.assign({}, this.view, { d }));
             }
+            if (this.reloadWanted && !this.view && !this.testTimer) this._reloadPacks();
             this.kick();
         }, STATUS_MS);
         // (0.6.2) the distance between fixes: counted down at the car's speed (text layers only: a string, no pixels)
@@ -121,7 +127,24 @@ class Blitzer {
             if (age > FIX_STALE_MS) return;
             this._texts(Object.assign({}, v, { d: Math.max(0, v.d - (v.kmh || 0) / 3.6 * age / 1000) }), this.st.get('lang') || 'sr');
         }, FLOW_MS);
+        this.up.start(() => this.db.index, () => { this.reloadWanted = true; });
         this.log.info('Blitzer ' + this.ctx.spec.version + ': ' + this.db.index.length + ' packs, ' + this.db.total() + ' cameras and sections');
+    }
+
+    /** (0.7.0) new packs came in: read them again, between warnings (a camera's key is its place in its pack) */
+    _reloadPacks() {
+        this.reloadWanted = false;
+        try {
+            const db = new Cams(this.up.store(this.bundled), this.log);
+            if (!db.index.length) return;
+            this.db = db;
+            this.alerts.reset();
+            this.onRoadAt = -Infinity;
+            this.aroundAt = -Infinity;
+            if (this.st.get('posDemo')) { this.pos.setDemo(false); this.pos.setDemo(true, this.db); }
+            this.log.info('packs read again: ' + this.db.index.length + ' packs, ' + this.db.total() + ' cameras and sections');
+            this.kick();
+        } catch (e) { this.log.warn('packs read again: ' + e.message); }
     }
 
     /** the page redraws (it reads view, pos and db itself) */
@@ -378,7 +401,7 @@ class Blitzer {
     /** km/h of a fix, for the page */
     kmh(f) { return this._kmh(f); }
 
-    stop() { clearInterval(this.tick); clearInterval(this.flow); clearInterval(this.testTimer); clearTimeout(this.drawTimer); clearTimeout(this.showTimer); clearTimeout(this.offTimer); clearTimeout(this.releaseTimer); this.pos.setDemo(false); try { this.cr.close(); } catch (e) { /* exiting */ } }
+    stop() { this.up.stop(); clearInterval(this.tick); clearInterval(this.flow); clearInterval(this.testTimer); clearTimeout(this.drawTimer); clearTimeout(this.showTimer); clearTimeout(this.offTimer); clearTimeout(this.releaseTimer); this.pos.setDemo(false); try { this.cr.close(); } catch (e) { /* exiting */ } }
 }
 
 mgu.run({

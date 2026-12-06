@@ -4,6 +4,11 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 6 2026
 
+- **Blitzer 0.7.0:** the camera packs update themselves (the user: "when it gets online, update in the background").
+  - **Every week on GitHub:** `.github/workflows/blitzer-packs.yml` runs `tools/blitzer/build_packs.py` on Mondays (and by hand from Actions) and commits the packs that changed as vucko-adv. The build keeps a pack's date when nothing in it changed, keeps the pack there when Overpass gives under half its cameras, and keeps it when the roads query for the axes fails and the pack there has axes.
+  - **In the car:** `apps/blitzer/updater.js` fetches index.json from raw.githubusercontent.com when online (first a minute after the start, every 15 min until it gets through, then every 12 h), downloads each pack newer than the one in use into `<dataDir>/packs`, checks it whole (rows, dates, at least half the cameras) and writes it by rename. The app reads its packs again between warnings. Per country the newer of the bundled and the downloaded pack counts, so a new app version brings its own; a broken downloaded file falls back to the bundled one. Node 8 safe (tested on the bench's node 8.16.2).
+  - Serbia's pack is dated Dec 6 (the 0.6.3 removal), so it counts as newer than the Dec 4 one.
+
 - **Blitzer 0.6.3:** a 50 camera that is not there (the user: "on Radnicka, by the Fair, already past the Fair, a 50 warning where there is no camera"). It was OSM node 9894040620 on Bulevar vojvode Misica by the Belgrade Fair (50, `direction=both`, from a 2021 Mapillary photo); driving south-west the warning came on at the Fair's east end, 415 m before it. `data/blitzer/<cc>_extra.json` takes a new `remove` list (`[lat, lon, note]`); build_packs.py drops any camera within about 30 m. Serbia's pack: 479 -> 478 cameras (patched in place, no rebuild).
 
 ## Dec 4 2026

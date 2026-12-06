@@ -339,9 +339,18 @@ def main():
             print('  FAILED, the pack there stays: %s' % e, flush=True)
             continue
         nc, ns = add_extra(cc, cams, sections)
+        old = os.path.join(OUT, cc + '.json')
+        was = json.load(open(old, encoding='utf-8')) if os.path.exists(old) else {}
+        # (0.7.0, the weekly build on GitHub) an Overpass answer cut short must not shrink a pack the cars download
+        if len(was.get('cams', [])) > 20 and len(cams) < len(was['cams']) * 0.5:
+            print('  only %d cameras, %d in the pack there: it stays' % (len(cams), len(was['cams'])), flush=True)
+            continue
         try:
             print('  %d cameras with their road\'s axis' % add_axes(cams, fetch(cc, ways_query(cc))), flush=True)
         except Exception as e:
+            if any(len(c) > 5 and c[5] is not None for c in was.get('cams', [])):
+                print('  roads round the cameras FAILED; the pack there has axes, it stays: %s' % e, flush=True)
+                continue
             print('  roads round the cameras FAILED, no axes: %s' % e, flush=True)
             for c in cams:
                 c[5:] = [None]
@@ -353,13 +362,17 @@ def main():
                 'cams': cams, 'sections': sections}
         if cc in ROADS:
             # the motorways, junction to junction (apps/blitzer/roads.js); a failed query keeps the pack's roads
-            old = os.path.join(OUT, cc + '.json')
             try:
                 pack['roads'] = build_roads(fetch(cc, roads_query(cc)))
             except Exception as e:
                 print('  motorways FAILED, the ones there stay: %s' % e, flush=True)
-                pack['roads'] = json.load(open(old, encoding='utf-8')).get('roads', []) if os.path.exists(old) else []
+                pack['roads'] = was.get('roads', [])
             print('  %d motorway carriageways, %d junctions' % (len(pack['roads']), sum(len(r['j']) for r in pack['roads'])), flush=True)
+        # nothing new: the pack keeps its date, so the cars do not download it again (0.7.0)
+        same = lambda k: json.loads(json.dumps(pack.get(k, []))) == was.get(k, [])
+        if was and same('cams') and same('sections') and same('roads'):
+            print('  unchanged since %s' % was.get('built'), flush=True)
+            continue
         with open(os.path.join(OUT, cc + '.json'), 'w', encoding='utf-8', newline='\n') as f:
             json.dump(pack, f, ensure_ascii=False, separators=(',', ':'))
         print('  %d cameras (%d with a limit, %d with a direction), %d average-speed sections; ours: +%d, +%d'

@@ -2,7 +2,7 @@
 
 Speed camera warnings on the BMW iDrive 7 instrument cluster: fixed cameras, red-light cameras and average-speed sections, for Serbia and its neighbours. The warning is drawn through cluster-render over BMW's own gauges, or over a Zeiger theme.
 
-**Status: 0.6.3, the car's position to be tried in a car.** The camera data, the warning logic and the cluster picture work on the bench. The car's GPS position comes from sources the Store finds on the car itself when it builds the app (see "The position" below); which of them works is still to be seen in a car.
+**Status: 0.7.0, the car's position to be tried in a car.** The camera data, the warning logic and the cluster picture work on the bench. The car's GPS position comes from sources the Store finds on the car itself when it builds the app (see "The position" below); which of them works is still to be seen in a car.
 
 ## What it shows
 
@@ -37,7 +37,7 @@ A capsule, 560 x 132 px (a new warning drawn at once; while it stays, only its n
 - **Our own list** in `data/blitzer/<cc>_extra.json` (see its README): what OSM lacks. For Serbia that is mainly the motorways' average-speed sections and the newest Belgrade cameras.
 - `packs/index.json` holds each pack's box. The app loads only the packs near the car, into a 0.05° grid.
 
-Counts on Dec 3 2026: Serbia has 479 cameras (441 with a limit, 144 with a direction) and 5 average-speed sections. Packs are built for RS, BA, ME, MK, HR, SI, HU and BG. Romania, Greece, Albania and Austria timed out on a busy Overpass: `python tools/blitzer/build_packs.py ro gr al at` when it is quieter. Run the build again for fresh data and ship it as a new version.
+Counts on Dec 3 2026: Serbia has 479 cameras (441 with a limit, 144 with a direction) and 5 average-speed sections. Packs are built for RS, BA, ME, MK, HR, SI, HU and BG. Romania, Greece, Albania and Austria timed out on a busy Overpass: `python tools/blitzer/build_packs.py ro gr al at` when it is quieter. Fresh data, from 0.7.0: a GitHub workflow (`.github/workflows/blitzer-packs.yml`) runs the build every Monday and commits the packs that changed (a pack with nothing new keeps its date). In the car, `updater.js` fetches `packs/index.json` from GitHub when the car is online (a minute after the start, every 15 minutes until it gets through, then every 12 hours), downloads each newer pack into the app's data folder and uses it from the next moment with no warning on. A pack that fails to download or parse, or has under half the cameras of the one it would replace, is not used. The build itself keeps the pack there when Overpass answers short or the axes fail. Run the workflow by hand from the Actions tab when a fix should go out at once.
 
 **Licence:** the packs are OpenStreetMap data, under the ODbL. NOTICE says so, and so does the app's description. No other app's data or code is used. Paid databases (SCDB, Lufop) and Waze or Google are not used: their terms do not allow it in a published app.
 
@@ -64,6 +64,7 @@ Which SOME/IP field carries the car's own position on iDrive 7 is not documented
 | `alerts.js` | which camera to warn about; the section average |
 | `badge.js` | the picture |
 | `sound.js` | the chime and the alarm through the car's audio |
+| `updater.js` | newer packs from GitHub when the car is online (0.7.0) |
 | `geo.js` | distance, heading, a point along a heading |
 | `../../tools/blitzer/test_alerts.js` | made-up drives through every case: `node tools/blitzer/test_alerts.js` |
 

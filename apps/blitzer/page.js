@@ -62,7 +62,7 @@ const GROUPS = [
     { name: 'About', about: [
         'Blitzer is in beta: speed camera warnings on the BMW instrument cluster, for Serbia and its neighbours.',
         'Fixed and red-light cameras, average-speed sections and every Serbian motorway junction to junction.',
-        'Offline: the cameras travel with the app. Not made by or connected with BMW.',
+        'The cameras travel with the app; when the car is online, newer ones come in the background. Not made by or connected with BMW.',
     ], rows: [] },
 ];
 const CREDITS = [

@@ -1,6 +1,6 @@
 # Blitzer: our own camera list
 
-OpenStreetMap is the base. This folder holds what it lacks, country by country: `<cc>_extra.json` (`rs_extra.json` for Serbia). `tools/blitzer/build_packs.py` adds these to the country's pack. It skips a camera that OSM already has within about 30 m.
+OpenStreetMap is the base. This folder holds what it lacks, country by country: `<cc>_extra.json` (`rs_extra.json` for Serbia). `tools/blitzer/build_packs.py` adds these to the country's pack. The weekly build on GitHub (from Blitzer 0.7.0) brings a change here to the cars within a week; run the workflow by hand to send it at once. It skips a camera that OSM already has within about 30 m.
 
 ```json
 {
