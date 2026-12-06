@@ -88,6 +88,8 @@ class Blitzer {
         cr.on('layer', (ref, state, reason) => this.log.info('layer ' + ref + ': ' + state + (reason ? ' (' + reason + ')' : '')));
         cr.on('target', (t, state, holder, reason) => this.log.info('target ' + t + ': ' + state + (holder ? ' holder ' + holder : '') + (reason ? ' (' + reason + ')' : '')));
         cr.on('refused', (op, ref, reason) => this.log.warn('refused ' + op + ' ' + ref + ': ' + reason));
+        // (0.7.2, cluster-render 0.9.0) kept off the cluster until the next ignition: the page says so
+        cr.on('quarantine', (reason) => { this.log.warn('cluster-render keeps Blitzer off the cluster until the next ignition: ' + reason); this.kick(); });
         cr.connect();
 
         this.sound.start();

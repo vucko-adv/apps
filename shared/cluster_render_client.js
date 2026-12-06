@@ -172,6 +172,7 @@ class ClusterRender extends EventEmitter {
         sock.on('connect', () => {
             /* Everything made before now goes in the replay below. */
             this.connected = true;
+            this.quarantined = null;
             this._send({ op: 'hello', app: this.app, proto: PROTO });
             /* Assets first, so binds find them; binds and animations once
              * every layer and part is made. */
@@ -272,6 +273,14 @@ class ClusterRender extends EventEmitter {
             this.emit('host', ev.target, ev);      /* where target is drawn now: ev.into, '' for its own slot */
         } else if (ev.ev === 'fps_cap') {
             this.emit('fps_cap', ev.fps || 0, ev.app || '');
+        } else if (ev.ev === 'quarantine') {
+            /* cluster-render 0.9.0: in place of the hello, to an app whose layers kept restarting the cluster or the
+             * HUD; nothing it sends reaches the display until the next ignition cycle, so it sends nothing more on
+             * this connection (a reconnect asks again) */
+            this.quarantined = ev.reason || 'quarantine';
+            this.ready = false;
+            this.connected = false;
+            this.emit('quarantine', this.quarantined);
         }
     }
 

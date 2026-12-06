@@ -1358,6 +1358,8 @@ class HudApp {
         const tag = ci ? ' [connection ' + (ci + 1) + ']' : '';
         c.on('ready', () => { this.log.info('cluster-render ready' + tag + ' (backend=' + c.backend + ')'); if (ci === 0) this._rebuild(); else { this._status(); this._textsReady(ci); } });
         c.on('disconnected', () => { this.log.warn('cluster-render disconnected' + tag + ', client will retry'); this._status(); });
+        // cluster-render 0.9.0: this app's layers kept restarting the cluster or the HUD; off them until the next ignition
+        c.on('quarantine', (reason) => { this.log.warn('cluster-render quarantine' + tag + ': ' + reason + ' (off until the next ignition)'); this._status(); });
         c.on('layer', (ref, state, reason) => {
             const key = ci + ':' + ref;
             const old = this.layerStates.get(key);
@@ -1861,6 +1863,8 @@ class HudApp {
     }
 
     statusText() {
+        const q = this.clients ? this.clients.find((c) => c && c.quarantined) : this.client.quarantined ? this.client : null;
+        if (q) return this.label + ' off until the next ignition: the cluster renderer keeps it away, its layers kept restarting the ' + (this.target === 'panel' ? 'cluster' : 'HUD') + ' (' + q.quarantined + ')';
         if (!this.client.ready) {
             let there = false;
             try { there = fs.existsSync(this.socketPath); } catch (e) { /* treat as missing */ }

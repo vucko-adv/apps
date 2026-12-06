@@ -206,12 +206,14 @@ class Page {
             cv.image(this.liveImage(v), hx + (hw - badge.W) / 2, by, badge.W, badge.H);
             cv.text(fit(cv, this.words(v), 22, hw - 64, M), hx + hw / 2, by + badge.H + 40, 22, v.over ? C.text : C.soft, { font: M, align: 'center', literal: true });
         } else {
-            const cx = hx + 120, cy = hy + hh / 2, col = g.state === 'live' || g.state === 'demo' ? C.ok : this.stateColor(g.state);
+            // (0.7.2) cluster-render 0.9.0 keeps an app off the cluster until the next ignition when its layers kept restarting it
+            const q = app.cr && app.cr.quarantined;
+            const cx = hx + 120, cy = hy + hh / 2, col = q ? C.bad : g.state === 'live' || g.state === 'demo' ? C.ok : this.stateColor(g.state);
             cv.circle(cx, cy, 62, A(col, 0.12));
             cv.circle(cx, cy, 44, A(col, 0.22));
             cv.circle(cx, cy, 18, col);
-            const big = g.state === 'live' || g.state === 'demo' ? 'Road clear' : g.state === 'wait' ? 'Waiting for GPS' : 'No GPS found';
-            const sub = g.state === 'live' || g.state === 'demo' ? 'No camera in the next 30 seconds. A warning shows here and on the cluster.'
+            const big = q ? 'Cluster blocked' : g.state === 'live' || g.state === 'demo' ? 'Road clear' : g.state === 'wait' ? 'Waiting for GPS' : 'No GPS found';
+            const sub = q ? 'Until the next ignition; warnings show here. Why: ' + q : g.state === 'live' || g.state === 'demo' ? 'No camera in the next 30 seconds. A warning shows here and on the cluster.'
                 : g.state === 'wait' ? 'Blitzer listens to the sources the Store found. Drive off: the position comes with the car.'
                     : 'The Store found no position source on this car. Settings › GPS lists what the car offers.';
             cv.text(big, cx + 110, cy + 4, 54, C.text, { font: B, literal: true });

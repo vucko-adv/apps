@@ -4,6 +4,12 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 6 2026
 
+- **After the head-unit tools of Dec 4-6** (cluster-render 0.9.1, Renderer 0.6.33, Store 0.9.52, Updater 0.8.69, Deploy tool 0.8.41; the user: "rework the apps for these updates"):
+  - **shared/cluster_render_client.js:** cluster-render 0.9.0 sends `quarantine` {reason} in place of the hello to an app whose layers kept restarting the cluster or the HUD, until the next ignition. The client now keeps `quarantined`, stops sending on that connection and emits `quarantine` (before, the app just never got `ready`).
+  - **Blitzer 0.7.2:** logs it; the page's Drive tab says "Cluster blocked" with the reason, the warnings still show on the page. Disk reserve 16 MB -> 4 MB (it keeps under 1 MB: packs, log, position.txt).
+  - **Zeiger 0.82.3:** logs it; the status line says Zeiger is off until the next ignition and why. Its 64 MB disk reserve stays (Customise layouts and photos live in its data folder).
+  - Nothing else needed: the 0.9.0 shader bursts, the map's yielding, the Renderer's freed buffers for hidden apps and the deploy tool's install-time code cache work without changes.
+
 - **Blitzer 0.7.1 and the Store's updates:** the user: "when I update, it does not show a version like 0.70 but a commit number".
   - On a branch the Store counts every commit as a new revision of every app and shows its short sha when the version is unchanged; with no `shared` list in mgu-repo.json the whole repository but the other apps' folders counts. Now `mgu-repo.json` names `"shared": ["kit", "shared"]`: an app has an update only when its folder, the build script, kit/ or shared/ changes (mgu-store docs/PUBLISHING.md).
   - The weekly packs go to `data/blitzer/packs` (`build_packs.py --out`), not the app's folder, so they are not a weekly Blitzer revision; the updater reads them there.
