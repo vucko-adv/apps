@@ -2,11 +2,15 @@
 
 Newest first. Dates are when the build was pushed.
 
+## Dec 7 2026
+
+- **Blitzer 0.7.3:** the update to 0.7.2 failed in the car: "AppManager::install failed due update exceeds 'maxDiskUsage'. Abort update.", the old version kept. The app itself is about 2.4 MB unpacked and the app manager counts the update against the reserve (by the look of it, the new copy beside the old), so 4 MB is too little. Back to 16 MB, as up to 0.7.1.
+
 ## Dec 6 2026
 
 - **After the head-unit tools of Dec 4-6** (cluster-render 0.9.1, Renderer 0.6.33, Store 0.9.52, Updater 0.8.69, Deploy tool 0.8.41; the user: "rework the apps for these updates"):
   - **shared/cluster_render_client.js:** cluster-render 0.9.0 sends `quarantine` {reason} in place of the hello to an app whose layers kept restarting the cluster or the HUD, until the next ignition. The client now keeps `quarantined`, stops sending on that connection and emits `quarantine` (before, the app just never got `ready`).
-  - **Blitzer 0.7.2:** logs it; the page's Drive tab says "Cluster blocked" with the reason, the warnings still show on the page. Disk reserve 16 MB -> 4 MB (it keeps under 1 MB: packs, log, position.txt).
+  - **Blitzer 0.7.2:** logs it; the page's Drive tab says "Cluster blocked" with the reason, the warnings still show on the page. Disk reserve 16 MB -> 4 MB (it keeps under 1 MB: packs, log, position.txt). Undone in 0.7.3.
   - **Zeiger 0.82.3:** logs it; the status line says Zeiger is off until the next ignition and why. Its 64 MB disk reserve stays (Customise layouts and photos live in its data folder).
   - Nothing else needed: the 0.9.0 shader bursts, the map's yielding, the Renderer's freed buffers for hidden apps and the deploy tool's install-time code cache work without changes.
 

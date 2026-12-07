@@ -2,12 +2,12 @@
   "id": "blitzer",
   "title": "Blitzer",
   "description": "Blitzer is in beta: speed camera warnings on the BMW instrument cluster. Fixed cameras, red-light cameras and average-speed sections for Serbia and its neighbours, from OpenStreetMap (ODbL, (c) OpenStreetMap contributors) and our own list. With a chime and an alarm from the car's speakers. A hobby project, not made by or connected with BMW; it does not replace watching the road and the signs.",
-  "whatsNew": "If the cluster renderer (0.9.0 and later) ever keeps Blitzer off the cluster until the next ignition, the page says so and the warnings still show there. Reserves 4 MB of disk instead of 16. From 0.7.1: camera data updates itself in the background when the car is online, from a weekly OpenStreetMap build. From 0.6.3: the 50 by the Belgrade Fair that is not there is gone.",
-  "version": "0.7.2",
+  "whatsNew": "Fixes the update from 0.7.1 and older, which the car refused (\"update exceeds maxDiskUsage\"): Blitzer reserves 16 MB of disk again. From 0.7.2: if the cluster renderer ever keeps Blitzer off the cluster until the next ignition, the page says so. From 0.7.1: camera data updates itself in the background when the car is online. From 0.6.3: the 50 by the Belgrade Fair that is not there is gone.",
+  "version": "0.7.3",
   "internet": true,
   "vendor": "custom",
   "loggingId": "OABL",
-  "maxDiskUsage": 4194304,
+  "maxDiskUsage": 16777216,
   "iconGlyph": "BLZ",
   "shared": [
     "cluster_render_client.js"

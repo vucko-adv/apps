@@ -2,7 +2,7 @@
 
 Speed camera warnings on the BMW iDrive 7 instrument cluster: fixed cameras, red-light cameras and average-speed sections, for Serbia and its neighbours. The warning is drawn through cluster-render over BMW's own gauges, or over a Zeiger theme.
 
-**Status: 0.7.2, the car's position to be tried in a car.** The camera data, the warning logic and the cluster picture work on the bench. The car's GPS position comes from sources the Store finds on the car itself when it builds the app (see "The position" below); which of them works is still to be seen in a car.
+**Status: 0.7.3, the car's position to be tried in a car.** The camera data, the warning logic and the cluster picture work on the bench. The car's GPS position comes from sources the Store finds on the car itself when it builds the app (see "The position" below); which of them works is still to be seen in a car.
 
 ## What it shows
 
