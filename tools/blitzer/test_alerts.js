@@ -176,3 +176,42 @@ console.log('motorway sections: all good (' + rd.roads.length + ' carriageways; 
     assert(drive(159) && drive(339), 'along the boulevard, either way: warns');
     console.log('0.6.2 road axis: all good');
 }
+
+// 10. (0.8.0, the user: a camera on a street near the one driven, warned through a bug) a camera with its road's line
+// warns only on that road: a parallel street 60 m over stays quiet, its own street warns, also round a bend, and past
+// the line's end (1.5 km) the old checks decide
+{
+    const CAM = [44.81, 20.45];
+    // the camera's street: straight west-east for 1 km before the camera, then it bends north-east after it; a line
+    // point every 100 m
+    const line = [];
+    for (let s = -1000; s <= 0; s += 100) { const p = geo.move(CAM[0], CAM[1], 90, s); line.push(p[0], p[1]); }
+    for (let s = 100; s <= 600; s += 100) { const p = geo.move(CAM[0], CAM[1], 45, s); line.push(p[0], p[1]); }
+    const pk4 = {
+        'index.json': [{ cc: 'vv', name: 'T5', built: 'x', cams: 2, sections: 0, box: [44.7, 20.3, 44.9, 20.6] }],
+        'vv.json': { cams: [[CAM[0], CAM[1], 50, 90, 'fixed', 90, line]], sections: [] },
+    };
+    const db4 = new Cams({ json: (n) => pk4[n] || {} }, null);
+    db4.around(44.81, 20.45);
+    const drive = (north, from, to, kmh) => {
+        const a = new Alerts(() => ({})), out = [];
+        let t = 0;
+        for (let s = from; s <= to; s += 10) {
+            const p = geo.move(...geo.move(CAM[0], CAM[1], 0, north), 90, s);
+            t += 10 / (kmh / 3.6) * 1000;
+            out.push({ s, v: a.update({ lat: p[0], lon: p[1], heading: 90, kmh, t }, db4) });
+        }
+        return out;
+    };
+    assert(!drive(60, -900, 100, 50).some((x) => x.v && x.v.key === 'vvc0'), 'a parallel street 60 m north: quiet');
+    assert(!drive(-70, -900, 100, 50).some((x) => x.v && x.v.key === 'vvc0'), 'a parallel street 70 m south: quiet');
+    const own = drive(0, -900, 100, 50);
+    assert(own.some((x) => x.v && x.v.key === 'vvc0'), 'its own street: warns');
+    assert(drive(20, -900, 100, 50).some((x) => x.v && x.v.key === 'vvc0'), 'its own street with the GPS 20 m off: warns');
+    // the line itself: the distances and the ends
+    const r0 = Alerts.roadOff(...geo.move(...geo.move(CAM[0], CAM[1], 90, -500), 0, 60), line);
+    assert(r0.inside && Math.abs(r0.off - 60) < 2, '60 m off the line: ' + r0.off);
+    const r1 = Alerts.roadOff(...geo.move(...geo.move(CAM[0], CAM[1], 90, -1300), 0, 60), line);
+    assert(!r1.inside, 'past the line\'s west end: not covered');
+    console.log('0.8.0 the camera\'s road: all good');
+}

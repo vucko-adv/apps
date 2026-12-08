@@ -12,10 +12,14 @@ Sources
 
 A pack:
     { "cc": "rs", "name": "Srbija", "built": "2026-12-03", "source": "...",
-      "cams": [[lat, lon, limit|null, dir|null, kind, axis|null], ...],      kind: "fixed", "red" (red light), "mobile"
+      "cams": [[lat, lon, limit|null, dir|null, kind, axis|null, road|null], ...],      kind: "fixed", "red" (red light), "mobile",
+                                                                       (0.8.0) "bump" (a speed bump), "school" (a school zone)
       "sections": [[lat1, lon1, lat2, lon2, limit|null], ...] }   average speed: from (lat1, lon1) to (lat2, lon2)
     dir: the heading in degrees (0 north, clockwise) of the traffic the camera checks, null when not known.
     axis: (0.6.2) the camera's road, 0-179 degrees either way along it, null when not known (add_axes).
+    road: (0.8.0) the camera's road itself, ROAD_LINE_M each way along it from the camera (through the next ways where
+        the road goes on), as [lat1, lon1, lat2, lon2, ...]; null when not known (add_roads). The app warns only while the
+        car is on it, so a camera on a street beside the car's is not warned about.
 A failed query keeps the pack that is there. Python 3, no packages.
 """
 import datetime, json, os, re, sys, time, urllib.parse, urllib.request
@@ -45,7 +49,9 @@ def query(cc):
         area = 'area["ISO3166-1"="XK"]->.a;'
     return ('[out:json][timeout:300];' + area +
             '(node["highway"="speed_camera"](area.a);'
-            'relation["type"="enforcement"]["enforcement"~"^(maxspeed|average_speed|traffic_signals)$"](area.a););'
+            'relation["type"="enforcement"]["enforcement"~"^(maxspeed|average_speed|traffic_signals)$"](area.a);'
+            # (0.8.0) speed bumps and school zones (the app warns about them only when asked, 300 m ahead)
+            'node["traffic_calming"~"^(bump|hump|table|cushion)$"](area.a);node["hazard"~"^(school_zone|children)$"](area.a););'
             'out body;>;out body qt;')
 
 
@@ -123,8 +129,13 @@ def build(cc, data):
         for n in role.get('device', []):
             cam(n, limit, kind)
     for n in nodes.values():
-        if n.get('tags', {}).get('highway') == 'speed_camera':
-            cam(n, None, 'mobile' if n['tags'].get('speed_camera') == 'mobile' else 'fixed')
+        t = n.get('tags', {})
+        if t.get('highway') == 'speed_camera':
+            cam(n, None, 'mobile' if t.get('speed_camera') == 'mobile' else 'fixed')
+        elif t.get('traffic_calming') in ('bump', 'hump', 'table', 'cushion'):
+            cam(n, None, 'bump')
+        elif t.get('hazard') in ('school_zone', 'children'):
+            cam(n, None, 'school')
     return cams, sections
 
 
@@ -240,18 +251,24 @@ def build_roads(data):
     return roads
 
 
+MAJOR_KINDS = '^(motorway|trunk|primary|secondary|tertiary)(_link)?$'   # (0.8.0) followed ROAD_LINE_M round each camera
 ROAD_KINDS = '^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|road|service)(_link)?$'
 AXIS_NEAR_M = 20     # a camera's road: a highway way within this
 AXIS_AGREE_DEG = 30  # several roads that close (a junction): an axis only when they all run within this of each other
 
 
 def ways_query(cc):
-    """(Blitzer 0.6.2) the roads round every camera, for its road's axis"""
+    """(Blitzer 0.6.2) the roads round every camera, for its road's axis; (0.8.0) and every road joining them, so a
+    camera's road can be followed on past the end of its own way (add_roads), and the main roads within ROAD_LINE_M
+    (a minor road is followed one way on only: all of them that far round every camera is too much for Overpass)"""
     area = 'area["ISO3166-1"="%s"][admin_level=2]->.a;' % cc.upper() if cc != 'xk' else 'area["ISO3166-1"="XK"]->.a;'
-    return ('[out:json][timeout:300];' + area +
+    return ('[out:json][timeout:600];' + area +
             'relation["type"="enforcement"]["enforcement"~"^(maxspeed|traffic_signals)$"](area.a)->.r;'
-            '(node["highway"="speed_camera"](area.a);node(r.r:"device"););'
-            'way(around:%d)["highway"~"%s"];out body geom;' % (AXIS_NEAR_M, ROAD_KINDS))
+            '(node["highway"="speed_camera"](area.a);node(r.r:"device");'
+            'node["traffic_calming"~"^(bump|hump|table|cushion)$"](area.a);node["hazard"~"^(school_zone|children)$"](area.a);)->.c;'
+            'way(around.c:%d)["highway"~"%s"]->.w;node(w.w)->.n;'
+            '(.w;way(bn.n)["highway"~"%s"];way(around.c:%d)["highway"~"%s"];);out body geom;'
+            % (AXIS_NEAR_M, ROAD_KINDS, ROAD_KINDS, ROAD_LINE_M, MAJOR_KINDS))
 
 
 def _bearing(a, b):
@@ -305,6 +322,149 @@ def add_axes(cams, data):
     return n
 
 
+ROAD_LINE_M = 1500     # (0.8.0) a camera's road: this far each way along it from the camera (the app warns 1.5 km ahead at most)
+ROAD_TURN_DEG = 50     # the road goes on into the next way only if it turns less than this there
+ROAD_SIMPLIFY_M = 4    # its points within this of the line through their neighbours are left out
+# a camera beside a road and a service road (a car park, a petrol station): the service road counts as this much further
+ROAD_PENALTY_M = {'service': 12, 'living_street': 6}
+
+
+SPOT_LINE_M = 400      # a speed bump's or school zone's road: this far each way (the app warns 300 m ahead of them)
+
+
+def _simplify(pts, tol):
+    """Douglas-Peucker on (lat, lon) points, tol in metres"""
+    if len(pts) < 3:
+        return pts
+    keep = [False] * len(pts)
+    keep[0] = keep[-1] = True
+    stack = [(0, len(pts) - 1)]
+    while stack:
+        a, b = stack.pop()
+        best, bi = 0, -1
+        for i in range(a + 1, b):
+            d = _off(pts[i], pts[a], pts[b])
+            if d > best:
+                best, bi = d, i
+        if bi >= 0 and best > tol:
+            keep[bi] = True
+            stack += [(a, bi), (bi, b)]
+    return [q for q, k in zip(pts, keep) if k]
+
+
+def add_roads(cams, data):
+    """(Blitzer 0.8.0, the user: a camera on a street beside the one driven must not warn) Each camera gets its road as
+    a line, ROAD_LINE_M each way from the camera, as its 7th field (null: no road found). The road is the camera's
+    nearest way (a service road counts ROAD_PENALTY_M further; a camera with a direction prefers a way running that
+    way); at a way's end the line goes on into the joining way that turns least, if under ROAD_TURN_DEG, the one with
+    the same name or ref first."""
+    import math
+    ways, at_node = {}, {}
+    for w in data.get('elements', []):
+        if w.get('type') != 'way' or not w.get('geometry') or not w.get('nodes'):
+            continue
+        g = [(p['lat'], p['lon']) if p else None for p in w['geometry']]
+        if None in g or len(g) != len(w['nodes']) or len(g) < 2:
+            continue
+        t = w.get('tags', {})
+        ways[w['id']] = {'nodes': w['nodes'], 'g': g, 'kind': (t.get('highway') or '').replace('_link', ''),
+                         'name': t.get('name') or t.get('ref') or ''}
+        for i, n in enumerate(w['nodes']):
+            at_node.setdefault(n, []).append((w['id'], i))
+
+    def turn(a, b):
+        x = abs(a - b) % 360
+        return min(x, 360 - x)
+
+    def walk(wid, i, step, length, name):
+        """points from way wid's point i on, step +1 or -1, up to length metres, then on into the next way"""
+        out, w, seen = [], ways[wid], {wid}
+        while length > 0:
+            j = i + step
+            if 0 <= j < len(w['g']):
+                d = _dist(w['g'][i], w['g'][j])
+                out.append(w['g'][j]); length -= d; i = j
+                continue
+            # the way's end: the joining way that goes on most straight
+            n, last = w['nodes'][i], _bearing(w['g'][i - step], w['g'][i])
+            best = None
+            for (vid, k) in at_node.get(n, []):
+                if vid in seen:
+                    continue
+                v = ways[vid]
+                for st in (1, -1):
+                    if 0 <= k + st < len(v['g']):
+                        tt = turn(last, _bearing(v['g'][k], v['g'][k + st]))
+                        score = tt - (15 if name and v['name'] == name else 0)
+                        if tt < ROAD_TURN_DEG and (best is None or score < best[0]):
+                            best = (score, vid, k, st)
+            if not best:
+                break
+            _, wid, i, step = best
+            w = ways[wid]; seen.add(wid)
+        return out
+
+    # the segments for finding a camera's way, on a coarse grid
+    grid = {}
+    for wid, w in ways.items():
+        for i in range(len(w['g']) - 1):
+            a, b = w['g'][i], w['g'][i + 1]
+            for la in range(int(min(a[0], b[0]) / 0.002), int(max(a[0], b[0]) / 0.002) + 1):
+                for lo in range(int(min(a[1], b[1]) / 0.002), int(max(a[1], b[1]) / 0.002) + 1):
+                    grid.setdefault((la, lo), []).append((wid, i))
+    n = 0
+    for c in cams:
+        p, best = (c[0], c[1]), None
+        for dla in (-1, 0, 1):
+            for dlo in (-1, 0, 1):
+                for (wid, i) in grid.get((int(c[0] / 0.002) + dla, int(c[1] / 0.002) + dlo), []):
+                    w = ways[wid]
+                    d = _off(p, w['g'][i], w['g'][i + 1])
+                    if d > AXIS_NEAR_M:
+                        continue
+                    score = d + ROAD_PENALTY_M.get(w['kind'], 0)
+                    if isinstance(c[3], int):
+                        b = _bearing(w['g'][i], w['g'][i + 1])
+                        if min(turn(b, c[3]), turn(b + 180, c[3])) > 45:
+                            score += 15
+                    if best is None or score < best[0]:
+                        best = (score, wid, i)
+        road = None
+        if best:
+            _, wid, i = best
+            w = ways[wid]
+            far = SPOT_LINE_M if c[4] in ('bump', 'school') else ROAD_LINE_M
+            back = walk(wid, i + 1, -1, far, w['name'])                  # from the segment's end back past its start
+            fwd = walk(wid, i, 1, far, w['name'])                        # from its start on past its end
+            line = list(reversed(back)) + fwd
+            line = _simplify(line, ROAD_SIMPLIFY_M)
+            if len(line) >= 2:
+                road = [v for q in line for v in (round(q[0], ROUND), round(q[1], ROUND))]
+                n += 1
+        while len(c) < 6:
+            c.append(None)
+        c[6:] = [road]
+    return n
+
+
+def trim_spots(cams):
+    """(0.8.0) cut a speed bump's or school zone's road line to SPOT_LINE_M each way from it (a pack built before)"""
+    for c in cams:
+        if len(c) < 7 or not c[6] or c[4] not in ('bump', 'school'):
+            continue
+        pts = [(c[6][i], c[6][i + 1]) for i in range(0, len(c[6]), 2)]
+        k = min(range(len(pts) - 1), key=lambda i: _off((c[0], c[1]), pts[i], pts[i + 1]))
+        keep, d = [pts[k], pts[k + 1]], 0
+        for i in range(k, 0, -1):
+            if d > SPOT_LINE_M: break
+            d += _dist(pts[i], pts[i - 1]); keep.insert(0, pts[i - 1])
+        d = 0
+        for i in range(k + 1, len(pts) - 1):
+            if d > SPOT_LINE_M: break
+            d += _dist(pts[i], pts[i + 1]); keep.append(pts[i + 1])
+        c[6] = [v for q in keep for v in q]
+
+
 def add_extra(cc, cams, sections):
     """data/blitzer/<cc>_extra.json: { cams: [[lat, lon, limit, dir, kind, note]], sections: [[lat1, lon1, lat2, lon2, limit, note]],
     remove: [[lat, lon, note]] } (OSM cameras that are not there: dropped within about 30 m)"""
@@ -350,14 +510,16 @@ def main():
             print('  only %d cameras, %d in the pack there: it stays' % (len(cams), len(was['cams'])), flush=True)
             continue
         try:
-            print('  %d cameras with their road\'s axis' % add_axes(cams, fetch(cc, ways_query(cc))), flush=True)
+            ways = fetch(cc, ways_query(cc))
+            print('  %d cameras with their road\'s axis' % add_axes(cams, ways), flush=True)
+            print('  %d cameras with their road\'s line' % add_roads(cams, ways), flush=True)
         except Exception as e:
             if any(len(c) > 5 and c[5] is not None for c in was.get('cams', [])):
                 print('  roads round the cameras FAILED; the pack there has axes, it stays: %s' % e, flush=True)
                 continue
             print('  roads round the cameras FAILED, no axes: %s' % e, flush=True)
             for c in cams:
-                c[5:] = [None]
+                c[5:] = [None, None]
                 if c[3] in ('forward', 'backward'):
                     c[3] = None
         cams.sort(key=lambda c: (c[0], c[1])); sections.sort(key=lambda s: (s[0], s[1], s[2], s[3]))
@@ -390,8 +552,12 @@ def main():
             pts = [(c[0], c[1]) for c in p['cams']] + [(s[0], s[1]) for s in p['sections']] + [(s[2], s[3]) for s in p['sections']]
             if not pts:
                 continue
-            e = {'cc': p['cc'], 'name': p['name'], 'built': p['built'], 'cams': len(p['cams']), 'sections': len(p['sections']),
+            # (0.8.0) "cams": the cameras only; the speed bumps and school zones as "spots"
+            spots = sum(1 for c in p['cams'] if len(c) > 4 and c[4] in ('bump', 'school'))
+            e = {'cc': p['cc'], 'name': p['name'], 'built': p['built'], 'cams': len(p['cams']) - spots, 'sections': len(p['sections']),
                  'box': [min(a for a, b in pts), min(b for a, b in pts), max(a for a, b in pts), max(b for a, b in pts)]}
+            if spots:
+                e['spots'] = spots
             if p['cc'] in BANNED:
                 e['legal'] = 'banned'
             idx.append(e)

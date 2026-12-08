@@ -4,6 +4,12 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 8 2026
 
+- **Blitzer 0.8.0** (the user: what matters most is that the cameras are reliable and accurate; ideas from SpeedCAM's README, no code):
+  - **A camera warns only on its own road.** The packs carry each camera's road as a line (build_packs.py `add_roads`, pack field 7; the ways query also fetches the main roads within 1.5 km); alerts.js `roadOff` lets a camera warn only while the car is within 35 m of the line and running along it. Serbia, measured on its own data: false warnings from the other roads near a camera 424 -> 42, warnings on the camera's own road 726 of 729 as before. tools/blitzer/test_alerts.js has the parallel-street case.
+  - **GPS quality:** jumps (further than the car could have gone) are not used, three in a row are taken; the page shows fixes per second, the last fix's age and the jumps, and "Weak fix".
+  - **Each kind** off, a picture, or a picture with the chime (kindFixed, kindSection, kindRed, kindMobile, kindBump, kindSchool; the old red / mobile switches carried over once). **Speed bumps and school zones** from OpenStreetMap, off by default, 300 m ahead. A **Roads** settings group.
+  - **The HUD:** the warning there too (setting hud, off by default).
+  - Rear-facing and dummy cameras: no data for them in OpenStreetMap here (3759 cameras in RS, HR, AT, HU and SI looked at), so nothing to do yet.
 - **Zeiger 0.83.0, VFD** (the user: "quite cramped", the coolant "a dash" where the fuel has a bar, the fuel and rpm scales "not from the same theme"; then the right window as a trip computer and more colours):
   - The coolant is a dot band like the fuel (C to H, red from 120 °C); both have the rpm scale's ticks and lettering under them. The rpm band is wider and lower, the speed's SPEED and km/h as before.
   - The bottom windows sit near the bottom edge: the right one starts right of BMW's gear letter window (panel x 1380-1460 from y 660), the left one mirrors it, the belt light stays in the gap.

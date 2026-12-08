@@ -37,12 +37,20 @@ const GROUPS = [
         ['enabled', 'Warnings on the cluster', 'off: nothing is drawn, the page still shows them'],
         ['tol', 'Over the limit from', 'the warning turns red past the limit plus this'],
         ['place', 'Where on the cluster', 'bottom centre is clear of BMW\'s gauges'],
+        ['hud', 'On the HUD too', 'the sign and the distance on the windscreen'],
         ['lang', 'Language on the cluster', 'the words in the warning'],
     ] },
-    { name: 'What to warn about', about: 'Fixed speed cameras always warn. These can be turned off or on.', rows: [
+    // (0.8.0) each kind: off, a picture, or a picture with the chime
+    { name: 'What to warn about', about: 'Each kind: off, a picture, or a picture with the chime.', rows: [
+        ['kindFixed', 'Speed cameras', 'fixed cameras, always shown'],
+        ['kindSection', 'Average-speed sections', 'marked sections, always shown'],
+        ['kindRed', 'Red-light cameras', 'at traffic lights'],
+        ['kindMobile', 'Mobile camera spots', 'places where the police often stand'],
+        ['kindBump', 'Speed bumps', 'where OpenStreetMap has them, 300 m ahead'],
+        ['kindSchool', 'School zones', 'where OpenStreetMap has them, 300 m ahead'],
+    ] },
+    { name: 'Roads', about: 'Which cameras count on the road you drive.', rows: [
         ['motorway', 'Motorway sections', 'the average from junction to junction'],
-        ['red', 'Red-light cameras', 'at traffic lights'],
-        ['mobile', 'Mobile camera spots', 'places where the police often stand'],
         ['useDir', 'Only my side of the road', 'cameras facing the other way stay quiet'],
         ['banned', 'Where not allowed: warn anyway', 'North Macedonia forbids it · at your own risk'],
     ] },
@@ -130,9 +138,10 @@ class Page {
         const on = (k) => this.get(k) !== false;
         if (g.name === 'Warnings') return (on('enabled') ? 'on' : 'off') + ' · red from ' + this.valueText('tol').toLowerCase() + ' · ' + this.valueText('place').toLowerCase();
         if (g.name === 'What to warn about') {
-            const s = [['motorway', 'motorways'], ['red', 'red lights'], ['mobile', 'mobile spots']].filter((x) => this.get(x[0]) === true).map((x) => x[1]);
+            const s = [['kindRed', 'red lights'], ['kindMobile', 'mobile spots'], ['kindBump', 'bumps'], ['kindSchool', 'schools']].filter((x) => this.get(x[0]) && this.get(x[0]) !== 'off').map((x) => x[1]);
             return 'speed cameras' + (s.length ? ', ' + s.join(', ') : '');
         }
+        if (g.name === 'Roads') return [on('motorway') ? 'motorway sections' : null, on('useDir') ? 'my side only' : 'both sides', this.get('banned') === true ? 'warn where banned' : null].filter(Boolean).join(' · ');
         if (g.name === 'GPS') return this.gps().line;
         if (g.name === 'Sound') return this.get('sound') === 'off' ? 'off' : (this.get('sound') === 'interrupt' ? 'music stops' : 'over the music') + ' · ' + this.valueText('volume') + (this.get('alarm') !== false ? ' · alarm' : '');
         if (g.name === 'Demo') return 'demo drive ' + (this.get('posDemo') ? 'on' : 'off');
@@ -144,11 +153,16 @@ class Page {
     gps() {
         const pos = this.app.pos, f = pos.fix, fresh = f && Date.now() - f.t < FIX_STALE_MS, n = pos.sources.length;
         if (fresh && f.src === 'demo') return { state: 'demo', label: 'DEMO DRIVE', line: 'the demo drive', src: 'Demo drive' };
-        if (fresh) return { state: 'live', label: 'GPS', line: 'from the car', src: f.src };
+        // (0.8.0) its quality: weak (jumps, slow or late fixes) shows so, with the numbers
+        if (fresh) {
+            const q = this.app.quality ? this.app.quality() : null;
+            if (q && q.level === 'weak') return { state: 'weak', label: 'GPS WEAK', line: q.line, src: f.src, q };
+            return { state: 'live', label: 'GPS', line: q ? q.line : 'from the car', src: f.src, q };
+        }
         if (n) return { state: 'wait', label: 'NO GPS YET', line: n + ' sources found, none sending yet', src: null };
         return { state: 'none', label: 'NO GPS', line: 'no source found on this car', src: null };
     }
-    stateColor(s) { return s === 'live' ? C.ok : s === 'demo' ? C.acc : s === 'wait' ? C.warn : C.bad; }
+    stateColor(s) { return s === 'live' ? C.ok : s === 'demo' ? C.acc : s === 'wait' || s === 'weak' ? C.warn : C.bad; }
 
     /* ---------- drawing ---------- */
     render() {
@@ -185,7 +199,7 @@ class Page {
     words(v) {
         const what = v.mode === 'road' ? v.ref + ' to ' + badge.plain(v.to || 'the end') + ': your average since ' + badge.plain(v.from || 'joining')
             : v.mode === 'section' ? 'Average-speed section: your average since its start'
-                : v.kind === 'red' ? 'Red-light camera' : v.kind === 'mobile' ? 'A place where mobile cameras stand' : 'Speed camera';
+                : v.kind === 'red' ? 'Red-light camera' : v.kind === 'mobile' ? 'A place where mobile cameras stand' : v.kind === 'bump' ? 'Speed bump' : v.kind === 'school' ? 'School zone' : 'Speed camera';
         const lim = v.limit ? ', limit ' + v.limit : '';
         const over = v.over ? (v.mode === 'cam' ? ' · ' + Math.max(1, Math.round(v.kmh - v.limit)) + ' km/h over' : ' · over the limit') : '';
         return what + lim + over;
@@ -208,12 +222,12 @@ class Page {
         } else {
             // (0.7.2) cluster-render 0.9.0 keeps an app off the cluster until the next ignition when its layers kept restarting it
             const q = app.cr && app.cr.quarantined;
-            const cx = hx + 120, cy = hy + hh / 2, col = q ? C.bad : g.state === 'live' || g.state === 'demo' ? C.ok : this.stateColor(g.state);
+            const cx = hx + 120, cy = hy + hh / 2, col = q ? C.bad : g.state === 'live' || g.state === 'weak' || g.state === 'demo' ? C.ok : this.stateColor(g.state);
             cv.circle(cx, cy, 62, A(col, 0.12));
             cv.circle(cx, cy, 44, A(col, 0.22));
             cv.circle(cx, cy, 18, col);
-            const big = q ? 'Cluster blocked' : g.state === 'live' || g.state === 'demo' ? 'Road clear' : g.state === 'wait' ? 'Waiting for GPS' : 'No GPS found';
-            const sub = q ? 'Until the next ignition; warnings show here. Why: ' + q : g.state === 'live' || g.state === 'demo' ? 'No camera in the next 30 seconds. A warning shows here and on the cluster.'
+            const big = q ? 'Cluster blocked' : g.state === 'live' || g.state === 'weak' || g.state === 'demo' ? 'Road clear' : g.state === 'wait' ? 'Waiting for GPS' : 'No GPS found';
+            const sub = q ? 'Until the next ignition; warnings show here. Why: ' + q : g.state === 'weak' ? 'The GPS is weak (' + g.line + '): a warning may come late.' : g.state === 'live' || g.state === 'demo' ? 'No camera in the next 30 seconds. A warning shows here and on the cluster.'
                 : g.state === 'wait' ? 'Blitzer listens to the sources the Store found. Drive off: the position comes with the car.'
                     : 'The Store found no position source on this car. Settings › GPS lists what the car offers.';
             cv.text(big, cx + 110, cy + 4, 54, C.text, { font: B, literal: true });
@@ -239,9 +253,10 @@ class Page {
         const ch1 = 132;
         card(cv, rx, y, rw, ch1);
         cv.text('GPS', rx + 24, y + 38, 17, C.dim, { font: B, spacing: 2, literal: true });
-        pill(cv, rx + rw - 18, y + 16, g.state === 'live' ? 'LIVE' : g.state === 'demo' ? 'DEMO' : g.state === 'wait' ? 'WAITING' : 'NOT FOUND', this.stateColor(g.state));
-        cv.text(fit(cv, g.state === 'live' ? 'From the car' : g.state === 'demo' ? 'Demo drive' : g.state === 'wait' ? 'Not sending yet' : 'Not found', 30, rw - 48, B), rx + 24, y + 82, 30, C.text, { font: B, literal: true });
-        cv.text(fit(cv, g.src && g.state === 'live' ? g.src : g.line, 18, rw - 48, M), rx + 24, y + 110, 18, C.dim, { font: M, literal: true });
+        pill(cv, rx + rw - 18, y + 16, g.state === 'live' ? 'LIVE' : g.state === 'weak' ? 'WEAK' : g.state === 'demo' ? 'DEMO' : g.state === 'wait' ? 'WAITING' : 'NOT FOUND', this.stateColor(g.state));
+        cv.text(fit(cv, g.state === 'live' ? 'Good fix' : g.state === 'weak' ? 'Weak fix' : g.state === 'demo' ? 'Demo drive' : g.state === 'wait' ? 'Not sending yet' : 'Not found', 30, rw - 48, B), rx + 24, y + 82, 30, g.state === 'weak' ? C.warn : C.text, { font: B, literal: true });
+        // (0.8.0) the fixes' rate, their age and the jumps; the source's name on the GPS settings page
+        cv.text(fit(cv, g.line, 18, rw - 48, M), rx + 24, y + 110, 18, C.dim, { font: M, literal: true });
         cv.target(rx, y, rw, ch1, () => { this.tab = 2; this.group = 2; this.kick(); }, 'gps', 16);
         y += ch1 + 14;
         const ch2 = 132, db = app.db, loaded = Object.keys(db.loaded);

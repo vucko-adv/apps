@@ -34,6 +34,32 @@ const HOLD_MS = 2500, BEHIND_DEG = 100, PAIR_M = 80, AT_M = 30;
 // road (its axis, from the pack) must run within AXIS_DEG of the car's way; the camera already warned about keeps its
 // warning on a bend
 const AXIS_DEG = 40;
+// (0.8.0, the user: a camera on a nearby street the car is not on must not warn) a camera with its road's line (the
+// pack's 7th field) warns only while the car is within ROAD_M of that line and running along it (ROAD_DEG); past the
+// line's ends (it reaches ROAD_LINE_M along the road) the checks above decide as before. ROAD_M allows for the GPS in a
+// city street and a wide road; a street one block over is 60 m and more away
+const ROAD_M = 35, ROAD_DEG = 45;
+// (0.8.0) speed bumps and school zones: warned about from this close only (they need no 30 s ahead)
+const NEAR_KIND_M = 300;
+
+/** The car against a camera's road line: { off: metres from the line, along: the line's bearing there, inside: false
+ *  when the nearest point is past one of the line's ends (the line does not reach the car) } */
+function roadOff(lat, lon, line) {
+    const kx = Math.cos(lat * Math.PI / 180) * 111320, ky = 110540;
+    let best = null;
+    const n = line.length / 2;
+    for (let i = 0; i < n - 1; i++) {
+        const ax = (line[2 * i + 1] - lon) * kx, ay = (line[2 * i] - lat) * ky;
+        const bx = (line[2 * i + 3] - lon) * kx, by = (line[2 * i + 2] - lat) * ky;
+        const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy;
+        const u = L2 ? -(ax * dx + ay * dy) / L2 : 0, t = Math.max(0, Math.min(1, u));
+        const d = Math.hypot(ax + dx * t, ay + dy * t);
+        if (!best || d < best.off) best = { off: d, i, u, along: (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360 };
+    }
+    if (!best) return null;
+    best.inside = !((best.i === 0 && best.u < 0) || (best.i === n - 2 && best.u > 1));
+    return best;
+}
 
 class Alerts {
     constructor(opts) {
@@ -85,11 +111,23 @@ class Alerts {
                 if (c.legal === 'banned' && !o.banned) continue;
                 if (c.kind === 'red' && o.red === false) continue;
                 if (c.kind === 'mobile' && !o.mobile) continue;
+                if ((c.kind === 'bump' && !o.bump) || (c.kind === 'school' && !o.school)) continue;
+                if ((c.kind === 'bump' || c.kind === 'school') && c.d > NEAR_KIND_M && c.key !== cur) continue;
                 const off = geo.angle(geo.bearing(fix.lat, fix.lon, c.lat, c.lon), fix.heading);
                 if (!(off <= AHEAD_DEG || (c.d < NEAR_M && off <= AHEAD_NEAR_DEG))) continue;
                 if (!keep && c.d > LATERAL_FROM_M && c.d * Math.sin(off * Math.PI / 180) > LATERAL_M) continue;
                 if (c.dir !== null && c.dir !== undefined && o.useDir !== false && geo.angle(fix.heading, c.dir) > DIR_DEG) continue;
                 if (c.axis !== null && c.axis !== undefined && c.key !== cur) { const x = geo.angle(fix.heading, c.axis); if (Math.min(x, 180 - x) > AXIS_DEG) continue; }
+                // (0.8.0) on the camera's road: near its line and running along it (where the line reaches the car)
+                // the camera warned about too (it may have started before the line reached the car), a little wider
+                if (c.road && !keep) {
+                    const r = roadOff(fix.lat, fix.lon, c.road), wide = c.key === cur ? 1.5 : 1;
+                    if (r && r.inside) {
+                        if (r.off > ROAD_M * wide) continue;
+                        const x = geo.angle(fix.heading, r.along);
+                        if (Math.min(x, 180 - x) > ROAD_DEG * wide) continue;
+                    }
+                }
                 cam = c;
                 break;
             }
@@ -128,3 +166,4 @@ class Alerts {
 }
 
 module.exports = Alerts;
+module.exports.roadOff = roadOff;

@@ -22,6 +22,7 @@ const pack = require('./kit/pack');
 const { ClusterRender, DEFAULT_PATH } = require('./cluster_render_client.js');
 const Cams = require('./cams');
 const Alerts = require('./alerts');
+const geo = require('./geo');
 const badge = require('./badge');
 const { Position } = require('./position');
 const Page = require('./page');
@@ -49,6 +50,11 @@ const kitFonts = require('./kit/fonts');
 const ON_ROAD_M = 30;
 // (0.5.1) the motorway is remembered this long when a fix does not match it (a GPS offset, a junction)
 const ROAD_HOLD_MS = 6000;
+// (0.8.0, the user: reliability first) the GPS's quality: a fix further from the last good one than the car could have
+// gone (its speed, at least JUMP_MIN_KMH, times JUMP_SLACK, plus JUMP_M) is a jump: not used for the warnings; JUMP_TAKE
+// jumps in a row are taken as the new place (out of a tunnel, a garage). The page shows the fixes' rate, their age and
+// the jumps of the last QUALITY_MS
+const JUMP_MIN_KMH = 30, JUMP_SLACK = 1.8, JUMP_M = 40, JUMP_TAKE = 3, QUALITY_MS = 60000;
 // (0.6.0) chimes at least this far apart: in a section its own cameras and the section take turns on the cluster
 const CHIME_GAP_MS = 20000;
 const CAM_NEAR_M = 600, FIX_STALE_MS = 3000, AROUND_MS = 30000, STATUS_MS = 1000, CAR_SPEED_STALE_MS = 2000, SCAN_DELAY_MS = 4000;
@@ -65,12 +71,23 @@ class Blitzer {
         this.db = new Cams(this.up.store(this.bundled), this.log);
         this.car = new Car(ctx, ['speed']);
         this.pos = new Position(ctx, this.config.position || []);
-        this.alerts = new Alerts(() => ({ tol: this.st.get('tol'), red: this.st.get('red'), mobile: this.st.get('mobile'), useDir: this.st.get('useDir'), banned: this.st.get('banned') === true }));
+        // (0.8.0) each kind off, a picture, or a picture and the chime (kindRed, kindMobile, ...; the old red / mobile
+        // switches carried over once)
+        if (this.st.get('_kindsV') !== 1) {
+            if (this.st.get('red') === false) this.st.set('kindRed', 'off');
+            if (this.st.get('mobile') === true) this.st.set('kindMobile', 'both');
+            this.st.set('_kindsV', 1);
+        }
+        const on = (k) => this.st.get(k) !== 'off' && this.st.get(k) !== undefined;
+        this.alerts = new Alerts(() => ({ tol: this.st.get('tol'), red: on('kindRed'), mobile: on('kindMobile'), bump: on('kindBump'), school: on('kindSchool'), useDir: this.st.get('useDir'), banned: this.st.get('banned') === true }));
         this.canvas = new Canvas(badge.W, badge.H);
+        this.hudCanvas = new Canvas(badge.HW, badge.HH);   // (0.8.0) the HUD's warning (_hud)
+        this.hudShown = '';
         this.view = null;
         this.shownKey = '';
         this.aroundAt = -Infinity;
         this.lastStatus = '';
+        this.gq = { good: null, run: 0, jumps: [], times: [] };   // the GPS's quality (quality())
         this.warned = 0;
         this.sound = new Sound(ctx);
         this.alarmed = '';
@@ -162,9 +179,35 @@ class Blitzer {
         return typeof f.kmh === 'number' ? f.kmh : 0;
     }
 
+    /** (0.8.0) true when the fix fits the last good one at the car's speed; else counted as a jump */
+    _plausible(f, kmh) {
+        const q = this.gq, g = q.good;
+        q.times.push(f.t); while (q.times.length && f.t - q.times[0] > QUALITY_MS) q.times.shift();
+        while (q.jumps.length && f.t - q.jumps[0] > QUALITY_MS) q.jumps.shift();
+        if (!g || f.src === 'demo' || f.t <= g.t || f.t - g.t > 30000) { q.good = f; q.run = 0; return true; }
+        const room = Math.max(kmh || 0, JUMP_MIN_KMH) / 3.6 * (f.t - g.t) / 1000 * JUMP_SLACK + JUMP_M;
+        if (geo.dist(g.lat, g.lon, f.lat, f.lon) <= room) { q.good = f; q.run = 0; return true; }
+        q.jumps.push(f.t);
+        if (++q.run >= JUMP_TAKE) { q.good = f; q.run = 0; this.log.info('GPS: ' + JUMP_TAKE + ' jumps in a row, taken as the new place'); this.alerts.reset(); return true; }
+        return false;
+    }
+
+    /** (0.8.0) the GPS's quality for the page: { level: 'good' | 'weak' | 'lost', hz, age, jumps, line } */
+    quality() {
+        const now = Date.now(), f = this.pos.fix, q = this.gq;
+        const age = f ? now - f.t : Infinity, recent = q.times.filter((t) => now - t <= 10000);
+        const hz = recent.length / 10, jumps = q.jumps.filter((t) => now - t <= QUALITY_MS).length;
+        const level = age > FIX_STALE_MS ? 'lost' : jumps >= 2 || hz < 0.5 || age > 1500 ? 'weak' : 'good';
+        const line = age === Infinity ? 'no fix yet' : (hz >= 1 ? hz.toFixed(0) : hz.toFixed(1)) + ' fixes/s · last ' + (age < 10000 ? (age / 1000).toFixed(1) + ' s' : Math.round(age / 1000) + ' s') + ' ago'
+            + (jumps ? ' · ' + jumps + (jumps === 1 ? ' jump' : ' jumps') + ' this minute' : '');
+        return { level, hz, age, jumps, line };
+    }
+
     _fix(f) {
         if (Date.now() - this.aroundAt > AROUND_MS) { this.aroundAt = Date.now(); this.db.around(f.lat, f.lon); }
         const fx = { lat: f.lat, lon: f.lon, heading: f.heading, kmh: this._kmh(f), t: f.t };
+        // (0.8.0) a jump (the GPS off by more than the car could have gone): the warning stays as it is, this fix is not used
+        if (!this._plausible(f, fx.kmh)) { this.log.info('GPS jump ignored (' + f.src + ')'); return; }
         // on a motorway carriageway: only the cameras on it (a town's camera beside it is in the look-ahead cone too)
         // (0.5.1) any carriageway going the car's way counts (a motorway is several pieces in the data), and the motorway
         // is remembered ROAD_HOLD_MS when a fix misses it
@@ -191,9 +234,31 @@ class Blitzer {
         if ((v && v.key) !== was) this.kick();
     }
 
+    /**
+     * (0.8.0) The warning on the HUD too (setting "hud"): its own small layer on the "hud" target, made the first time,
+     * redrawn when its key changes, at most every DRAW_MS; hidden with no warning.
+     */
+    _hud(v) {
+        const lang = this.st.get('lang') || 'sr', want = v && this.st.get('hud') === true ? badge.hudKey(v, lang) : '';
+        if (want === this.hudShown) return;
+        if (!want) { this.hudShown = ''; clearTimeout(this.hudTimer); this.hudTimer = null; if (this.hudRef) this.cr.set(this.hudRef, { visible: 0 }); return; }
+        const now = Date.now();
+        if (this.hudShown && now - (this.hudAt || 0) < DRAW_MS) {
+            if (!this.hudTimer) this.hudTimer = setTimeout(() => { this.hudTimer = null; this._hud(this.view); }, DRAW_MS - (now - this.hudAt));
+            return;
+        }
+        if (!this.hudRef) this.hudRef = this.cr.image({ target: 'hud', klass: 'alert', z: 10, x: Math.round((800 - badge.HW) / 2), y: 300, w: badge.HW, h: badge.HH, visible: 0, opacity: 1 });
+        badge.drawHud(this.hudCanvas, v, lang);
+        const d = this.hudCanvas.d;
+        this.cr.pixels(this.hudRef, null, Buffer.from(d.buffer, d.byteOffset, d.length));
+        if (!this.hudShown) this.cr.set(this.hudRef, { visible: 1, opacity: 1 });
+        this.hudShown = want; this.hudAt = now;
+    }
+
     _show(v, force) {
         this.view = v;
         const on = !!v && this.st.get('enabled') !== false;
+        this._hud(on ? v : null);
         const lang = this.st.get('lang') || 'sr', k = on ? badge.key(v, lang) : '', id = on ? badge.ident(v, lang) : '';
         if (!on) {
             // (0.6.1) gone after HIDE_GRACE_MS (a fix or two without it, it comes back unseen); at once when forced
@@ -367,7 +432,10 @@ class Blitzer {
         const route = this.st.get('sound');
         if (!v || route === 'off' || this.st.get('enabled') === false) return;
         const o = { route, volume: (this.st.get('volume') || 70) / 100 };
-        if (v.key !== was && v.mode !== 'road' && Date.now() - (this.chimedAt || 0) > CHIME_GAP_MS) { this.chimedAt = Date.now(); this.sound.play('chime', o); }
+        // (0.8.0) the chime only for a kind set to picture and sound
+        const kind = v.mode === 'section' ? 'kindSection' : ({ red: 'kindRed', mobile: 'kindMobile', bump: 'kindBump', school: 'kindSchool' })[v.kind] || 'kindFixed';
+        const chime = v.key === 'test' || this.st.get(kind) === undefined || this.st.get(kind) === 'both';
+        if (chime && v.key !== was && v.mode !== 'road' && Date.now() - (this.chimedAt || 0) > CHIME_GAP_MS) { this.chimedAt = Date.now(); this.sound.play('chime', o); }
         if (v.over && v.mode !== 'road' && this.alarmed !== v.key && this.st.get('alarm') !== false) { this.alarmed = v.key; this.sound.play('alarm', o); }
     }
 

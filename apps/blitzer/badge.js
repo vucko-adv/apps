@@ -19,8 +19,8 @@ const C = { glass0: [23, 27, 33, 240], glass1: [15, 18, 22, 240], text: [242, 24
     orange: [255, 122, 26, 255], violet: [160, 123, 255, 255], teal: [34, 199, 184, 255], sign: [227, 32, 27, 255],
     white: [255, 255, 255, 255], ink: [17, 17, 17, 255], shield: [10, 122, 61, 255] };
 const WORDS = {
-    sr: { fixed: 'RADAR', mobile: 'MOBILNI RADAR · MOGUC', red: 'SEMAFOR · KAMERA', unknown: 'KAMERA', section: 'PROSECNA BRZINA', over: 'USPORI', to: 'DO PETLJE', still: 'jos' },
-    en: { fixed: 'SPEED CAMERA', mobile: 'MOBILE CAMERA · MAYBE', red: 'RED-LIGHT CAMERA', unknown: 'CAMERA', section: 'AVERAGE SPEED', over: 'SLOW DOWN', to: 'TO', still: '' },
+    sr: { fixed: 'RADAR', mobile: 'MOBILNI RADAR · MOGUC', red: 'SEMAFOR · KAMERA', unknown: 'KAMERA', section: 'PROSECNA BRZINA', over: 'USPORI', to: 'DO PETLJE', still: 'jos', bump: 'LEZECI POLICAJAC', school: 'SKOLA · DECA' },
+    en: { fixed: 'SPEED CAMERA', mobile: 'MOBILE CAMERA · MAYBE', red: 'RED-LIGHT CAMERA', unknown: 'CAMERA', section: 'AVERAGE SPEED', over: 'SLOW DOWN', to: 'TO', still: '', bump: 'SPEED BUMP', school: 'SCHOOL ZONE' },
 };
 const words = (lang) => WORDS[lang] || WORDS.sr;
 const plain = (s) => String(s).replace(/[ČĆ]/g, 'C').replace(/[čć]/g, 'c').replace(/Š/g, 'S').replace(/š/g, 's').replace(/Ž/g, 'Z').replace(/ž/g, 'z').replace(/Đ/g, 'Dj').replace(/đ/g, 'dj');
@@ -81,6 +81,9 @@ function style(v, w) {
     if (v.mode === 'road' || v.mode === 'section') return { acc: C.teal, label: w.section };
     if (v.kind === 'red') return { acc: C.orange, label: w.red, glyph: 'light' };
     if (v.kind === 'mobile') return { acc: C.violet, label: w.mobile, dash: true, glyph: v.limit ? null : 'mobile' };
+    // (0.8.0) a speed bump and a school zone: the warning triangle's look, yellow
+    if (v.kind === 'bump') return { acc: C.amber, label: w.bump, glyph: 'bump' };
+    if (v.kind === 'school') return { acc: C.amber, label: w.school, glyph: 'school' };
     return { acc: C.amber, label: v.limit ? w.fixed : w.unknown, glyph: v.limit ? null : 'camera' };
 }
 
@@ -117,6 +120,24 @@ function pod(c, v, s) {
         c.circle(PX, PY - 22, 9, C.red);
         c.circle(PX, PY, 9, [90, 69, 19, 255]);
         c.circle(PX, PY + 22, 9, [18, 61, 37, 255]);
+    } else if (s.glyph === 'bump' || s.glyph === 'school') {
+        // a warning triangle: red rim, white inside, the bump's hump or two children
+        c.convex([[PX, PY - 36], [PX + 38, PY + 28], [PX - 38, PY + 28]], C.sign);
+        c.convex([[PX, PY - 22], [PX + 26, PY + 21], [PX - 26, PY + 21]], C.white);
+        if (s.glyph === 'bump') {
+            // the road and the hump on it
+            c.roundRect(PX - 20, PY + 13, 40, 4, 2, C.ink);
+            const hump = [];
+            for (let i = 0; i <= 12; i++) { const a = Math.PI * i / 12; hump.push([PX - 11 * Math.cos(a), PY + 14 - 9 * Math.sin(a)]); }
+            c.convex(hump, C.ink);
+        } else {
+            [[-7, 0], [7, 3]].forEach(([dx, dy]) => {
+                c.circle(PX + dx, PY - 6 + dy, 3.5, C.ink);
+                c.roundRect(PX + dx - 3, PY - 1 + dy, 6, 12, 2, C.ink);
+                c.roundRect(PX + dx - 3, PY + 10 + dy, 2, 6, 1, C.ink);
+                c.roundRect(PX + dx + 1, PY + 10 + dy, 2, 6, 1, C.ink);
+            });
+        }
     } else if (s.glyph === 'mobile') {
         // a radar gun and its waves
         c.convex([[PX - 24, PY + 20], [PX - 10, PY - 6], [PX - 2, PY - 6], [PX - 14, PY + 20]], C.text);
@@ -175,4 +196,28 @@ function accent(v) {
     return '#' + c.slice(0, 3).map((x) => ('0' + x.toString(16)).slice(-2)).join('');
 }
 
-module.exports = { draw, key, ident, texts, barKey, LIVE, BAR, W, H, distText, plain, accent };
+/**
+ * (0.8.0) The HUD's warning: the pod (the limit as the road sign, or the kind's glyph) and the distance beside it, no
+ * card (black is clear on the HUD); the number red while over. HW x HH; hudKey: what changes its picture.
+ */
+const HW = 300, HH = 132;
+function hudKey(v, lang) {
+    if (!v) return '';
+    return [lang, v.key, v.mode, v.kind, v.limit, v.over ? 1 : 0, v.mode === 'cam' ? distText(v.d) : Math.round(v.avg)].join('|');
+}
+function drawHud(c, v, lang) {
+    const w = words(lang), s = style(v, w);
+    c.clear([0, 0, 0, 0]);
+    if (v.mode === 'cam') pod(c, v, s);
+    else {
+        c.circle(PX, PY, 49, s.acc);
+        c.circle(PX, PY, 41, C.pod);
+        c.text('AVG', PX, PY + 9, 24, C.text, { font: 'bold', align: 'center', literal: true });
+    }
+    const [num, unit] = v.mode === 'cam' ? distParts(v.d) : [String(Math.round(v.avg)), 'km/h'];
+    c.text(num, 140, 86, 56, v.over ? C.red : C.text, { font: 'num', literal: true });
+    c.text(unit, 140 + c.textWidth(num, 56, { font: 'num', literal: true }) + 6, 86, 24, C.dim, { font: 'label', literal: true });
+    return c;
+}
+
+module.exports = { draw, key, ident, texts, barKey, LIVE, BAR, W, H, distText, plain, accent, HW, HH, hudKey, drawHud };
