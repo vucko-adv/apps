@@ -4,6 +4,7 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 8 2026
 
+- **Zeiger 0.83.1** (the user, in the car: every BC press made VFD start again): a layout's "selfTest" (every segment lit, VFD and Vintage) plays only once per layout per run of the app (shared/hud.js `selfTestShown`), not at each rebuild a setting causes (BC's `vfdBc`, the day / night switch).
 - **Blitzer 0.8.0** (the user: what matters most is that the cameras are reliable and accurate; ideas from SpeedCAM's README, no code):
   - **A camera warns only on its own road.** The packs carry each camera's road as a line (build_packs.py `add_roads`, pack field 7; the ways query also fetches the main roads within 1.5 km); alerts.js `roadOff` lets a camera warn only while the car is within 35 m of the line and running along it. Serbia, measured on its own data: false warnings from the other roads near a camera 424 -> 42, warnings on the camera's own road 726 of 729 as before. tools/blitzer/test_alerts.js has the parallel-street case.
   - **GPS quality:** jumps (further than the car could have gone) are not used, three in a row are taken; the page shows fixes per second, the last fix's age and the jumps, and "Weak fix".

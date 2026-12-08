@@ -845,6 +845,7 @@ class HudApp {
         this.rpmF = null; this.rpmShown = null; this.lastTickT = 0;
         this.intro = null;               // the start animation playing now (_introSpec), else null
         this.introShown = new Set();     // the layouts whose start animation has played since the app started
+        this.selfTestShown = new Set();  // (0.83.1) the layouts whose "selfTest" has played since the app started
         this.themeName = null;
         this.flash = false;
         this.problem = null;             // why nothing shows (a bad layout), for the status line
@@ -3318,8 +3319,12 @@ class HudApp {
             this.intro = { spec: introSpec, lead, made, at: made + lead, end: made + lead + introSpec.ms, layers: null, started: false, ready: false };
             if (introSpec.underlay) layout = this._introUnderlay(layout, introSpec.underlay);
         }
+        // (0.83.1) the self-test too only once a layout per run of the app: not again when a setting makes the layout
+        // anew (VFD: a BC press changes "vfdBc", and every segment lit for 2.5 s looked like the theme loading again)
+        const firstTest = fresh && isNum(layout.selfTest) && layout.selfTest > 0 && !this.selfTestShown.has(name);
+        if (firstTest) this.selfTestShown.add(name);
         this.testUntil = this.intro ? (isNum(introSpec.test) && introSpec.test > 0 ? this.intro.at + introSpec.test : 0)
-            : fresh && isNum(layout.selfTest) && layout.selfTest > 0 ? Date.now() + layout.selfTest : 0;
+            : firstTest ? Date.now() + layout.selfTest : 0;
         // a layout with a window onto the Waze map: a fill with a hole while it shows, or one that says so ("wantsMap":
         // Map, whose window is cut into its picture)
         this.mapLayout = layout.wantsMap === true || layout.widgets.some((w) => w.holeWhen === 'mapUp');
