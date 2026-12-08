@@ -897,6 +897,7 @@ class HudApp {
             if (PLACE_KEYS.indexOf(key) >= 0) this._guard('place', () => this._place());
             else if (LIVE_KEYS.indexOf(key) >= 0) this.widgets.forEach((x) => { x.last = null; });
             else if (QUIET_KEYS.indexOf(key) >= 0) { /* the home-screen widget's, the probe's: not the cluster's */ }
+            else if (key === this.bcCycle && this.bcLive) this._guard('bc page', () => this._bcShow());
             else if (key !== 'demo') this._rebuildSoon(); else this._status();
         });
     }
@@ -1179,6 +1180,27 @@ class HudApp {
         if (!key || this.setting('bcButton') === false || !st.item(key) || typeof st.cycle !== 'function') { this.log.info('BC button (' + why + ')'); return; }
         st.cycle(key);
         this.log.info('BC button (' + why + '): ' + key + ' ' + st.get(key));
+    }
+
+    /** (0.83.2) Whether toggle `t` (a widget's, with `w`: any of its clauses) is the layout's BC page ("<bcCycle>=..."). */
+    _bcClause(t, w) {
+        if (w === true) return !!t.toggle && [].concat(t.toggle).some((k) => this._bcClause(k));
+        return typeof t === 'string' && !!this.bcCycle && t.replace(/^!/, '').indexOf(this.bcCycle + '=') === 0;
+    }
+
+    /** (0.83.2) A widget shown by the BC page, live (bcLive). */
+    _bcWidget(x) {
+        return !!this.bcLive && this._bcClause(x.w, true);
+    }
+
+    /** (0.83.2) The BC page changed: its widgets painted, the other pages' cleared; nothing else made again. */
+    _bcShow() {
+        const now = Date.now();
+        (this.widgets || []).forEach((x) => {
+            if (!x || !x.w || !this._bcWidget(x)) return;
+            if (x.w.type === 'segments') this._guard('bc page', () => this._updateSegments(x, now, true));
+            else { x.last = null; x.lastPaint = 0; this._guard('bc page', () => this._update(x, now, true)); }
+        });
     }
 
     _cdField(key) {
@@ -3349,6 +3371,9 @@ class HudApp {
         this.themeName = this._themeName();
         // (0.81.0) the setting the BC button steps (_bcPress), if the layout names one
         this.bcCycle = typeof layout.bcCycle === 'string' ? layout.bcCycle : null;
+        // (0.83.2) the BC pages shown live: when every widget a "bcCycle" page shows (toggle "<key>=<page>") is a text or a
+        // segments bar, they are all made, and a BC press only lights one page and clears the rest (_bcShow): no rebuild
+        this.bcLive = !!this.bcCycle && layout.widgets.every((w) => !this._bcClause(w, true) || w.type === 'text' || w.type === 'segments');
         this.theme = THEMES[this.themeName] || THEMES.classic;
         // "noNightDim": a layout whose face is a picture (picture widgets keep their colours) stays as drawn at
         // night too, so its readouts don't turn darker than the face around them
@@ -3367,7 +3392,7 @@ class HudApp {
         this.openWins.forEach((g) => { layout = this._gearCut(layout, g); });
         this.assetFor = new Map();       // a compressed picture's asset, shared by its pieces: connection:picture -> ref
         this.patchFor = new Map();       // ... and its patch assets (0.52.0): connection:picture -> { idx, atl }
-        const shown = layout.widgets.filter((w) => !(w.toggle && !this._toggleOn(w.toggle)) && !(w.themes && w.themes.indexOf(this.themeName) < 0));
+        const shown = layout.widgets.filter((w) => !(w.toggle && !this._toggleOn(w.toggle, true)) && !(w.themes && w.themes.indexOf(this.themeName) < 0));
         this._setNeeds(shown);
         // plan the layers first (a sheet's size is only known once every member is placed), then make them
         // in that order: within a class and z, cluster-render puts the newer layer on top. Small sheets
@@ -3389,7 +3414,7 @@ class HudApp {
         // may show the curtain, where keeping room for both cost Apex 4 MiB of pixel memory)
         const tk = layout.themeBy && layout.themeBy.setting;
         const otherLook = (w) => !!tk && [].concat(w.toggle).some((t) => typeof t === 'string' && t.indexOf(tk + '=') === 0 && !this._toggleOn(t));
-        this._steadySheets(plan, layout.widgets.filter((w) => w.toggle && !this._toggleOn(w.toggle) && !otherLook(w) && !(w.themes && w.themes.indexOf(this.themeName) < 0)));
+        this._steadySheets(plan, layout.widgets.filter((w) => w.toggle && !this._toggleOn(w.toggle, true) && !otherLook(w) && !(w.themes && w.themes.indexOf(this.themeName) < 0)));
         // another theme: the old one held until the new one shows, if both fit; else the curtain over the change
         let hold = (change || sunFlip) && this._canHold(old, plan, oldPx);
         if (change && !hold) this._guard('curtain', () => this._curtainUp());
@@ -3722,9 +3747,11 @@ class HudApp {
         if (c) this._blit(x, [c.rect], c.px);
     }
 
-    /** "key" is on while that bool setting is on; "!key" while it is off. */
-    _toggleOn(t) {
-        if (Array.isArray(t)) return t.every((k) => this._toggleOn(k));      // a list: every one on (Zeiger addition)
+    /** "key" is on while that bool setting is on; "!key" while it is off. "build" (0.83.2): whether the widget is made,
+     *  where a live BC page's clause counts as on (shown or cleared later, _bcShow). */
+    _toggleOn(t, build) {
+        if (Array.isArray(t)) return t.every((k) => this._toggleOn(k, build));      // a list: every one on (Zeiger addition)
+        if (build && this.bcLive && this._bcClause(t)) return true;
         const not = t.charAt(0) === '!';
         const k = not ? t.slice(1) : t, eq = k.indexOf('=');
         // "@night": the sun is down (Zeiger 0.43.0: a photo theme's day and night pictures); the theme check rebuilds when it flips
@@ -4546,10 +4573,13 @@ class HudApp {
     _updateSegments(x, now, force) {
         const w = x.w, segs = w.segs, steps = w.steps, p = x.pic;
         if (!p || !Array.isArray(segs) || !Array.isArray(steps)) return;
-        if (w.zone && w.one !== true) { this._updateZone(x, now, force); return; }
-        if (w.above) { this._updateAbove(x, now, force); return; }
+        // (0.83.2) a live BC page's picture: all lit on its page, else cleared (not lit by the self-test: the pages overlap)
+        const page = this._bcWidget(x);
+        if (!page && w.zone && w.one !== true) { this._updateZone(x, now, force); return; }
+        if (!page && w.above) { this._updateAbove(x, now, force); return; }
         let v;
-        if (w.measure === 'rpm') v = this.rpmF;
+        if (page) v = this._toggleOn(w.toggle) ? Number.MAX_VALUE : null;
+        else if (w.measure === 'rpm') v = this.rpmF;
         else {
             const raw = this._needleValue(w.measure);
             const dt = x.t ? Math.min(500, now - x.t) : 0;
@@ -4559,7 +4589,7 @@ class HudApp {
             v = x.value;
         }
         // the power-on self-test lights every segment (but those the start animation moves itself)
-        if (this.testUntil > now && !this._introScripted(w.measure)) v = Number.MAX_VALUE;
+        if (!page && this.testUntil > now && !this._introScripted(w.measure)) v = Number.MAX_VALUE;
         let n = 0;
         if (isNum(v)) while (n < segs.length && n < steps.length && v >= steps[n]) n++;
         if (!force && n === x.lit) return;
@@ -4751,6 +4781,7 @@ class HudApp {
             const intro = this.intro ? this._introText(w) : undefined;
             if (intro !== undefined) s = intro;
             else if (this.testUntil > now && typeof w.test === 'string') s = w.test;
+            if (this._bcWidget(x) && !this._toggleOn(w.toggle)) s = '';      // (0.83.2) another BC page's
             let role = w.color || 'fg';
             if (w.colorBy === 'verdict' && this.score.last) role = VERDICT[this.score.last.verdict] || role;
             if (w.near && this._nearMark(w.near[0]) === w.near[1]) role = w.nearColor || 'fg';

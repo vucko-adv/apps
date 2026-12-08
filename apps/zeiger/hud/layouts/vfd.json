@@ -17752,7 +17752,7 @@
   },
   {
    "id": "bc_page_range_mint",
-   "type": "picture",
+   "type": "segments",
    "picture": "vfd_bc_range",
    "own": false,
    "class": "content",
@@ -17765,11 +17765,23 @@
    "toggle": [
     "vfdBc=range",
     "vfdColor=mint"
+   ],
+   "measure": "bc",
+   "segs": [
+    [
+     0,
+     0,
+     428,
+     108
+    ]
+   ],
+   "steps": [
+    1
    ]
   },
   {
    "id": "bc_page_range_ice",
-   "type": "picture",
+   "type": "segments",
    "picture": "vfd_ice_bc_range",
    "own": false,
    "class": "content",
@@ -17782,11 +17794,23 @@
    "toggle": [
     "vfdBc=range",
     "vfdColor=ice"
+   ],
+   "measure": "bc",
+   "segs": [
+    [
+     0,
+     0,
+     428,
+     108
+    ]
+   ],
+   "steps": [
+    1
    ]
   },
   {
    "id": "bc_page_range_blue",
-   "type": "picture",
+   "type": "segments",
    "picture": "vfd_blue_bc_range",
    "own": false,
    "class": "content",
@@ -17799,11 +17823,23 @@
    "toggle": [
     "vfdBc=range",
     "vfdColor=blue"
+   ],
+   "measure": "bc",
+   "segs": [
+    [
+     0,
+     0,
+     428,
+     108
+    ]
+   ],
+   "steps": [
+    1
    ]
   },
   {
    "id": "bc_page_range_white",
-   "type": "picture",
+   "type": "segments",
    "picture": "vfd_white_bc_range",
    "own": false,
    "class": "content",
@@ -17816,11 +17852,23 @@
    "toggle": [
     "vfdBc=range",
     "vfdColor=white"
+   ],
+   "measure": "bc",
+   "segs": [
+    [
+     0,
+     0,
+     428,
+     108
+    ]
+   ],
+   "steps": [
+    1
    ]
   },
   {
    "id": "bc_page_range_green",
-   "type": "picture",
+   "type": "segments",
    "picture": "vfd_green_bc_range",
    "own": false,
    "class": "content",
@@ -17833,11 +17881,23 @@
    "toggle": [
     "vfdBc=range",
     "vfdColor=green"
+   ],
+   "measure": "bc",
+   "segs": [
+    [
+     0,
+     0,
+     428,
+     108
+    ]
+   ],
+   "steps": [
+    1
    ]
   },
   {
    "id": "bc_page_consAvg_mint",
-   "type": "picture",
+   "type": "segments",
    "picture": "vfd_bc_consAvg",
    "own": false,
    "class": "content",
@@ -17850,11 +17910,23 @@
    "toggle": [
     "vfdBc=consAvg",
     "vfdColor=mint"
+   ],
+   "measure": "bc",
+   "segs": [
+    [
+     0,
+     0,
+     428,
+     108
+    ]
+   ],
+   "steps": [
+    1
    ]
   },
   {
    "id": "bc_page_consAvg_ice",
-   "type": "picture",
+   "type": "segments",
    "picture": "vfd_ice_bc_consAvg",
    "own": false,
    "class": "content",
@@ -17867,11 +17939,23 @@
    "toggle": [
     "vfdBc=consAvg",
     "vfdColor=ice"
+   ],
+   "measure": "bc",
+   "segs": [
+    [
+     0,
+     0,
+     428,
+     108
+    ]
+   ],
+   "steps": [
+    1
    ]
   },
   {
    "id": "bc_page_consAvg_blue",
-   "type": "picture",
+   "type": "segments",
    "picture": "vfd_blue_bc_consAvg",
    "own": false,
    "class": "content",
@@ -17884,11 +17968,23 @@
    "toggle": [
     "vfdBc=consAvg",
     "vfdColor=blue"
+   ],
+   "measure": "bc",
+   "segs": [
+    [
+     0,
+     0,
+     428,
+     108
+    ]
+   ],
+   "steps": [
+    1
    ]
   },
   {
    "id": "bc_page_consAvg_white",
-   "type": "picture",
+   "type": "segments",
    "picture": "vfd_white_bc_consAvg",
    "own": false,
    "class": "content",
@@ -17901,11 +17997,23 @@
    "toggle": [
     "vfdBc=consAvg",
     "vfdColor=white"
+   ],
+   "measure": "bc",
+   "segs": [
+    [
+     0,
+     0,
+     428,
+     108
+    ]
+   ],
+   "steps": [
+    1
    ]
   },
   {
    "id": "bc_page_consAvg_green",
-   "type": "picture",
+   "type": "segments",
    "picture": "vfd_green_bc_consAvg",
    "own": false,
    "class": "content",
@@ -17918,11 +18026,23 @@
    "toggle": [
     "vfdBc=consAvg",
     "vfdColor=green"
+   ],
+   "measure": "bc",
+   "segs": [
+    [
+     0,
+     0,
+     428,
+     108
+    ]
+   ],
+   "steps": [
+    1
    ]
   },
   {
    "id": "bc_page_consNow_mint",
-   "type": "picture",
+   "type": "segments",
    "picture": "vfd_bc_consNow",
    "own": false,
    "class": "content",
@@ -17935,11 +18055,23 @@
    "toggle": [
     "vfdBc=consNow",
     "vfdColor=mint"
+   ],
+   "measure": "bc",
+   "segs": [
+    [
+     0,
+     0,
+     428,
+     108
+    ]
+   ],
+   "steps": [
+    1
    ]
   },
   {
    "id": "bc_page_consNow_ice",
-   "type": "picture",
+   "type": "segments",
    "picture": "vfd_ice_bc_consNow",
    "own": false,
    "class": "content",
@@ -17952,11 +18084,23 @@
    "toggle": [
     "vfdBc=consNow",
     "vfdColor=ice"
+   ],
+   "measure": "bc",
+   "segs": [
+    [
+     0,
+     0,
+     428,
+     108
+    ]
+   ],
+   "steps": [
+    1
    ]
   },
   {
    "id": "bc_page_consNow_blue",
-   "type": "picture",
+   "type": "segments",
    "picture": "vfd_blue_bc_consNow",
    "own": false,
    "class": "content",
@@ -17969,11 +18113,23 @@
    "toggle": [
     "vfdBc=consNow",
     "vfdColor=blue"
+   ],
+   "measure": "bc",
+   "segs": [
+    [
+     0,
+     0,
+     428,
+     108
+    ]
+   ],
+   "steps": [
+    1
    ]
   },
   {
    "id": "bc_page_consNow_white",
-   "type": "picture",
+   "type": "segments",
    "picture": "vfd_white_bc_consNow",
    "own": false,
    "class": "content",
@@ -17986,11 +18142,23 @@
    "toggle": [
     "vfdBc=consNow",
     "vfdColor=white"
+   ],
+   "measure": "bc",
+   "segs": [
+    [
+     0,
+     0,
+     428,
+     108
+    ]
+   ],
+   "steps": [
+    1
    ]
   },
   {
    "id": "bc_page_consNow_green",
-   "type": "picture",
+   "type": "segments",
    "picture": "vfd_green_bc_consNow",
    "own": false,
    "class": "content",
@@ -18003,11 +18171,23 @@
    "toggle": [
     "vfdBc=consNow",
     "vfdColor=green"
+   ],
+   "measure": "bc",
+   "segs": [
+    [
+     0,
+     0,
+     428,
+     108
+    ]
+   ],
+   "steps": [
+    1
    ]
   },
   {
    "id": "bc_page_avgSpeed_mint",
-   "type": "picture",
+   "type": "segments",
    "picture": "vfd_bc_avgSpeed",
    "own": false,
    "class": "content",
@@ -18020,11 +18200,23 @@
    "toggle": [
     "vfdBc=avgSpeed",
     "vfdColor=mint"
+   ],
+   "measure": "bc",
+   "segs": [
+    [
+     0,
+     0,
+     428,
+     108
+    ]
+   ],
+   "steps": [
+    1
    ]
   },
   {
    "id": "bc_page_avgSpeed_ice",
-   "type": "picture",
+   "type": "segments",
    "picture": "vfd_ice_bc_avgSpeed",
    "own": false,
    "class": "content",
@@ -18037,11 +18229,23 @@
    "toggle": [
     "vfdBc=avgSpeed",
     "vfdColor=ice"
+   ],
+   "measure": "bc",
+   "segs": [
+    [
+     0,
+     0,
+     428,
+     108
+    ]
+   ],
+   "steps": [
+    1
    ]
   },
   {
    "id": "bc_page_avgSpeed_blue",
-   "type": "picture",
+   "type": "segments",
    "picture": "vfd_blue_bc_avgSpeed",
    "own": false,
    "class": "content",
@@ -18054,11 +18258,23 @@
    "toggle": [
     "vfdBc=avgSpeed",
     "vfdColor=blue"
+   ],
+   "measure": "bc",
+   "segs": [
+    [
+     0,
+     0,
+     428,
+     108
+    ]
+   ],
+   "steps": [
+    1
    ]
   },
   {
    "id": "bc_page_avgSpeed_white",
-   "type": "picture",
+   "type": "segments",
    "picture": "vfd_white_bc_avgSpeed",
    "own": false,
    "class": "content",
@@ -18071,11 +18287,23 @@
    "toggle": [
     "vfdBc=avgSpeed",
     "vfdColor=white"
+   ],
+   "measure": "bc",
+   "segs": [
+    [
+     0,
+     0,
+     428,
+     108
+    ]
+   ],
+   "steps": [
+    1
    ]
   },
   {
    "id": "bc_page_avgSpeed_green",
-   "type": "picture",
+   "type": "segments",
    "picture": "vfd_green_bc_avgSpeed",
    "own": false,
    "class": "content",
@@ -18088,11 +18316,23 @@
    "toggle": [
     "vfdBc=avgSpeed",
     "vfdColor=green"
+   ],
+   "measure": "bc",
+   "segs": [
+    [
+     0,
+     0,
+     428,
+     108
+    ]
+   ],
+   "steps": [
+    1
    ]
   },
   {
    "id": "bc_page_boost_mint",
-   "type": "picture",
+   "type": "segments",
    "picture": "vfd_bc_boost",
    "own": false,
    "class": "content",
@@ -18105,11 +18345,23 @@
    "toggle": [
     "vfdBc=boost",
     "vfdColor=mint"
+   ],
+   "measure": "bc",
+   "segs": [
+    [
+     0,
+     0,
+     428,
+     108
+    ]
+   ],
+   "steps": [
+    1
    ]
   },
   {
    "id": "bc_page_boost_ice",
-   "type": "picture",
+   "type": "segments",
    "picture": "vfd_ice_bc_boost",
    "own": false,
    "class": "content",
@@ -18122,11 +18374,23 @@
    "toggle": [
     "vfdBc=boost",
     "vfdColor=ice"
+   ],
+   "measure": "bc",
+   "segs": [
+    [
+     0,
+     0,
+     428,
+     108
+    ]
+   ],
+   "steps": [
+    1
    ]
   },
   {
    "id": "bc_page_boost_blue",
-   "type": "picture",
+   "type": "segments",
    "picture": "vfd_blue_bc_boost",
    "own": false,
    "class": "content",
@@ -18139,11 +18403,23 @@
    "toggle": [
     "vfdBc=boost",
     "vfdColor=blue"
+   ],
+   "measure": "bc",
+   "segs": [
+    [
+     0,
+     0,
+     428,
+     108
+    ]
+   ],
+   "steps": [
+    1
    ]
   },
   {
    "id": "bc_page_boost_white",
-   "type": "picture",
+   "type": "segments",
    "picture": "vfd_white_bc_boost",
    "own": false,
    "class": "content",
@@ -18156,11 +18432,23 @@
    "toggle": [
     "vfdBc=boost",
     "vfdColor=white"
+   ],
+   "measure": "bc",
+   "segs": [
+    [
+     0,
+     0,
+     428,
+     108
+    ]
+   ],
+   "steps": [
+    1
    ]
   },
   {
    "id": "bc_page_boost_green",
-   "type": "picture",
+   "type": "segments",
    "picture": "vfd_green_bc_boost",
    "own": false,
    "class": "content",
@@ -18173,11 +18461,23 @@
    "toggle": [
     "vfdBc=boost",
     "vfdColor=green"
+   ],
+   "measure": "bc",
+   "segs": [
+    [
+     0,
+     0,
+     428,
+     108
+    ]
+   ],
+   "steps": [
+    1
    ]
   },
   {
    "id": "bc_page_power_mint",
-   "type": "picture",
+   "type": "segments",
    "picture": "vfd_bc_power",
    "own": false,
    "class": "content",
@@ -18190,11 +18490,23 @@
    "toggle": [
     "vfdBc=power",
     "vfdColor=mint"
+   ],
+   "measure": "bc",
+   "segs": [
+    [
+     0,
+     0,
+     428,
+     108
+    ]
+   ],
+   "steps": [
+    1
    ]
   },
   {
    "id": "bc_page_power_ice",
-   "type": "picture",
+   "type": "segments",
    "picture": "vfd_ice_bc_power",
    "own": false,
    "class": "content",
@@ -18207,11 +18519,23 @@
    "toggle": [
     "vfdBc=power",
     "vfdColor=ice"
+   ],
+   "measure": "bc",
+   "segs": [
+    [
+     0,
+     0,
+     428,
+     108
+    ]
+   ],
+   "steps": [
+    1
    ]
   },
   {
    "id": "bc_page_power_blue",
-   "type": "picture",
+   "type": "segments",
    "picture": "vfd_blue_bc_power",
    "own": false,
    "class": "content",
@@ -18224,11 +18548,23 @@
    "toggle": [
     "vfdBc=power",
     "vfdColor=blue"
+   ],
+   "measure": "bc",
+   "segs": [
+    [
+     0,
+     0,
+     428,
+     108
+    ]
+   ],
+   "steps": [
+    1
    ]
   },
   {
    "id": "bc_page_power_white",
-   "type": "picture",
+   "type": "segments",
    "picture": "vfd_white_bc_power",
    "own": false,
    "class": "content",
@@ -18241,11 +18577,23 @@
    "toggle": [
     "vfdBc=power",
     "vfdColor=white"
+   ],
+   "measure": "bc",
+   "segs": [
+    [
+     0,
+     0,
+     428,
+     108
+    ]
+   ],
+   "steps": [
+    1
    ]
   },
   {
    "id": "bc_page_power_green",
-   "type": "picture",
+   "type": "segments",
    "picture": "vfd_green_bc_power",
    "own": false,
    "class": "content",
@@ -18258,6 +18606,18 @@
    "toggle": [
     "vfdBc=power",
     "vfdColor=green"
+   ],
+   "measure": "bc",
+   "segs": [
+    [
+     0,
+     0,
+     428,
+     108
+    ]
+   ],
+   "steps": [
+    1
    ]
   },
   {

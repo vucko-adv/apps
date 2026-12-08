@@ -4,6 +4,7 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 8 2026
 
+- **Zeiger 0.83.2** (the user: only that window should change): VFD's BC pages are shown live. Every page is made with the theme (the lettering a one-segment `segments` bar, the number a text), and a BC press lights the chosen page and clears the others (shared/hud.js `bcLive`, `_bcShow`; `_toggleOn(t, build)`); no rebuild. Only where every widget of the `bcCycle` pages is a text or a segments bar (VFD; Corsa's ring still rebuilds). Costs VFD 9 more layers (35) and 1.8 MiB of pixel memory (6.2 of 16). cluster-design/vfd/build.html writes the pages that way.
 - **Zeiger 0.83.1** (the user, in the car: every BC press made VFD start again): a layout's "selfTest" (every segment lit, VFD and Vintage) plays only once per layout per run of the app (shared/hud.js `selfTestShown`), not at each rebuild a setting causes (BC's `vfdBc`, the day / night switch).
 - **Blitzer 0.8.0** (the user: what matters most is that the cameras are reliable and accurate; ideas from SpeedCAM's README, no code):
   - **A camera warns only on its own road.** The packs carry each camera's road as a line (build_packs.py `add_roads`, pack field 7; the ways query also fetches the main roads within 1.5 km); alerts.js `roadOff` lets a camera warn only while the car is within 35 m of the line and running along it. Serbia, measured on its own data: false warnings from the other roads near a camera 424 -> 42, warnings on the camera's own road 726 of 729 as before. tools/blitzer/test_alerts.js has the parallel-street case.
