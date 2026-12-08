@@ -141,6 +141,47 @@ const THEMES = {
         ink: [1, 1, 1, 255], accent: [255, 122, 34, 255], well: [12, 69, 76, 255],
         win: [230, 247, 164, 255], lamp: [76, 240, 111, 255],
     },
+    // (Dec 8 2026) VFD's other colours (cluster-design/vfd/build.html ?c=, merge.js; the setting vfdColor)
+    vfd_ice: {
+        name: 'VFD Ice',
+        fg: [220, 236, 255, 255], dim: [185, 207, 232, 255], track: [23, 74, 128, 255], arc: [255, 74, 58, 255],
+        glow: 0, stripe: false,
+        bar: { low: [220, 236, 255], mid: [255, 122, 34], high: [255, 74, 58], midAt: 'shift' },
+        rev: { from: [220, 236, 255], to: [220, 236, 255] },
+        bg: [1, 1, 1, 255], panel: [16, 58, 102, 255], line: [220, 236, 255, 255], head: [230, 242, 255, 255],
+        ink: [1, 1, 1, 255], accent: [255, 122, 34, 255], well: [11, 40, 72, 255],
+        win: [230, 242, 255, 255], lamp: [98, 210, 255, 255],
+    },
+    vfd_blue: {
+        name: 'VFD Blue',
+        fg: [141, 240, 255, 255], dim: [116, 207, 228, 255], track: [13, 90, 122, 255], arc: [255, 74, 58, 255],
+        glow: 0, stripe: false,
+        bar: { low: [141, 240, 255], mid: [255, 122, 34], high: [255, 74, 58], midAt: 'shift' },
+        rev: { from: [141, 240, 255], to: [141, 240, 255] },
+        bg: [1, 1, 1, 255], panel: [10, 61, 87, 255], line: [141, 240, 255, 255], head: [184, 246, 255, 255],
+        ink: [1, 1, 1, 255], accent: [255, 122, 34, 255], well: [7, 43, 62, 255],
+        win: [184, 246, 255, 255], lamp: [76, 240, 111, 255],
+    },
+    vfd_white: {
+        name: 'VFD White',
+        fg: [241, 243, 234, 255], dim: [207, 209, 202, 255], track: [58, 62, 66, 255], arc: [255, 74, 58, 255],
+        glow: 0, stripe: false,
+        bar: { low: [241, 243, 234], mid: [255, 122, 34], high: [255, 74, 58], midAt: 'shift' },
+        rev: { from: [241, 243, 234], to: [241, 243, 234] },
+        bg: [1, 1, 1, 255], panel: [42, 45, 48, 255], line: [241, 243, 234, 255], head: [255, 255, 255, 255],
+        ink: [1, 1, 1, 255], accent: [255, 122, 34, 255], well: [28, 30, 32, 255],
+        win: [255, 255, 255, 255], lamp: [76, 240, 111, 255],
+    },
+    vfd_green: {
+        name: 'VFD Green',
+        fg: [125, 255, 158, 255], dim: [95, 212, 127, 255], track: [22, 96, 47, 255], arc: [255, 74, 58, 255],
+        glow: 0, stripe: false,
+        bar: { low: [125, 255, 158], mid: [255, 122, 34], high: [255, 74, 58], midAt: 'shift' },
+        rev: { from: [125, 255, 158], to: [125, 255, 158] },
+        bg: [1, 1, 1, 255], panel: [17, 82, 42, 255], line: [125, 255, 158, 255], head: [180, 255, 138, 255],
+        ink: [1, 1, 1, 255], accent: [255, 122, 34, 255], well: [11, 58, 29, 255],
+        win: [180, 255, 138, 255], lamp: [230, 255, 106, 255],
+    },
     // Apex (layout apex.json, Zeiger): a racing cluster, white readouts, the gear orange; "off" is the unlit selector
     // letters' grey. The glows are drawn into the fonts (cluster-design/apex/build.html), so "glow" stays 0
     apex: {

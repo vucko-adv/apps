@@ -2,8 +2,8 @@
   "id": "zeiger",
   "title": "Zeiger",
   "description": "Zeiger is in beta: custom themes for the BMW instrument cluster, from 80s LCD dashes to photo themes. A hobby project by an enthusiast, made to make every drive a little nicer and to give back to the community that keeps custom iDrive apps going. Not made by or connected with BMW. Improved all the time.",
-  "whatsNew": "If the cluster renderer (0.9.0 and later) keeps Zeiger off the cluster until the next ignition because its layers kept restarting the cluster, the page now says so instead of waiting silently. From 0.82.2: the tint for BMW's own cluster is gone, and the BC button switch has its own settings group.",
-  "version": "0.82.3",
+  "whatsNew": "VFD reworked: the coolant is now a bar like the fuel, both with the rev counter's scale, and the dash is less cramped. The right window is a trip computer the BC button on the stalk steps through: range, average and present fuel use, average speed, boost, power; hold the button to reset an average. And VFD comes in five colours: Mint, Ice, Blue, White, Green (Customise).",
+  "version": "0.83.0",
   "vendor": "custom",
   "loggingId": "OAZG",
   "maxDiskUsage": 67108864,
@@ -1035,9 +1035,36 @@
     },
     {
       "key": "bcButton",
-      "label": "BC button on the stalk changes Corsa's right ring",
+      "label": "BC button on the stalk changes Corsa's right ring and VFD's right window (held: resets its average)",
       "type": "bool",
       "default": true
+    },
+    {
+      "key": "vfdBc",
+      "label": "VFD: right window",
+      "type": "choice",
+      "default": "range",
+      "options": [
+        ["range", "Range"],
+        ["consAvg", "Fuel average"],
+        ["consNow", "Fuel now"],
+        ["avgSpeed", "Average speed"],
+        ["boost", "Boost"],
+        ["power", "Power"]
+      ]
+    },
+    {
+      "key": "vfdColor",
+      "label": "VFD: colour",
+      "type": "choice",
+      "default": "mint",
+      "options": [
+        ["mint", "Mint"],
+        ["ice", "Ice"],
+        ["blue", "Blue"],
+        ["white", "White"],
+        ["green", "Green"]
+      ]
     },
     {
       "key": "emberFont",

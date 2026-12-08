@@ -108,9 +108,11 @@ const CUSTOM = {
     concours: { key: 'concours', rows: [['Face', 'Middle dial', 'pearl, or dark green as the others'], ['Mids', 'Small speed numbers', '30, 90, 150 .. on the speedometer'], ['Left', 'Left dial', 'turbo, oil and fuel, or an analog clock']] },   // (0.50.13: no night look, no Lighting)
     // 0.50.4: Vintage Green and Vintage Cyan in one theme, the colour a switch
     vintage: { key: 'vintage', rows: [['Color', 'Colour', 'cream on green, or cyan on teal']], switch: 'Color', switchLabel: 'Colour' },
+    // 0.83.0: VFD's right window, a trip computer (the BC button on the stalk steps it, held resets an average)
+    vfd: { key: 'vfd', rows: [['Color', 'Colour', 'mint, ice, blue, white or green'], ['Bc', 'Right window', 'range, fuel average or now, average speed, boost or power']], switch: 'Color', switchLabel: 'Colour' },
 };
 // a theme whose gallery picture follows a setting: previews/<theme>-<value>.json when there is one (Vintage's colour)
-const PREVIEW_BY = { vintage: 'vintageColor', apex: 'apexStyle', ember: 'emberPhoto', dark_moon: 'darkMoonPhoto' };
+const PREVIEW_BY = { vintage: 'vintageColor', vfd: 'vfdColor', apex: 'apexStyle', ember: 'emberPhoto', dark_moon: 'darkMoonPhoto' };
 // ... and its big card goes through them by itself: each held this long, then faded into the next (ms)
 const CYCLE_HOLD = 2200, CYCLE_FADE = 600;
 // Zeiger is in beta (0.45.0): a BETA mark in the header, and on a Customise that is newer still ("beta" above)

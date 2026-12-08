@@ -2,6 +2,15 @@
 
 Newest first. Dates are when the build was pushed.
 
+## Dec 8 2026
+
+- **Zeiger 0.83.0, VFD** (the user: "quite cramped", the coolant "a dash" where the fuel has a bar, the fuel and rpm scales "not from the same theme"; then the right window as a trip computer and more colours):
+  - The coolant is a dot band like the fuel (C to H, red from 120 °C); both have the rpm scale's ticks and lettering under them. The rpm band is wider and lower, the speed's SPEED and km/h as before.
+  - The bottom windows sit near the bottom edge: the right one starts right of BMW's gear letter window (panel x 1380-1460 from y 660), the left one mirrors it, the belt light stays in the gap.
+  - The right window is a trip computer the BC button on the stalk steps (layout `bcCycle` `vfdBc`, setting VFD: right window): range, fuel average, fuel now, average speed, boost, power. shared/hud.js: a long BC press (1.1-5 s; a lever left past 5 s as before) resets the page's average (`_bcLong`): the average speed, or the fuel average, which is then Zeiger's own from the engine unit's fuel rate (new token `{{consTrip}}`, and `{{consNow}}` as text). The segment font has a decimal point.
+  - Five colours (`vfdColor`: mint, ice, blue, white, green; palettes `vfd_<colour>` in hud_themes.js), built with `build.html?c=`, merged by the new `cluster-design/vfd/merge.js`; Customise shows each colour.
+  - Petrol and diesel alike (the user, Dec 8 2026: every theme has a diesel version, scale to 6000). Not tried in the car: the BC presses and the fuel rate wait for a drive.
+
 ## Dec 7 2026
 
 - **Blitzer 0.7.3:** the update to 0.7.2 failed in the car: "AppManager::install failed due update exceeds 'maxDiskUsage'. Abort update.", the old version kept. The app itself is about 2.4 MB unpacked and the app manager counts the update against the reserve (by the look of it, the new copy beside the old), so 4 MB is too little. Back to 16 MB, as up to 0.7.1.

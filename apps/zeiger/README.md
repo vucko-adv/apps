@@ -24,13 +24,13 @@ An LCD from 1985, drawn in code by `cluster-design/vintage2/build.html` (`?v=gre
 
 ## VFD
 
-A fluorescent display in the manner of the late-80s Japanese digital dashes, drawn in code by `cluster-design/vfd/build.html` (the design picture: `design.html`). Pale mint phosphor with a soft bloom on black.
+A fluorescent display in the manner of the late-80s Japanese digital dashes, drawn in code by `cluster-design/vfd/build.html` (the design picture: `design.html`). The phosphor with a soft bloom on black, in five colours since 0.83.0 (Customise › Colour, `vfdColor`): Mint, Ice, Blue, White, Green. `build.html?c=<colour>` builds each, `cluster-design/vfd/merge.js` joins them as Vintage's (a widget the same in every colour once, the palette by `themeBy`).
 
-- **Top:** the fuel band (dot columns, E to F, the pump orange under 15 %), the speed in slanted segment digits with SPEED and km/h, and the coolant line (C to H) with a 4x4 dot block riding on it, one of 17 places 5 °C apart.
-- **Middle:** the rpm band (207 dot columns, red from 7000) over a straight scale 0-8 with a red dashed end, and the drive mode in a green lamp on the left. Right of the scale is black, where BMW draws its gear box.
-- **Bottom:** three teal filter windows: SHIFT POSITION with the selector's letter and the gear number; the clock with OIL and OUT in dot matrix; RANGE.
+- **Top:** the fuel band (dot columns, E to F, the pump orange under 15 %), the speed in slanted segment digits with SPEED and km/h, and the coolant band (C to H, red from 120 °C). Since 0.83.0 the fuel and coolant bands are the same, mirrored round the middle, with the rpm scale's ticks and lettering under them (the coolant was a line with a dot block riding on it).
+- **Middle:** the rpm band (red from 7000) over a straight scale 0-8 with a red dashed end, wider and lower since 0.83.0, and the drive mode in a green lamp on the left.
+- **Bottom:** three filter windows near the bottom edge, clear of BMW's gear letter window and the belt light: SHIFT POSITION with the selector's letter and the gear number; the clock with OIL and OUT in dot matrix; and (0.83.0) a trip computer the BC button on the stalk steps (`bcCycle`: `vfdBc`): RANGE, FUEL AVG, FUEL NOW, SPEED AVG, BOOST, POWER, with BC and a dot per page. A long press (1.1-5 s) resets the average the page shows: the average speed, or the average fuel use, which from then on is Zeiger's own from the engine unit's fuel rate (`{{consTrip}}`; before any reset the car's trip computer's until Zeiger's has 1 km).
 - **Self-test:** 2.5 s with everything lit at power-on. No roundel: the dashes it follows had none.
-- **Engine:** the coolant block and the orange pump are `segments` with `"one": true` (only the last segment reached is lit). The bloom is drawn into the fonts and pictures, so the colour theme's glow stays 0. The face is cut into 8 regions, each a z group of its own: 20 layers on 3 connections and 4.5 MiB of cluster-render's 16 MiB (with the start animation's hidden SYSTEM CHECK text).
+- **Engine:** the orange pump is `segments` with `"one": true` (only the last segment reached is lit). The bloom is drawn into the fonts and pictures, so the colour theme's glow stays 0. The face is cut into 8 regions, each a z group of its own.
 
 ## Apex and Apex Sport
 
@@ -212,7 +212,7 @@ The bench shows both (bench/README.md): the hang button (`POST /hang`) and `stal
 With **Cold-engine rev guard** on (the default), the rev bars of Vintage Green, Vintage Cyan, VFD, Apex and Apex Sport start their red zone lower while the oil is cold: at 3500 rpm (diesel 3000) with the oil at 30 °C or under, then straight up with the oil temperature (100 rpm steps) back to the red zone's setting at 80 °C. The yellow zone keeps its distance under it. In the zone the bar's segments are drawn red: dim while the rpm is under them, bright red once it reaches them; the bar's own red end keeps its colour. The shift point follows: "Shift point" under the zone's start (3200 rpm cold with the default 300), so the Engine widget's COLD · SHIFT BY and Apex Sport's flash say the same.
 
 - **How:** a segments widget with `"zone": true` (the layouts' rpm bars; the builders in `cluster-design/vintage2`, `vfd` and `apex` set it). shared/hud.js `_updateZone` redraws the segments whose state changed, the picture's own pixels recoloured, so no theme needed new pictures. The zone's start is `ShiftScore.coldRed(oil)` (shared/shift_score.js).
-- **VFD** does it its own way: the scale's red end (the red ticks and the red dashed line, from 7000) is no longer on the face but a bar of its own (`red_scale`, `"above": true`, measure `redFrom`) that starts at the zone's start, so the red end moves down while cold. The rpm band's columns in the zone light red as over 7000, and stay dark under the rpm (`"dim": 0`).
+- **VFD** does it its own way: the scale's red end (the red ticks and the red dashed line, from 7000) is not on the face but a bar of its own (`red_scale`, `"above": true`, measure `redFrom`) that starts at the zone's start, so the red end moves down while cold. The rpm band's columns in the zone light red as over 7000, and stay dark under the rpm (`"dim": 0`).
 - **Not during** the start animation or the self-test (their values are made up).
   - **Units and time:** units (metric: km/h and °C are part of the drawing), clock, time zone, fuel tank size.
   - **Home-screen widget:** Weather, Mist (default), Weather, Sunrise, or The cluster's theme.

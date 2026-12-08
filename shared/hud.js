@@ -489,7 +489,10 @@ const LEAD_STALE_MS = 2500, LEAD_REL_MS = [250, 2200], LEAD_REL_KEEP = 0.6, LEAD
 // operationColumnStalks (255 none) and back within BC_PRESS_MS, not while a turn signal moves (BC_TURN_MS), or a change of
 // KombiIF statusKombiSelection (the cluster's BC page). Either, at most once per BC_GAP_MS, steps the layout's
 // "bcCycle" setting to its next choice (Corsa: its right ring), with the setting "bcButton" on
-const BC_PRESS_MS = [20, 1100], BC_TURN_MS = 320, BC_GAP_MS = 600, BC_HOLD_MS = 1500;
+const BC_PRESS_MS = [20, 1100], BC_TURN_MS = 320, BC_GAP_MS = 600, BC_HOLD_MS = 5000;
+// (0.83.0, the user) a long press, 1.1 to 5 s, resets the average the page shows (VFD's BC window: the average speed,
+// the average fuel use); past BC_HOLD_MS the lever is taken as left there
+const BC_LONG_MS = [1100, BC_HOLD_MS];
 const CD_LOG_CHANGES = 12, CD_LEFT = [7, 9, 18, 20, 22], CD_RIGHT = [8, 10, 19, 21, 23], CD_BOTH = [1, 5, 6, 11, 12, 13, 16, 17, 24, 25];
 // enum names the binding may hand over instead of numbers (BMW's German names)
 const CD_ENUM = { TAG: 1, NACHT: 2, HANDBREMSE_GELOEST: 1, HANDBREMSE_ANGEZOGEN: 2, DSC_EIN: 0, DSC_AUS: 1, ANFAHRHILFE_AKTIV: 2, TRAKTIONSMODUS_EIN: 4,
@@ -823,6 +826,9 @@ class HudApp {
         this.runs.onStart = () => { this.boostPeak = null; };
         this.tripKm = 0;                 // this drive (since the app started with the car): km driven and
         this.tripMs = 0;                 // ms moving, for {{avgSpeed}}
+        // (0.83.0) fuel burnt (l, from the engine unit's fuel rate) over km driven, for {{consTrip}}; fuelOwn once a
+        // long BC press reset it (before that the car's own average shows until ours has 1 km)
+        this.fuelL = 0; this.fuelKm = 0; this.fuelOwn = false;
         this.tripT = 0;
         this.driveMode = null;           // 'comfort' | 'sport' | 'eco', once the car has said
         this.driveRaw = null;            // a drive mode value the car sent that we don't know (shown in the status)
@@ -968,7 +974,7 @@ class HudApp {
         this.needsHv = /hvSoc/.test(j);
         this.needsFuel = /fuel/i.test(j);
         // (0.82.1) the ECON bar too: without it Vintage's ECON never asked the engine unit for the fuel rate
-        this.needsRate = /consNow|econEco|econLoad/.test(j);
+        this.needsRate = /consNow|consTrip|econEco|econLoad/.test(j);
     }
     /** A sensor's value now, as its slot shows it ('--' without one). */
     sensorValue(sn) { return sn ? this._token(sn.tok) : '--'; }
@@ -1137,6 +1143,19 @@ class HudApp {
         const d = this.stalkDown;
         this.stalkDown = null;
         if (d && now - d.at >= BC_PRESS_MS[0] && now - d.at <= BC_PRESS_MS[1]) this._bcPress('stalk ' + this.stalkRest + '>' + d.v);
+        else if (d && now - d.at > BC_LONG_MS[0] && now - d.at <= BC_LONG_MS[1]) this._bcLong('stalk ' + this.stalkRest + '>' + d.v + ', ' + (now - d.at) + ' ms');
+    }
+
+    /** (0.83.0) A long BC press: the page the layout's "bcCycle" setting shows is reset, when it is an average of ours:
+     *  "avgSpeed" (this drive's average speed) or "consAvg" (the average fuel use, {{consTrip}}). */
+    _bcLong(why) {
+        const key = this.bcCycle, st = this.ctx.settings;
+        if (!key || this.setting('bcButton') === false || !st.item(key)) { this.log.info('BC long press (' + why + ')'); return; }
+        const page = st.get(key);
+        if (page === 'avgSpeed') { this.tripKm = 0; this.tripMs = 0; }
+        else if (page === 'consAvg') { this.fuelL = 0; this.fuelKm = 0; this.fuelOwn = true; }
+        else { this.log.info('BC long press (' + why + '): nothing to reset on ' + page); return; }
+        this.log.info('BC long press (' + why + '): ' + page + ' reset');
     }
 
     /** (0.81.0) KombiIF statusKombiSelection: the BC page changed (its first value is the start). */
@@ -2414,6 +2433,13 @@ class HudApp {
             return this.car && this.car.data().demo ? 7.4 : null;
         }
         if (name === 'avgSpeed') return this._avgSpeed();
+        // (0.83.0, VFD's BC window) the average fuel use, l/100 km: ours from the fuel rate once it has 1 km (or since a
+        // long BC press reset it), else the car's trip computer's
+        if (name === 'consTrip') {
+            if (this.car.data().demo) return 7.4;
+            if (this.fuelKm >= 1) return Math.min(99.9, this.fuelL / this.fuelKm * 100);
+            return this.fuelOwn ? null : this._raw('consAvg');
+        }
         // the consumption now: a number, or the first number in the car's message; 0.1 l/100 km (a guess: KombiIF's
         // average's scale); past 99 l/100 km, or none: the average instead
         if (name === 'consNow') {
@@ -2565,6 +2591,7 @@ class HudApp {
             case 'u:torque': return us ? 'lb-ft' : 'Nm';
             case 'powerHp': { const v = this._raw('powerHp'); return isNum(v) ? String(Math.round(v)) : '--'; }   // (0.73) hp in any units
             case 'consAvg': { const v = this._raw('consAvg'); return isNum(v) ? v.toFixed(1) : '--'; }   // (0.76) l/100 km, as the car's trip computer
+            case 'consTrip': case 'consNow': { const v = this._raw(tok); return isNum(v) ? v.toFixed(1) : '--'; }   // (0.83.0) l/100 km
             case 'power': {          // kW from the crank torque and rpm; hp in US units
                 const d = this.car.data(), rpm = this._raw('rpm');
                 if (!isNum(d.torque) || !isNum(rpm)) return '--';
@@ -4239,6 +4266,11 @@ class HudApp {
     _trip(now) {
         const d = this.car.data(), dt = this.tripT ? Math.min(1000, now - this.tripT) : 0;
         this.tripT = now;
+        // (0.83.0) the fuel, standing still too (the idle counts in an average, as BMW's), while the rate is fresh
+        if (!d.demo && isNum(this.rateLph) && now - this.rateAt < RATE_STALE_MS) {
+            this.fuelL += this.rateLph * dt / 3600000;
+            if (isNum(d.speed) && d.speed >= 2) this.fuelKm += d.speed * dt / 3600000;
+        }
         if (d.demo || !isNum(d.speed) || d.speed < 2) return;
         this.tripKm += d.speed * dt / 3600000;
         this.tripMs += dt;
