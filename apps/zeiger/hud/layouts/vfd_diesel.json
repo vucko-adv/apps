@@ -17829,7 +17829,7 @@
    ]
   },
   {
-   "id": "bc_page_range_mint",
+   "id": "bc_page_mint",
    "type": "segments",
    "picture": "vfd_bc_range",
    "own": false,
@@ -17840,10 +17840,7 @@
    "y": 582,
    "w": 428,
    "h": 108,
-   "toggle": [
-    "vfdBc=range",
-    "vfdColor=mint"
-   ],
+   "toggle": "vfdColor=mint",
    "measure": "bc",
    "segs": [
     [
@@ -17855,10 +17852,18 @@
    ],
    "steps": [
     1
-   ]
+   ],
+   "pages": {
+    "range": "vfd_bc_range",
+    "consAvg": "vfd_bc_consAvg",
+    "consNow": "vfd_bc_consNow",
+    "avgSpeed": "vfd_bc_avgSpeed",
+    "boost": "vfd_bc_boost",
+    "power": "vfd_bc_power"
+   }
   },
   {
-   "id": "bc_page_range_ice",
+   "id": "bc_page_ice",
    "type": "segments",
    "picture": "vfd_ice_bc_range",
    "own": false,
@@ -17869,10 +17874,7 @@
    "y": 582,
    "w": 428,
    "h": 108,
-   "toggle": [
-    "vfdBc=range",
-    "vfdColor=ice"
-   ],
+   "toggle": "vfdColor=ice",
    "measure": "bc",
    "segs": [
     [
@@ -17884,10 +17886,18 @@
    ],
    "steps": [
     1
-   ]
+   ],
+   "pages": {
+    "range": "vfd_ice_bc_range",
+    "consAvg": "vfd_ice_bc_consAvg",
+    "consNow": "vfd_ice_bc_consNow",
+    "avgSpeed": "vfd_ice_bc_avgSpeed",
+    "boost": "vfd_ice_bc_boost",
+    "power": "vfd_ice_bc_power"
+   }
   },
   {
-   "id": "bc_page_range_blue",
+   "id": "bc_page_blue",
    "type": "segments",
    "picture": "vfd_blue_bc_range",
    "own": false,
@@ -17898,10 +17908,7 @@
    "y": 582,
    "w": 428,
    "h": 108,
-   "toggle": [
-    "vfdBc=range",
-    "vfdColor=blue"
-   ],
+   "toggle": "vfdColor=blue",
    "measure": "bc",
    "segs": [
     [
@@ -17913,10 +17920,18 @@
    ],
    "steps": [
     1
-   ]
+   ],
+   "pages": {
+    "range": "vfd_blue_bc_range",
+    "consAvg": "vfd_blue_bc_consAvg",
+    "consNow": "vfd_blue_bc_consNow",
+    "avgSpeed": "vfd_blue_bc_avgSpeed",
+    "boost": "vfd_blue_bc_boost",
+    "power": "vfd_blue_bc_power"
+   }
   },
   {
-   "id": "bc_page_range_white",
+   "id": "bc_page_white",
    "type": "segments",
    "picture": "vfd_white_bc_range",
    "own": false,
@@ -17927,10 +17942,7 @@
    "y": 582,
    "w": 428,
    "h": 108,
-   "toggle": [
-    "vfdBc=range",
-    "vfdColor=white"
-   ],
+   "toggle": "vfdColor=white",
    "measure": "bc",
    "segs": [
     [
@@ -17942,10 +17954,18 @@
    ],
    "steps": [
     1
-   ]
+   ],
+   "pages": {
+    "range": "vfd_white_bc_range",
+    "consAvg": "vfd_white_bc_consAvg",
+    "consNow": "vfd_white_bc_consNow",
+    "avgSpeed": "vfd_white_bc_avgSpeed",
+    "boost": "vfd_white_bc_boost",
+    "power": "vfd_white_bc_power"
+   }
   },
   {
-   "id": "bc_page_range_green",
+   "id": "bc_page_green",
    "type": "segments",
    "picture": "vfd_green_bc_range",
    "own": false,
@@ -17956,10 +17976,7 @@
    "y": 582,
    "w": 428,
    "h": 108,
-   "toggle": [
-    "vfdBc=range",
-    "vfdColor=green"
-   ],
+   "toggle": "vfdColor=green",
    "measure": "bc",
    "segs": [
     [
@@ -17971,732 +17988,15 @@
    ],
    "steps": [
     1
-   ]
-  },
-  {
-   "id": "bc_page_consAvg_mint",
-   "type": "segments",
-   "picture": "vfd_bc_consAvg",
-   "own": false,
-   "class": "content",
-   "z": 9,
-   "conn": 2,
-   "x": 1454,
-   "y": 582,
-   "w": 428,
-   "h": 108,
-   "toggle": [
-    "vfdBc=consAvg",
-    "vfdColor=mint"
    ],
-   "measure": "bc",
-   "segs": [
-    [
-     0,
-     0,
-     428,
-     108
-    ]
-   ],
-   "steps": [
-    1
-   ]
-  },
-  {
-   "id": "bc_page_consAvg_ice",
-   "type": "segments",
-   "picture": "vfd_ice_bc_consAvg",
-   "own": false,
-   "class": "content",
-   "z": 9,
-   "conn": 2,
-   "x": 1454,
-   "y": 582,
-   "w": 428,
-   "h": 108,
-   "toggle": [
-    "vfdBc=consAvg",
-    "vfdColor=ice"
-   ],
-   "measure": "bc",
-   "segs": [
-    [
-     0,
-     0,
-     428,
-     108
-    ]
-   ],
-   "steps": [
-    1
-   ]
-  },
-  {
-   "id": "bc_page_consAvg_blue",
-   "type": "segments",
-   "picture": "vfd_blue_bc_consAvg",
-   "own": false,
-   "class": "content",
-   "z": 9,
-   "conn": 2,
-   "x": 1454,
-   "y": 582,
-   "w": 428,
-   "h": 108,
-   "toggle": [
-    "vfdBc=consAvg",
-    "vfdColor=blue"
-   ],
-   "measure": "bc",
-   "segs": [
-    [
-     0,
-     0,
-     428,
-     108
-    ]
-   ],
-   "steps": [
-    1
-   ]
-  },
-  {
-   "id": "bc_page_consAvg_white",
-   "type": "segments",
-   "picture": "vfd_white_bc_consAvg",
-   "own": false,
-   "class": "content",
-   "z": 9,
-   "conn": 2,
-   "x": 1454,
-   "y": 582,
-   "w": 428,
-   "h": 108,
-   "toggle": [
-    "vfdBc=consAvg",
-    "vfdColor=white"
-   ],
-   "measure": "bc",
-   "segs": [
-    [
-     0,
-     0,
-     428,
-     108
-    ]
-   ],
-   "steps": [
-    1
-   ]
-  },
-  {
-   "id": "bc_page_consAvg_green",
-   "type": "segments",
-   "picture": "vfd_green_bc_consAvg",
-   "own": false,
-   "class": "content",
-   "z": 9,
-   "conn": 2,
-   "x": 1454,
-   "y": 582,
-   "w": 428,
-   "h": 108,
-   "toggle": [
-    "vfdBc=consAvg",
-    "vfdColor=green"
-   ],
-   "measure": "bc",
-   "segs": [
-    [
-     0,
-     0,
-     428,
-     108
-    ]
-   ],
-   "steps": [
-    1
-   ]
-  },
-  {
-   "id": "bc_page_consNow_mint",
-   "type": "segments",
-   "picture": "vfd_bc_consNow",
-   "own": false,
-   "class": "content",
-   "z": 9,
-   "conn": 2,
-   "x": 1454,
-   "y": 582,
-   "w": 428,
-   "h": 108,
-   "toggle": [
-    "vfdBc=consNow",
-    "vfdColor=mint"
-   ],
-   "measure": "bc",
-   "segs": [
-    [
-     0,
-     0,
-     428,
-     108
-    ]
-   ],
-   "steps": [
-    1
-   ]
-  },
-  {
-   "id": "bc_page_consNow_ice",
-   "type": "segments",
-   "picture": "vfd_ice_bc_consNow",
-   "own": false,
-   "class": "content",
-   "z": 9,
-   "conn": 2,
-   "x": 1454,
-   "y": 582,
-   "w": 428,
-   "h": 108,
-   "toggle": [
-    "vfdBc=consNow",
-    "vfdColor=ice"
-   ],
-   "measure": "bc",
-   "segs": [
-    [
-     0,
-     0,
-     428,
-     108
-    ]
-   ],
-   "steps": [
-    1
-   ]
-  },
-  {
-   "id": "bc_page_consNow_blue",
-   "type": "segments",
-   "picture": "vfd_blue_bc_consNow",
-   "own": false,
-   "class": "content",
-   "z": 9,
-   "conn": 2,
-   "x": 1454,
-   "y": 582,
-   "w": 428,
-   "h": 108,
-   "toggle": [
-    "vfdBc=consNow",
-    "vfdColor=blue"
-   ],
-   "measure": "bc",
-   "segs": [
-    [
-     0,
-     0,
-     428,
-     108
-    ]
-   ],
-   "steps": [
-    1
-   ]
-  },
-  {
-   "id": "bc_page_consNow_white",
-   "type": "segments",
-   "picture": "vfd_white_bc_consNow",
-   "own": false,
-   "class": "content",
-   "z": 9,
-   "conn": 2,
-   "x": 1454,
-   "y": 582,
-   "w": 428,
-   "h": 108,
-   "toggle": [
-    "vfdBc=consNow",
-    "vfdColor=white"
-   ],
-   "measure": "bc",
-   "segs": [
-    [
-     0,
-     0,
-     428,
-     108
-    ]
-   ],
-   "steps": [
-    1
-   ]
-  },
-  {
-   "id": "bc_page_consNow_green",
-   "type": "segments",
-   "picture": "vfd_green_bc_consNow",
-   "own": false,
-   "class": "content",
-   "z": 9,
-   "conn": 2,
-   "x": 1454,
-   "y": 582,
-   "w": 428,
-   "h": 108,
-   "toggle": [
-    "vfdBc=consNow",
-    "vfdColor=green"
-   ],
-   "measure": "bc",
-   "segs": [
-    [
-     0,
-     0,
-     428,
-     108
-    ]
-   ],
-   "steps": [
-    1
-   ]
-  },
-  {
-   "id": "bc_page_avgSpeed_mint",
-   "type": "segments",
-   "picture": "vfd_bc_avgSpeed",
-   "own": false,
-   "class": "content",
-   "z": 9,
-   "conn": 2,
-   "x": 1454,
-   "y": 582,
-   "w": 428,
-   "h": 108,
-   "toggle": [
-    "vfdBc=avgSpeed",
-    "vfdColor=mint"
-   ],
-   "measure": "bc",
-   "segs": [
-    [
-     0,
-     0,
-     428,
-     108
-    ]
-   ],
-   "steps": [
-    1
-   ]
-  },
-  {
-   "id": "bc_page_avgSpeed_ice",
-   "type": "segments",
-   "picture": "vfd_ice_bc_avgSpeed",
-   "own": false,
-   "class": "content",
-   "z": 9,
-   "conn": 2,
-   "x": 1454,
-   "y": 582,
-   "w": 428,
-   "h": 108,
-   "toggle": [
-    "vfdBc=avgSpeed",
-    "vfdColor=ice"
-   ],
-   "measure": "bc",
-   "segs": [
-    [
-     0,
-     0,
-     428,
-     108
-    ]
-   ],
-   "steps": [
-    1
-   ]
-  },
-  {
-   "id": "bc_page_avgSpeed_blue",
-   "type": "segments",
-   "picture": "vfd_blue_bc_avgSpeed",
-   "own": false,
-   "class": "content",
-   "z": 9,
-   "conn": 2,
-   "x": 1454,
-   "y": 582,
-   "w": 428,
-   "h": 108,
-   "toggle": [
-    "vfdBc=avgSpeed",
-    "vfdColor=blue"
-   ],
-   "measure": "bc",
-   "segs": [
-    [
-     0,
-     0,
-     428,
-     108
-    ]
-   ],
-   "steps": [
-    1
-   ]
-  },
-  {
-   "id": "bc_page_avgSpeed_white",
-   "type": "segments",
-   "picture": "vfd_white_bc_avgSpeed",
-   "own": false,
-   "class": "content",
-   "z": 9,
-   "conn": 2,
-   "x": 1454,
-   "y": 582,
-   "w": 428,
-   "h": 108,
-   "toggle": [
-    "vfdBc=avgSpeed",
-    "vfdColor=white"
-   ],
-   "measure": "bc",
-   "segs": [
-    [
-     0,
-     0,
-     428,
-     108
-    ]
-   ],
-   "steps": [
-    1
-   ]
-  },
-  {
-   "id": "bc_page_avgSpeed_green",
-   "type": "segments",
-   "picture": "vfd_green_bc_avgSpeed",
-   "own": false,
-   "class": "content",
-   "z": 9,
-   "conn": 2,
-   "x": 1454,
-   "y": 582,
-   "w": 428,
-   "h": 108,
-   "toggle": [
-    "vfdBc=avgSpeed",
-    "vfdColor=green"
-   ],
-   "measure": "bc",
-   "segs": [
-    [
-     0,
-     0,
-     428,
-     108
-    ]
-   ],
-   "steps": [
-    1
-   ]
-  },
-  {
-   "id": "bc_page_boost_mint",
-   "type": "segments",
-   "picture": "vfd_bc_boost",
-   "own": false,
-   "class": "content",
-   "z": 9,
-   "conn": 2,
-   "x": 1454,
-   "y": 582,
-   "w": 428,
-   "h": 108,
-   "toggle": [
-    "vfdBc=boost",
-    "vfdColor=mint"
-   ],
-   "measure": "bc",
-   "segs": [
-    [
-     0,
-     0,
-     428,
-     108
-    ]
-   ],
-   "steps": [
-    1
-   ]
-  },
-  {
-   "id": "bc_page_boost_ice",
-   "type": "segments",
-   "picture": "vfd_ice_bc_boost",
-   "own": false,
-   "class": "content",
-   "z": 9,
-   "conn": 2,
-   "x": 1454,
-   "y": 582,
-   "w": 428,
-   "h": 108,
-   "toggle": [
-    "vfdBc=boost",
-    "vfdColor=ice"
-   ],
-   "measure": "bc",
-   "segs": [
-    [
-     0,
-     0,
-     428,
-     108
-    ]
-   ],
-   "steps": [
-    1
-   ]
-  },
-  {
-   "id": "bc_page_boost_blue",
-   "type": "segments",
-   "picture": "vfd_blue_bc_boost",
-   "own": false,
-   "class": "content",
-   "z": 9,
-   "conn": 2,
-   "x": 1454,
-   "y": 582,
-   "w": 428,
-   "h": 108,
-   "toggle": [
-    "vfdBc=boost",
-    "vfdColor=blue"
-   ],
-   "measure": "bc",
-   "segs": [
-    [
-     0,
-     0,
-     428,
-     108
-    ]
-   ],
-   "steps": [
-    1
-   ]
-  },
-  {
-   "id": "bc_page_boost_white",
-   "type": "segments",
-   "picture": "vfd_white_bc_boost",
-   "own": false,
-   "class": "content",
-   "z": 9,
-   "conn": 2,
-   "x": 1454,
-   "y": 582,
-   "w": 428,
-   "h": 108,
-   "toggle": [
-    "vfdBc=boost",
-    "vfdColor=white"
-   ],
-   "measure": "bc",
-   "segs": [
-    [
-     0,
-     0,
-     428,
-     108
-    ]
-   ],
-   "steps": [
-    1
-   ]
-  },
-  {
-   "id": "bc_page_boost_green",
-   "type": "segments",
-   "picture": "vfd_green_bc_boost",
-   "own": false,
-   "class": "content",
-   "z": 9,
-   "conn": 2,
-   "x": 1454,
-   "y": 582,
-   "w": 428,
-   "h": 108,
-   "toggle": [
-    "vfdBc=boost",
-    "vfdColor=green"
-   ],
-   "measure": "bc",
-   "segs": [
-    [
-     0,
-     0,
-     428,
-     108
-    ]
-   ],
-   "steps": [
-    1
-   ]
-  },
-  {
-   "id": "bc_page_power_mint",
-   "type": "segments",
-   "picture": "vfd_bc_power",
-   "own": false,
-   "class": "content",
-   "z": 9,
-   "conn": 2,
-   "x": 1454,
-   "y": 582,
-   "w": 428,
-   "h": 108,
-   "toggle": [
-    "vfdBc=power",
-    "vfdColor=mint"
-   ],
-   "measure": "bc",
-   "segs": [
-    [
-     0,
-     0,
-     428,
-     108
-    ]
-   ],
-   "steps": [
-    1
-   ]
-  },
-  {
-   "id": "bc_page_power_ice",
-   "type": "segments",
-   "picture": "vfd_ice_bc_power",
-   "own": false,
-   "class": "content",
-   "z": 9,
-   "conn": 2,
-   "x": 1454,
-   "y": 582,
-   "w": 428,
-   "h": 108,
-   "toggle": [
-    "vfdBc=power",
-    "vfdColor=ice"
-   ],
-   "measure": "bc",
-   "segs": [
-    [
-     0,
-     0,
-     428,
-     108
-    ]
-   ],
-   "steps": [
-    1
-   ]
-  },
-  {
-   "id": "bc_page_power_blue",
-   "type": "segments",
-   "picture": "vfd_blue_bc_power",
-   "own": false,
-   "class": "content",
-   "z": 9,
-   "conn": 2,
-   "x": 1454,
-   "y": 582,
-   "w": 428,
-   "h": 108,
-   "toggle": [
-    "vfdBc=power",
-    "vfdColor=blue"
-   ],
-   "measure": "bc",
-   "segs": [
-    [
-     0,
-     0,
-     428,
-     108
-    ]
-   ],
-   "steps": [
-    1
-   ]
-  },
-  {
-   "id": "bc_page_power_white",
-   "type": "segments",
-   "picture": "vfd_white_bc_power",
-   "own": false,
-   "class": "content",
-   "z": 9,
-   "conn": 2,
-   "x": 1454,
-   "y": 582,
-   "w": 428,
-   "h": 108,
-   "toggle": [
-    "vfdBc=power",
-    "vfdColor=white"
-   ],
-   "measure": "bc",
-   "segs": [
-    [
-     0,
-     0,
-     428,
-     108
-    ]
-   ],
-   "steps": [
-    1
-   ]
-  },
-  {
-   "id": "bc_page_power_green",
-   "type": "segments",
-   "picture": "vfd_green_bc_power",
-   "own": false,
-   "class": "content",
-   "z": 9,
-   "conn": 2,
-   "x": 1454,
-   "y": 582,
-   "w": 428,
-   "h": 108,
-   "toggle": [
-    "vfdBc=power",
-    "vfdColor=green"
-   ],
-   "measure": "bc",
-   "segs": [
-    [
-     0,
-     0,
-     428,
-     108
-    ]
-   ],
-   "steps": [
-    1
-   ]
+   "pages": {
+    "range": "vfd_green_bc_range",
+    "consAvg": "vfd_green_bc_consAvg",
+    "consNow": "vfd_green_bc_consNow",
+    "avgSpeed": "vfd_green_bc_avgSpeed",
+    "boost": "vfd_green_bc_boost",
+    "power": "vfd_green_bc_power"
+   }
   },
   {
    "id": "speed",

@@ -1188,9 +1188,15 @@ class HudApp {
         return typeof t === 'string' && !!this.bcCycle && t.replace(/^!/, '').indexOf(this.bcCycle + '=') === 0;
     }
 
-    /** (0.83.2) A widget shown by the BC page, live (bcLive). */
+    /** (0.83.2) A widget shown by the BC page, live (bcLive): one with a "<bcCycle>=<page>" toggle, or (0.83.3) a
+     *  segments bar with "pages" { <page>: picture }, one place whose picture is the page's. */
     _bcWidget(x) {
-        return !!this.bcLive && this._bcClause(x.w, true);
+        return !!this.bcLive && (this._bcClause(x.w, true) || (x.w.type === 'segments' && !!x.w.pages));
+    }
+
+    /** (0.83.3) A widget's picture now: with "pages", the BC page's (else its "picture"). */
+    _pagePic(w) {
+        return w.pages && this.bcCycle ? (w.pages[this._look(this.bcCycle)] || w.picture) : w.picture;
     }
 
     /** (0.83.2) The BC page changed: its widgets painted, the other pages' cleared; nothing else made again. */
@@ -1198,7 +1204,11 @@ class HudApp {
         const now = Date.now();
         (this.widgets || []).forEach((x) => {
             if (!x || !x.w || !this._bcWidget(x)) return;
-            if (x.w.type === 'segments') this._guard('bc page', () => this._updateSegments(x, now, true));
+            if (x.w.type === 'segments') this._guard('bc page', () => {
+                // (0.83.3) one place for every page: the new page's picture written into it
+                if (x.w.pages) { const p = pictures.rgbaOf(this._pagePic(x.w)); if (p && p.w === x.w.w && p.h === x.w.h) { x.pic = p; x.plainCache = null; } }
+                this._updateSegments(x, now, true);
+            });
             else { x.last = null; x.lastPaint = 0; this._guard('bc page', () => this._update(x, now, true)); }
         });
     }
@@ -3374,6 +3384,8 @@ class HudApp {
         // (0.83.2) the BC pages shown live: when every widget a "bcCycle" page shows (toggle "<key>=<page>") is a text or a
         // segments bar, they are all made, and a BC press only lights one page and clears the rest (_bcShow): no rebuild
         this.bcLive = !!this.bcCycle && layout.widgets.every((w) => !this._bcClause(w, true) || w.type === 'text' || w.type === 'segments');
+        // (0.83.3) a "pages" bar's other pages' pictures stay decoded (the page changes without a rebuild)
+        this.pagePics = [].concat(...layout.widgets.filter((w) => w.type === 'segments' && w.pages).map((w) => Object.keys(w.pages).map((k) => w.pages[k])));
         this.theme = THEMES[this.themeName] || THEMES.classic;
         // "noNightDim": a layout whose face is a picture (picture widgets keep their colours) stays as drawn at
         // night too, so its readouts don't turn darker than the face around them
@@ -3498,7 +3510,7 @@ class HudApp {
         this.assetAdopt.forEach((a, ak) => { this.assetFor.delete(ak); this._guard('asset drop', () => a.c.drop(a.ref)); });
         this.assetAdopt = null;
         this.plan = plan;
-        pictures.keepOnly(shown.filter((w) => w.picture).map((w) => w.picture));   // only this layout's stay decoded
+        pictures.keepOnly(shown.filter((w) => w.picture).map((w) => w.picture).concat(this.pagePics || []));   // only this layout's stay decoded
         bytes -= this.keptBytes;
         if (this._offset().x || this._offset().y || this._scale() !== 1 || this._stripSy() !== 1) this._place();
         this._failsafe(Date.now(), true);
@@ -3861,7 +3873,7 @@ class HudApp {
             }
         } else if (w.type === 'picture' || w.type === 'needle' || w.type === 'segments') {
             // a compressed picture in a sheet, or with compressed pictures refused: its pixels decoded
-            const p = x.texRef ? pictures.get(w.picture) : pictures.rgbaOf(w.picture);
+            const p = x.texRef ? pictures.get(w.picture) : pictures.rgbaOf(w.type === 'segments' ? this._pagePic(w) : w.picture);
             if (!p) { this.log.warn('widget "' + w.id + '": no picture "' + w.picture + '" in hud/pictures'); return; }
             // a piece of a picture (round BMW's gear letter): crop [x, y, w, h] in the picture's px
             const cw = w.crop ? w.crop[2] : p.w, chh = w.crop ? w.crop[3] : p.h;
@@ -4578,7 +4590,7 @@ class HudApp {
         if (!page && w.zone && w.one !== true) { this._updateZone(x, now, force); return; }
         if (!page && w.above) { this._updateAbove(x, now, force); return; }
         let v;
-        if (page) v = this._toggleOn(w.toggle) ? Number.MAX_VALUE : null;
+        if (page) v = !w.toggle || this._toggleOn(w.toggle) ? Number.MAX_VALUE : null;
         else if (w.measure === 'rpm') v = this.rpmF;
         else {
             const raw = this._needleValue(w.measure);
