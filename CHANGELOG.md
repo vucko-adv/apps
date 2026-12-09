@@ -2,6 +2,10 @@
 
 Newest first. Dates are when the build was pushed.
 
+## Dec 9 2026
+
+- **Zeiger 0.83.4** (the user: Zeiger first in the head unit's processor list, 4.8 %, with natp and vsomeipd next): the rpm was read from the car every 20 ms (car.pollField, 50 SOME/IP requests a second through vsomeipd) and the needle timer ran every 16 ms with every theme. Both now only while the theme uses them (shared/hud.js `_fastSet` at each rebuild): the rpm read while an rpm needle or spring bar shows (Concours, Corsa, Horizon, Apex), the needle timer while a widget has a spring. VFD, Vintage, Ember and Dark Moon do neither. bench/server.js: BENCH_NODE_ARGS (e.g. --prof) for the app.
+
 ## Dec 8 2026
 
 - **Zeiger 0.83.3** (the user: themes load slower, VFD holds a speed 4-5 s before it moves): 0.83.2's six BC page bars sent all six 428x108 pictures with the theme (3.6 MB, 2.0 s at 2000 KB/s on the bench, then the 2.4 s start animation). Now one bar for every page, `pages` { page: picture } (shared/hud.js `_pagePic`; `_bcShow` writes the new page's picture into it, 181 KB, 0.1 s): VFD 2.7 MB, 1.5 s, 30 layers, 4.4 MiB as before 0.83.2. Cutting each page to its lettering was tried and dropped (more widgets, so the planner joined the bands into one 1664x204 sheet that went up again and again). cluster-design/vfd/build.html and merge.js write and keep `pages`. cluster-render 0.9.2-0.9.4 (Dec 6-7) change nothing for themes.

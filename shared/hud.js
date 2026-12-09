@@ -1377,7 +1377,9 @@ class HudApp {
         };
         this.car = new Car(this.ctx, ['rpm', 'speed', 'temps', 'accel', 'gear', 'torque'], extra);
         // (0.59.0) the rpm read between the car's notifications too (RPM_POLL_MS), unless the Lab says off
-        if (typeof this.car.pollField === 'function') this.car.pollField('de.bmw.infotainment.vehicle.CDS', 'statusEngineSpeed2', RPM_POLL_MS, RPM_POLL_TIMEOUT_MS, () => this.setting('rpmPoll') !== 'off');
+        // (0.83.4) only while the theme has an rpm needle or a spring bar (rpmFast): 50 reads a second through vsomeipd cost
+        // the head unit's CPU, Zeiger first in its list with every theme, for bars that step at 20 Hz anyway
+        if (typeof this.car.pollField === 'function') this.car.pollField('de.bmw.infotainment.vehicle.CDS', 'statusEngineSpeed2', RPM_POLL_MS, RPM_POLL_TIMEOUT_MS, () => !!this.rpmFast && this.setting('rpmPoll') !== 'off');
         this._cruiseWatch();
         this.car.setRedline(this.setting('redline'));
         this.gBuf = [];                  // [t, lat, long] of the last G_AVG_MS
@@ -1510,8 +1512,9 @@ class HudApp {
         if (this.target === 'panel') this._clientAt(CURTAIN_CONN);     // the curtain's connection, ready before a change
         this.clients.forEach((c) => c.connect());
         this.tickTimer = setInterval(() => this._guard('tick', () => this._tick()), TICK_MS);
-        // needles with a "spring" move at 30 Hz (the rest of the gauges at the tick's 20)
-        this.needleTimer = setInterval(() => this._guard('needles', () => this._needleTick()), NEEDLE_FAST_MS);
+        // needles with a "spring" move every NEEDLE_FAST_MS (the rest of the gauges at the tick's 20 Hz); (0.83.4) the timer
+        // runs only while the theme has one (_fastSet, at each rebuild)
+        this.needleTimer = null;
         // Auto theme: check for sunrise / sunset once a minute; the status line too
         this.themeTimer = setInterval(() => this._guard('theme check', () => {
             if (this._themeName() !== this.themeName || (this._nightDim() && !this.noDim) !== this.nightOn
@@ -1627,7 +1630,7 @@ class HudApp {
     stop() {
         clearTimeout(this.rebuildT); this.rebuildT = null;
         clearInterval(this.tickTimer);
-        clearInterval(this.needleTimer);
+        clearInterval(this.needleTimer); this.needleTimer = null;
         clearInterval(this.themeTimer);
         clearInterval(this.statusTimer);
         clearInterval(this.watchTimer);
@@ -3406,6 +3409,7 @@ class HudApp {
         this.patchFor = new Map();       // ... and its patch assets (0.52.0): connection:picture -> { idx, atl }
         const shown = layout.widgets.filter((w) => !(w.toggle && !this._toggleOn(w.toggle, true)) && !(w.themes && w.themes.indexOf(this.themeName) < 0));
         this._setNeeds(shown);
+        this._fastSet(shown);
         // plan the layers first (a sheet's size is only known once every member is placed), then make them
         // in that order: within a class and z, cluster-render puts the newer layer on top. Small sheets
         // first; a bigger limit only when the layer budget needs it (see the header).
@@ -4225,6 +4229,15 @@ class HudApp {
             try { this._update(x, now, false); } catch (e) { this._widgetError(x, e); }
         });
         this._failsafe(now, false);
+    }
+
+    /** (0.83.4) The fast work only for a theme that uses it: the needle timer (every NEEDLE_FAST_MS) while a widget has a
+     *  "spring", the rpm read between the car's notifications (rpmFast) while an rpm needle or spring bar shows it. */
+    _fastSet(shown) {
+        const springs = shown.some((w) => !!w.spring);
+        this.rpmFast = shown.some((w) => w.measure === 'rpm' && (w.type === 'needle' || !!w.spring));
+        if (springs && !this.needleTimer && this.started) this.needleTimer = setInterval(() => this._guard('needles', () => this._needleTick()), NEEDLE_FAST_MS);
+        else if (!springs && this.needleTimer) { clearInterval(this.needleTimer); this.needleTimer = null; }
     }
 
     /** A widget's update failed: logged as _guard() logs it. */

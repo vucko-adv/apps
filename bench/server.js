@@ -620,6 +620,8 @@ function startApp() {
     if (!build()) { send({ t: 'app', state: 'stopped' }); return; }
     const opts = { cwd: DATA_DIR, stdio: ['ignore', 'pipe', 'pipe', 'ipc'], env: Object.assign({}, process.env, { HUD_CLUSTER_SOCKET: SOCK }) };
     if (APP_NODE) opts.execPath = APP_NODE;
+    // BENCH_NODE_ARGS="--prof": node flags for the app (a CPU profile of the app, isolate-*.log in its data folder)
+    if (process.env.BENCH_NODE_ARGS) opts.execArgv = process.env.BENCH_NODE_ARGS.split(/\s+/).filter(Boolean);
     child = fork(path.join(__dirname, 'run-app.js'), [STAGE, DATA_DIR], opts);
     const c = child;
     if (drive.value !== null) c.send(drive);
