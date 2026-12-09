@@ -2,8 +2,8 @@
   "id": "zeiger",
   "title": "Zeiger",
   "description": "Zeiger is in beta: custom themes for the BMW instrument cluster, from 80s LCD dashes to photo themes. A hobby project by an enthusiast, made to make every drive a little nicer and to give back to the community that keeps custom iDrive apps going. Not made by or connected with BMW. Improved all the time.",
-  "whatsNew": "Lighter on the head unit: themes without needles (VFD, Vintage, Ember, Dark Moon) no longer ask the car for the engine speed 50 times a second or run the needle timer; the themes with needles keep them as smooth as before.",
-  "version": "0.83.4",
+  "whatsNew": "Lighter on the head unit: the engine unit is asked for boost and fuel use only while the theme shows them (VFD asked for boost 4 times a second on any BC page) and not at all with the engine off; the engine speed is read 25 times a second for the needles instead of 50.",
+  "version": "0.83.5",
   "vendor": "custom",
   "loggingId": "OAZG",
   "maxDiskUsage": 67108864,
@@ -1592,7 +1592,7 @@
     },
     {
       "key": "rpmPoll",
-      "label": "Read the revs every 20 ms (test)",
+      "label": "Read the revs every 40 ms (test)",
       "type": "choice",
       "default": "on",
       "options": [

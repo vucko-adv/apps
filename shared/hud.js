@@ -448,9 +448,9 @@ const NEEDLE_PLAY_MS = 100, NEEDLE_PLAY_AHEAD_MS = 140;
 // change) in GLIDE_MIN_MS. "raw": the newest reading as it is. "classic": 0.58's spring with the rpm drawn ahead, 30
 // a second. Glide and raw every NEEDLE_FAST_MS; a tick's messages on each connection go in one socket write (cork).
 const GLIDE_STRETCH = 1.15, GLIDE_MIN_MS = 50, GLIDE_MAX_MS = 400, GLIDE_JUMP = 0.1, NEEDLE_FAST_MS = 16;
-// (0.59.0) the rpm also read with its getter this often, between the car's notifications (Lab, Rpm read every 20 ms;
+// (0.59.0) the rpm also read with its getter this often, between the car's notifications (Lab, Rpm read every 40 ms since 0.83.5, 25 a second;
 // samagotia/idrive7 reads it every 10 ms), one read waiting at a time; how often it changes logged (MOTION_LOG_MS)
-const RPM_POLL_MS = 20, RPM_POLL_TIMEOUT_MS = 300, MOTION_LOG_MS = 600000, MOTION_FIRST_LOG_MS = 60000;
+const RPM_POLL_MS = 40, RPM_POLL_TIMEOUT_MS = 300, MOTION_LOG_MS = 600000, MOTION_FIRST_LOG_MS = 60000;
 /** A needle's angle for value v from its table (value -> degrees clockwise from 12 o'clock, straight lines between, held at the ends). */
 function needleDeg(table, v) {
     if (v <= table[0][0]) return table[0][1];
@@ -616,7 +616,7 @@ const FRESH_MS = 3000;
 // seconds; the likely reason Vintage Cyan's TURBO bar rarely got past half at full throttle on the car where Apex's boost
 // bar looked right (Nov 14 2026; whether the car sends it less often outside Sport isn't known). While it isn't live the
 // engine unit is asked too (every DME_TICK_MS at most) and its value, when fresh, wins.
-const BOOST_LIVE_MS = 600, DME_TICK_MS = 250;
+const BOOST_LIVE_MS = 600, DME_TICK_MS = 250, BOOST_RETRY_MS = 60000;
 // the ECON bar's middle (econEco / econLoad): the engine load, as a fraction of its peak torque, where neither side is
 // lit; under it the eco side fills (coasting fills it), over it the load side (full throttle fills it)
 const ECON_MID = 0.35;
@@ -970,7 +970,10 @@ class HudApp {
             const sn = b && b.slot ? this.slotSensor(this.activeName, b.slot, this.layoutSlots) : null;
             if (sn) ids.push(sn.id);
         }));
-        const j = JSON.stringify(shown) + ' ' + ids.join(' ');
+        // (0.83.5) a live BC page counts only while it shows, and a "pages" bar not by its picture names (VFD asked the
+        // engine unit for boost 4 times a second from 0.83.2 on, its BC window on any page)
+        const now = shown.filter((w) => !(this.bcLive && this._bcClause(w, true) && !this._toggleOn(w.toggle)));
+        const j = JSON.stringify(now, (k, v) => (k === 'pages' || k === 'picture' ? undefined : v)) + ' ' + ids.join(' ');
         this.needsBoost = /boost/.test(j);
         this.needsIntake = /intake/.test(j);
         this.needsHv = /hvSoc/.test(j);
@@ -1202,6 +1205,7 @@ class HudApp {
     /** (0.83.2) The BC page changed: its widgets painted, the other pages' cleared; nothing else made again. */
     _bcShow() {
         const now = Date.now();
+        if (this.shownW) this._setNeeds(this.shownW);      // (0.83.5) the engine unit asked only for the page shown
         (this.widgets || []).forEach((x) => {
             if (!x || !x.w || !this._bcWidget(x)) return;
             if (x.w.type === 'segments') this._guard('bc page', () => {
@@ -1552,7 +1556,7 @@ class HudApp {
         const dme = this.config.dme;
         const hasBoost = !!(dme && Array.isArray(dme.boost) && dme.boost.length);
         const hasIntake = !!(dme && Array.isArray(dme.intake) && dme.intake.length);
-        let rd = null, busy = false, baro = 101.3, baroAt = 0, intakeAsk = 0, hvAsk = 0, hvMiss = 0, fuelAsk = 0, fuelMiss = 0, rateAsk = 0, rateMiss = 0;
+        let rd = null, busy = false, baro = 101.3, baroAt = 0, intakeAsk = 0, hvAsk = 0, hvMiss = 0, fuelAsk = 0, fuelMiss = 0, rateAsk = 0, rateMiss = 0, boostAsk = 0, boostMiss = 0;
         try {
             // the kit's read-only link: anything but a read (22 / OBD 01) is refused before it leaves the head unit.
             // silentAfter Infinity: never skip a unit that stopped answering; the retry timers below pace that.
@@ -1565,11 +1569,15 @@ class HudApp {
         this.dmeTimer = setInterval(() => this._guard('engine unit boost', () => {
             const now = Date.now();
             // boost: for a widget of the theme shown, or for the home-screen widget (Zeiger's Engine: widgetBoost)
-            const wantBoost = hasBoost && (this.needsBoost || this.widgetBoost) && !this._fesBoostLive(now);
-            const wantIntake = hasIntake && this.needsIntake && now - intakeAsk >= 2000;   // a temperature: every 2 s is plenty
+            // (0.83.5) the engine unit not asked while the engine is off (every read waits for its timeout; the hybrid
+            // battery still is, for driving on electricity); boost, like the others, asked once a minute after 3 reads
+            // without an answer (it was asked 4 times a second whatever happened)
+            const rpmNow = this._raw('rpm'), engine = this.car.data().demo || (isNum(rpmNow) && rpmNow > 300);
+            const wantBoost = engine && hasBoost && (this.needsBoost || this.widgetBoost) && !this._fesBoostLive(now) && now - boostAsk >= (boostMiss >= 3 ? BOOST_RETRY_MS : 0);
+            const wantIntake = engine && hasIntake && this.needsIntake && now - intakeAsk >= 2000;   // a temperature: every 2 s is plenty
             const wantHv = this.needsHv && now - hvAsk >= (hvMiss >= 3 ? HV_RETRY_MS : HV_EVERY_MS);
-            const wantFuel = this.needsFuel && now - fuelAsk >= (fuelMiss >= 3 ? FUEL_RETRY_MS : FUEL_EVERY_MS);
-            const wantRate = this.needsRate && now - rateAsk >= (rateMiss >= 3 ? RATE_RETRY_MS : RATE_EVERY_MS);
+            const wantFuel = engine && this.needsFuel && now - fuelAsk >= (fuelMiss >= 3 ? FUEL_RETRY_MS : FUEL_EVERY_MS);
+            const wantRate = engine && this.needsRate && now - rateAsk >= (rateMiss >= 3 ? RATE_RETRY_MS : RATE_EVERY_MS);
             if (busy || this.car.data().demo || (!wantBoost && !wantIntake && !wantHv && !wantFuel && !wantRate)) return;
             busy = true;
             (async () => {
@@ -1621,8 +1629,10 @@ class HudApp {
                     const b = await rd.value('baro', dme.baro);
                     if (isNum(b)) baro = b;
                 }
+                boostAsk = now;
                 const m = await rd.value('boost', dme.boost);
-                if (isNum(m)) { this.boostDme = (m - baro) / 100; this.boostDmeAt = Date.now(); }
+                if (isNum(m)) { this.boostDme = (m - baro) / 100; this.boostDmeAt = Date.now(); boostMiss = 0; }
+                else if (++boostMiss === 3) this.log.info('boost: no answer from the engine unit; asked once a minute');
             })().catch((e) => this.log.info('engine unit boost: ' + (e && e.message || e))).then(() => { busy = false; });
         }), DME_TICK_MS);
     }
