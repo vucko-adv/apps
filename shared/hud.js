@@ -524,6 +524,11 @@ const FIELD_REFRESH_MS = 60000, FUEL_MEAN_MS = 10000, FUEL_STEP_L = 0.6, FUEL_RE
 const CALM_PULSE_MS = 900;   // (0.73) a calm ringtint's breath in the red zone
 const ZOOM_RED_SPAN = 750;   // (0.74) a zoom ringtint: rpm past the red zone's start where the red has filled the band
 const PEAK_MIN_PCT = 40, PEAK_SAMPLES = 15, PEAK_SAVE_FRAC = 0.03;
+// (0.83.6, the car's log: the torque learned swung 365-531 Nm every second or two, each swing a scale-end change, a log
+// line and an engine.json write) the display's % and the crank torque come in separate messages, so while the load
+// changes they do not match. A sample now counts only while the % moved PEAK_STEADY_PCT or less since the last message,
+// from PEAK_MIN_PCT_NOW up; the median of PEAK_SAMPLES_NOW of them is kept for good (_learnPeaks).
+const PEAK_MIN_PCT_NOW = 60, PEAK_SAMPLES_NOW = 41, PEAK_STEADY_PCT = 3;
 // (0.74, the user: Corsa blinked now and then in the car) a learned peak near a scale end flipped the end back and forth,
 // each flip a whole rebuild, and engine.json was written many times a second under load. Now: the end a scale shows is
 // kept (engine.json "ends") and moves up only when the peak passes it by PEAK_END_OVER, down only when the peak is
@@ -1354,6 +1359,7 @@ class HudApp {
                 // the HMI's sport display: power and torque in % of the car's maximum (car_vitals, MIT); 255 = none
                 statusVehicleDynamicEngine: (v) => {
                     const p = v && v.displaySportEnginePower, t = v && v.displaySportEngineTorque;
+                    this.sportPowerWas = this.sportPower; this.sportTorqueWas = this.sportTorque;
                     this.sportPower = isNum(p) && p >= 0 && p <= 150 ? p : null;
                     this.sportTorque = isNum(t) && t >= 0 && t <= 150 ? t : null;
                     this.sportAt = Date.now();
@@ -2868,38 +2874,31 @@ class HudApp {
     }
 
     /**
-     * (0.73) One sample of the engine's peaks, at each sport display message (PEAK_MIN_PCT, PEAK_SAMPLES): the crank torque
-     * (and with the rpm, the power) over the display's %. A peak that moved saves engine.json; one whose scale end changed
-     * rebuilds a layout that shows it.
+     * (0.73) One sample of the engine's peaks, at each sport display message: the crank torque (and with the rpm, the
+     * power) over the display's %. (0.83.6, the user: "catching the peak once and remembering it is enough") Learned
+     * once: when both have PEAK_SAMPLES_NOW steady samples their medians are saved in engine.json with "fixed": true,
+     * and nothing is learned again (delete engine.json to learn anew). A scale end that changed shows at the next stop.
      */
     _learnPeaks() {
+        if (this.peaks.fixed) return;
         const d = this.car.data(), tq = d.torque, rpm = this._raw('rpm');
         if (!isNum(tq) || tq <= 0) return;
         const h = this.peakHist || (this.peakHist = { kw: [], nm: [] });
-        if (isNum(this.sportTorque) && this.sportTorque >= PEAK_MIN_PCT) h.nm.push(tq * 100 / this.sportTorque);
-        if (isNum(this.sportPower) && this.sportPower >= PEAK_MIN_PCT && isNum(rpm)) h.kw.push(tq * rpm / 9549 * 100 / this.sportPower);
+        const steady = (v, was) => isNum(v) && isNum(was) && v >= PEAK_MIN_PCT_NOW && Math.abs(v - was) <= PEAK_STEADY_PCT;
+        if (h.nm.length < PEAK_SAMPLES_NOW && steady(this.sportTorque, this.sportTorqueWas)) h.nm.push(tq * 100 / this.sportTorque);
+        if (h.kw.length < PEAK_SAMPLES_NOW && steady(this.sportPower, this.sportPowerWas) && isNum(rpm)) h.kw.push(tq * rpm / 9549 * 100 / this.sportPower);
+        if (h.nm.length < PEAK_SAMPLES_NOW || h.kw.length < PEAK_SAMPLES_NOW) return;
         const before = Object.keys(PEAK_SCALES).map((k) => this._look(k)).join('|');
-        let changed = false;
-        ['kw', 'nm'].forEach((k) => {
-            const a = h[k];
-            while (a.length > PEAK_SAMPLES) a.shift();
-            if (a.length < PEAK_SAMPLES) return;
-            const m = a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)], was = this.peaks[k];
-            if (isNum(was) && Math.abs(m - was) / was < PEAK_SAVE_FRAC) return;
-            this.peaks[k] = Math.round(m);
-            changed = true;
-        });
-        if (!changed) return;
+        ['kw', 'nm'].forEach((k) => { const a = h[k].slice().sort((x, y) => x - y); this.peaks[k] = Math.round(a[Math.floor(a.length / 2)]); });
+        this.peaks.fixed = true;
+        this.peakHist = null;
         const ends = this.peaks.ends || (this.peaks.ends = {});
         Object.keys(PEAK_SCALES).forEach((k) => { ends[k] = this._peakEnd(k, ends[k]); });
         if (Object.keys(PEAK_SCALES).map((k) => this._look(k)).join('|') !== before) {
             this.log.info('engine peaks: scale ends now ' + ends.hzPowerMax + ' hp, ' + ends.hzTorqueMax + ' Nm (shown at the next stop)');
             if (/^corsa/.test(this.activeName || '')) this.peakRebuild = true;
-            this.peakSaveAt = 0;
         }
-        const t = Date.now();
-        if (t - (this.peakSaveAt || 0) < PEAK_SAVE_MS) { this.peakDirty = true; return; }
-        this._peaksSave(t);
+        this._peaksSave(Date.now());
     }
 
     /** (0.74) engine.json written (_learnPeaks), at most once every PEAK_SAVE_MS. */
