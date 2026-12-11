@@ -2,6 +2,10 @@
 
 Newest first. Dates are when the build was pushed.
 
+## Dec 11 2026
+
+- **Store updates per app** (the user: a Zeiger update also brings a Blitzer update, shown as a commit number): mgu-repo.json's one `apps/*` entry had `"shared": ["kit", "shared"]` for both apps, so each change to shared/hud.js was a new revision of Blitzer too. Now one `components` entry per app: Zeiger reads kit/ and shared/, Blitzer kit/ and shared/cluster_render_client.js only (the one shared file its app.json lists). A new app needs its own entry. Checked: Blitzer builds from a copy holding only those files.
+
 ## Dec 9 2026
 
 - **Zeiger 0.83.5** (the user: since the VFD colours the picture on the cluster lags and the app sticks; a head-unit restart fixes it, the next morning it is back, with no CarPlay or Blitzer): the engine-unit reads over the diagnostic link (natp, second in the head unit's processor list) cut down. From 0.83.2 VFD's BC pages were all made, so `_setNeeds` saw {{boost}} and {{consNow}} on any page and the engine unit was asked for boost every 250 ms and the fuel rate every 500 ms, all the time; boost also had no back-off when the unit did not answer. Now `_setNeeds` counts a live BC page only while it shows (and again at each BC press) and not by picture names; nothing but the hybrid battery is asked with the engine off (rpm under 300); boost backs off to once a minute after 3 misses (BOOST_RETRY_MS). The rpm getter every 40 ms (25 a second) instead of 20, the user to compare the needles in the car. Whether these reads are what builds up until a restart is not proven: the car's log will say.

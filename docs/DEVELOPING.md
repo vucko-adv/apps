@@ -14,7 +14,7 @@ bench/            test bench (fake cluster-render + the kit's stub head unit), s
 tools/            fonts-src (the free fonts the theme builds use), bake_fonts.py (needs Pillow)
 scripts/          deploy.sh pushes layout files to the car over SSH
 docs/images/      the screenshots and GIFs in the READMEs, taken from the bench
-mgu-repo.json     tells the Store how to build the app
+mgu-repo.json     tells the Store how to build each app (one entry per app, with the files it reads)
 ```
 
 ## Build

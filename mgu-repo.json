@@ -1,22 +1,45 @@
 {
   "schema": 1,
-  "apps": {
-    "path": "apps/*",
-    "manifest": "app.json",
-    "mguHmi": [
-      "ID7"
-    ],
-    "build": {
-      "python": "tools/store_build.py",
-      "args": [
-        "{id}"
+  "components": [
+    {
+      "id": "zeiger",
+      "kind": "app",
+      "path": "apps/zeiger",
+      "mguHmi": [
+        "ID7"
       ],
-      "sdk": "oap-sdk",
-      "output": "dist/{id}@{version}.tgz",
-      "shared": [
-        "kit",
-        "shared"
-      ]
+      "build": {
+        "python": "tools/store_build.py",
+        "args": [
+          "{id}"
+        ],
+        "sdk": "oap-sdk",
+        "output": "dist/{id}@{version}.tgz",
+        "shared": [
+          "kit",
+          "shared"
+        ]
+      }
+    },
+    {
+      "id": "blitzer",
+      "kind": "app",
+      "path": "apps/blitzer",
+      "mguHmi": [
+        "ID7"
+      ],
+      "build": {
+        "python": "tools/store_build.py",
+        "args": [
+          "{id}"
+        ],
+        "sdk": "oap-sdk",
+        "output": "dist/{id}@{version}.tgz",
+        "shared": [
+          "kit",
+          "shared/cluster_render_client.js"
+        ]
+      }
     }
-  }
+  ]
 }
