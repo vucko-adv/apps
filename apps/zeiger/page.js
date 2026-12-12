@@ -95,7 +95,7 @@ const GROUPS = [
 // setting key's ending, label, the line under it); the layouts show a widget for its pick ("toggle": "<key>=<value>")
 const CUSTOM = {
     // 0.50.4: Apex and Apex Sport in one theme, the style a switch (the same picks for both)
-    apex: { key: 'apex', rows: [['Big', 'Big number', 'in the middle'], ['Left', 'Left block', 'two bars, the tyres, or empty'], ['Mid', 'Bottom middle', 'where the clock is'], ['Style', 'Style', 'clean, or sport with the red glow']], switch: 'Style', switchLabel: 'Style' },
+    apex: { key: 'apex', rows: [['Big', 'Big number', 'in the middle'], ['Left', 'Left block', 'two bars, the tyres, or empty'], ['Mid', 'Bottom middle', 'where the clock is'], ['Style', 'Style', 'clean, or sport with the glow in the middle'], ['Colour', 'Colour', 'ice, M blue, Java green, Twilight purple or Titan champagne']], switch: 'Style', switchLabel: 'Style' },
     // 0.45.0, a beta: the photo themes' Customise starts here (the readouts' font, the M badge under the car)
     ember: { key: 'ember', beta: true, rows: [['Font', 'Font', 'the readouts\' lettering'], ['Mid', 'Bottom middle', 'under the car'], ['Photo', 'Photo', 'Ember, Sunrise, Peaks or Road']], switch: 'Photo', switchLabel: 'Photo' },
     // 0.51.0: Dark Moon, Mist and Underpass in one theme, the photo a switch; the font and the bottom middle as Ember's
@@ -112,7 +112,7 @@ const CUSTOM = {
     vfd: { key: 'vfd', rows: [['Color', 'Colour', 'mint, ice, blue, white or green'], ['Bc', 'Right window', 'range, fuel average or now, average speed, boost or power']], switch: 'Color', switchLabel: 'Colour' },
 };
 // a theme whose gallery picture follows a setting: previews/<theme>-<value>.json when there is one (Vintage's colour)
-const PREVIEW_BY = { vintage: 'vintageColor', vfd: 'vfdColor', apex: 'apexStyle', ember: 'emberPhoto', dark_moon: 'darkMoonPhoto' };
+const PREVIEW_BY = { vintage: 'vintageColor', vfd: 'vfdColor', apex: 'apexColour', ember: 'emberPhoto', dark_moon: 'darkMoonPhoto' };
 // ... and its big card goes through them by itself: each held this long, then faded into the next (ms)
 const CYCLE_HOLD = 2200, CYCLE_FADE = 600;
 // Zeiger is in beta (0.45.0): a BETA mark in the header, and on a Customise that is newer still ("beta" above)
@@ -221,8 +221,13 @@ function customPreview(theme) {
             // ("night": its Lighting on Night), Vintage in cyan ("alt": { key, sets: { value: { base, keys } } })
             const alt = j.alt || (j.night ? { key: j.night.key, sets: { night: j.night } } : null);
             if (alt && alt.sets) {
-                out.alt = { key: alt.key, sets: {} };
-                Object.keys(alt.sets).forEach((v) => { const s = alt.sets[v]; if (s && s.base) out.alt.sets[v] = { base: img(s.base), keys: parts(s.keys || {}) }; });
+                // (0.84.0) a set made into images the first time it shows (Apex's ten looks would hold 20 MB from the start)
+                out.alt = { key: alt.key, sets: {}, get: (v) => {
+                    const s = out.alt.sets[v];
+                    if (s && s.src) { const src = s.src; s.src = null; s.base = img(src.base); s.keys = parts(src.keys || {}); }
+                    return s || null;
+                } };
+                Object.keys(alt.sets).forEach((v) => { const s = alt.sets[v]; if (s && s.base) out.alt.sets[v] = { src: s }; });
             }
         }
     } catch (e) { out = null; }
@@ -795,7 +800,9 @@ class Page {
         cv.roundRect(gx - 2, gy - 2, pw + 4, ph + 4, 18, '#000000');
         if (prev) {
             const k = pw / prev.base.w;
-            const nt = prev.alt ? prev.alt.sets[this.draft[prev.alt.key]] || null : null;
+            // (0.84.0) alt.key a list (Apex: style and colour): the set "<value>.<value>", else the first key's value's
+            const ak = prev.alt ? [].concat(prev.alt.key) : [];
+            const nt = prev.alt ? prev.alt.get(ak.map((k) => this.draft[k]).join('.')) || prev.alt.get(this.draft[ak[0]]) : null;
             cv.image((nt || prev).base.id, gx, gy, pw, ph);
             Object.keys(prev.keys).forEach((key) => {
                 const r = (nt && nt.keys[key]) || prev.keys[key], x = gx + Math.round(r.x * k), y = gy + Math.round(r.y * k), w = Math.round(r.w * k), h = Math.round(r.h * k);

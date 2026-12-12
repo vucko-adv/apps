@@ -3383,8 +3383,12 @@ class HudApp {
         this.nightKey = typeof layout.nightSetting === 'string' ? layout.nightSetting : null;
         if (this.wx) this.wx.want(layout.wantsWeather === true && this.setting('weather') !== false);
         this.layoutSlots = layout.slots || [];
-        // "themeBy": { "setting", "themes": { value: theme } }: the palette by a setting (Vintage's colour, Zeiger 0.50.4)
-        const tb = layout.themeBy && layout.themeBy.themes ? layout.themeBy.themes[this._look(layout.themeBy.setting)] : null;
+        // "themeBy": { "setting", "themes": { value: theme } }: the palette by a setting (Vintage's colour, Zeiger 0.50.4);
+        // "also" (0.84.0, Apex's colour with its style): a second setting, the theme then "<value>.<also's value>" if the
+        // layout has one, else "<value>"
+        const tby = layout.themeBy && layout.themeBy.themes ? layout.themeBy : null;
+        const tbv = tby ? this._look(tby.setting) : null, tb2 = tby && tby.also ? tby.themes[tbv + '.' + this._look(tby.also)] : null;
+        const tb = tby ? tb2 || tby.themes[tbv] : null;
         // a style by the drive mode: the look it was built with, so a change of mode rebuilds it (the mode handler)
         const mk = layout.themeBy && BY_MODE[layout.themeBy.setting] && this.setting(layout.themeBy.setting) === 'auto' ? layout.themeBy.setting : null;
         this.modeLook = mk ? this._look(mk) : '';
@@ -3437,8 +3441,8 @@ class HudApp {
         // the sheets' boxes the same whatever the Customise picks (0.37.0), so a pick keeps every layer (_steadySheets)
         // (not the other look of a "themeBy" theme: Vintage's other colour, Apex's other style; a change there is rare and
         // may show the curtain, where keeping room for both cost Apex 4 MiB of pixel memory)
-        const tk = layout.themeBy && layout.themeBy.setting;
-        const otherLook = (w) => !!tk && [].concat(w.toggle).some((t) => typeof t === 'string' && t.indexOf(tk + '=') === 0 && !this._toggleOn(t));
+        const tks = layout.themeBy ? [layout.themeBy.setting, layout.themeBy.also].filter((k) => typeof k === 'string') : [];
+        const otherLook = (w) => tks.length > 0 && [].concat(w.toggle).some((t) => typeof t === 'string' && tks.some((k) => t.indexOf(k + '=') === 0) && !this._toggleOn(t));
         this._steadySheets(plan, layout.widgets.filter((w) => w.toggle && !this._toggleOn(w.toggle, true) && !otherLook(w) && !(w.themes && w.themes.indexOf(this.themeName) < 0)));
         // another theme: the old one held until the new one shows, if both fit; else the curtain over the change
         let hold = (change || sunFlip) && this._canHold(old, plan, oldPx);

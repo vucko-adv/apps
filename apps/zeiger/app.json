@@ -2,8 +2,8 @@
   "id": "zeiger",
   "title": "Zeiger",
   "description": "Zeiger is in beta: custom themes for the BMW instrument cluster, from 80s LCD dashes to photo themes. A hobby project by an enthusiast, made to make every drive a little nicer and to give back to the community that keeps custom iDrive apps going. Not made by or connected with BMW. Improved all the time.",
-  "whatsNew": "Lighter on the head unit: the app's page on the centre screen no longer redraws itself many times a second while nothing on it changes, which left less room for CarPlay and Waze. The engine's power and torque are learned once, while the load is steady, and then kept: no more jumping figures and no more writing them again and again.",
-  "version": "0.83.6",
+  "whatsNew": "Apex in colours: Ice, M Blue, Java Green, Twilight Purple and Titan Champagne (Customise, Colour). Its rev band is 3D now: blocks with a gloss on top, sitting in a channel, their light reflected under the band. In Sport the glow in the middle and the lines take the same colour.",
+  "version": "0.84.0",
   "vendor": "custom",
   "loggingId": "OAZG",
   "maxDiskUsage": 67108864,
@@ -702,6 +702,34 @@
         [
           "auto",
           "Auto (by drive mode)"
+        ]
+      ]
+    },
+    {
+      "key": "apexColour",
+      "label": "Apex: colour",
+      "type": "choice",
+      "default": "ice",
+      "options": [
+        [
+          "ice",
+          "Ice"
+        ],
+        [
+          "mblue",
+          "M Blue"
+        ],
+        [
+          "java",
+          "Java Green"
+        ],
+        [
+          "twilight",
+          "Twilight Purple"
+        ],
+        [
+          "titan",
+          "Titan Champagne"
         ]
       ]
     },
