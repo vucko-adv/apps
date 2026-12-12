@@ -1482,7 +1482,8 @@ class HudApp {
                 this._guard('curtain', () => this._curtainUp());
             }
             // a layer of this layout that found no room: the layout again a little later (not for the layout before's)
-            if (w && room) this._refusedRetry();
+            // (0.87.0) a font's atlas too: its text layers are refused after it ("no such font"), not for room
+            if ((w || op === 'font') && room) this._refusedRetry();
             this._statusSoon();
         });
         c.on('budget', (capKb, maxKb, reason) => this.log.info('budget' + tag + ' ' + capKb + '/' + maxKb + ' kb/s (' + reason + ')'));
@@ -2975,8 +2976,11 @@ class HudApp {
         return allA <= ASSETS_ALL && Object.keys(as).every((k) => as[k] <= ASSETS_PER_CONN);
     }
 
-    /** The assets an own layer makes: a compressed picture's texture (its first piece only), and a patched one's index and atlas. */
+    /** The assets an own layer makes: a compressed picture's texture (its first piece only), and a patched one's index and
+     *  atlas; (0.87.0) a GPU bar's picture and table (uncounted, a hold from Vintage to Apex ran out of assets: Apex's
+     *  font refused, four of its readouts missing). */
     _ownAssets(w) {
+        if (this._segGpuOk(w)) return 2;
         if (w.type !== 'picture' || this.noEtc) return 0;
         const p = pictures.get(w.picture);
         if (!p || !p.etc || (w.crop && w.crop[0] + w.crop[1] > 0)) return 0;
@@ -4666,10 +4670,11 @@ class HudApp {
     /**
      * (0.85.0) A "gpu" zone bar can be drawn by the GPU: its picture ETC2, its segments upright strips the bar's height
      * side by side (each column one segment at most), a step for each, at most 1023 (and with the bar's width 2048,
-     * the table's); not a BC page, "one" or "above" bar.
+     * the table's); not a BC page, "one" or "above" bar. (0.87.0) A plain bar (no "zone") too: its segments lit as the
+     * picture has them, unlit clear (the shader with no zones: none of its own, none recoloured, no track).
      */
     _segGpuOk(w) {
-        if (!w || w.type !== 'segments' || !w.gpu || this.noEtc || !w.zone || w.one === true || w.above || w.pages) return false;
+        if (!w || w.type !== 'segments' || !w.gpu || this.noEtc || w.one === true || w.above || w.pages || (!w.zone && !w.measure)) return false;
         const g = pictures.get(w.picture), segs = w.segs, steps = w.steps;
         if (!g || !g.etc || g.patch || !Array.isArray(segs) || !Array.isArray(steps) || steps.length !== segs.length || !segs.length || segs.length > 1023 || segs.length + w.w > 2048) return false;
         if (!steps.every((v) => isNum(v) && v >= 0 && v <= 16383)) return false;
@@ -4707,7 +4712,12 @@ class HudApp {
         const rgba = Buffer.alloc(w.w * w.h * 4);
         for (let y = 0; y < w.h; y++) full.copy(rgba, y * w.w * 4, ((y + pad) * g.w) * 4, ((y + pad) * g.w + w.w) * 4);
         x.pic = { w: w.w, h: w.h, rgba };
-        const z = this._zoneInfo(x);
+        const z = w.zone ? this._zoneInfo(x)
+            : { own: segs.map(() => 0), col: [[0, 0, 0], [0, 0, 0], [0, 0, 0]], given: [false, false, false], track: null, dark: 0, dim: 0 };
+        // a plain bar's steps in fixed point: times the largest power of ten keeping them under 16384 (fuel 0-1: 10000)
+        let sc = 1;
+        if (!w.zone) { const top = Math.max(1e-6, ...w.steps); while (top * sc * 10 <= 16383 && sc < 1e6) sc *= 10; }
+        x.seg.sc = sc;
         const tab = Buffer.alloc((segs.length + w.w) * 4), mo = segs.length * 4;
         for (let q = 0; q < w.w; q++) tab[mo + q * 4 + 3] = 255;      // every texel opaque (a canvas would lose the rest)
         segs.forEach(([sx, , sw, sh], i) => {
@@ -4717,7 +4727,7 @@ class HudApp {
                 if (rgba[k + 3] < 200) continue;
                 sum += Math.max(rgba[k], rgba[k + 1], rgba[k + 2]); cnt++;
             }
-            const st = Math.max(0, Math.min(16383, Math.round(w.steps[i])));
+            const st = Math.max(0, Math.min(16383, Math.round(w.steps[i] * sc)));
             tab[i * 4] = st & 255; tab[i * 4 + 1] = (st >> 8) | (z.own[i] << 6); tab[i * 4 + 2] = cnt ? Math.round(sum / cnt) : 0; tab[i * 4 + 3] = 255;
             for (let q = 0; q < sw; q++) { tab[mo + (sx + q) * 4] = (i + 1) & 255; tab[mo + (sx + q) * 4 + 1] = (i + 1) >> 8; tab[mo + (sx + q) * 4 + 3] = 255; }
         });
@@ -4738,11 +4748,20 @@ class HudApp {
     /** The GPU bar's value: u_vz (the rpm, where yellow and red start now, the head's length) sent only when what it
      *  shows changes (the segments lit, the zones, the head's steps), as _updateZone's pixels would be. */
     _updateSegGpu(x, now, force) {
-        const w = x.w, steps = w.steps, zn = this._zones();
-        const sv = w.spring ? this._move(x, this._needleValue('rpm'), now) : this.rpmF;
-        const test = this.testUntil > now, BIG = 60000;
+        const w = x.w, steps = w.steps, zn = w.zone ? this._zones() : {};
+        let sv;
+        if (!w.zone) {      // a plain bar: its measure eased as _updateSegments does
+            if (w.measure === 'rpm') sv = this.rpmF;
+            else {
+                const raw = this._needleValue(w.measure), dt = x.t ? Math.min(500, now - x.t) : 0;
+                x.t = now;
+                x.value = !isNum(raw) ? null : isNum(x.value) ? x.value + (raw - x.value) * (1 - Math.exp(-dt / 120)) : raw;
+                sv = x.value;
+            }
+        } else sv = w.spring ? this._move(x, this._needleValue('rpm'), now) : this.rpmF;
+        const test = this.testUntil > now && (w.zone || !this._introScripted(w.measure)), BIG = 60000;
         const v = test ? BIG : isNum(sv) ? sv : -1;
-        const hd = !test && isNum(w.head) && w.head > 0 && isNum(sv) ? w.head : 0;
+        const hd = w.zone && !test && isNum(w.head) && w.head > 0 && isNum(sv) ? w.head : 0;
         let n = 0;
         while (n < steps.length && v >= steps[n]) n++;
         const zy = isNum(zn.yellow) ? Math.min(BIG, zn.yellow) : BIG, zr = isNum(zn.red) ? Math.min(BIG, zn.red) : BIG;
@@ -4750,7 +4769,7 @@ class HudApp {
         if (hd) for (let i = n - 1; i >= 0 && v - steps[i] < hd; i--) sig += ',' + Math.min(3, Math.floor((1 - (v - steps[i]) / hd) * 4));
         if (!force && sig === x.segSig) return;
         x.segSig = sig; x.lit = n;
-        x.c.uniform(x.ref, 'u_vz', [v, zy, zr, hd]);
+        x.c.uniform(x.ref, 'u_vz', [v < 0 || v >= BIG ? v : v * (x.seg.sc || 1), zy, zr, hd]);
     }
 
     /**

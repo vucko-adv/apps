@@ -13,7 +13,7 @@
  *   - a picture padded to whole 4x4 blocks (see-through rows on top, columns on the right) gets its widget fitted: up
  *     by the rows added, as wide and tall as the picture now is.
  * Live pictures (segments bars, whose pixels the app lights one by one) stay RGBA: only "picture" widgets are touched,
- * but (Zeiger 0.85.0) with --segments <regex>: a zone bar whose picture matches is compressed too and gets "gpu": true
+ * but (Zeiger 0.85.0) with --segments <regex>: a zone or plain bar (0.87.0) whose picture matches is compressed too and gets "gpu": true
  * and "own": true (the cluster's GPU lights it, shared/hud.js _segGpuOk); its widget is not moved (the padding is
  * skipped by the shader).
  * --cache dir: the compressed pictures kept by their RGBA file's hash, so a rebuild that leaves a picture as it was
@@ -68,7 +68,7 @@ layouts.forEach((lay) => {
     let n = 0, fitted = 0, owned = 0;
     let segs = 0;
     (L.widgets || []).forEach((w) => {
-        if (segMatch && w.type === 'segments' && w.zone && w.picture && segMatch.test(w.picture)) {
+        if (segMatch && w.type === 'segments' && (w.zone || w.measure) && !w.one && !w.above && !w.pages && w.picture && segMatch.test(w.picture)) {
             compress(w.picture);
             if (fs.existsSync(pic(w.picture)) && read(pic(w.picture)).format) { w.gpu = true; w.own = true; segs++; }
             return;

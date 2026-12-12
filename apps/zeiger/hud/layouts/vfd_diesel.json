@@ -35,14 +35,13 @@
    "id": "face_fuel_mint",
    "type": "picture",
    "picture": "vfd_fuel",
-   "own": false,
    "class": "content",
    "z": 1,
    "conn": 0,
    "x": 117,
-   "y": 252,
-   "w": 482,
-   "h": 87,
+   "y": 251,
+   "w": 484,
+   "h": 88,
    "toggle": [
     "vfdColor=mint"
    ]
@@ -51,14 +50,13 @@
    "id": "face_fuel_ice",
    "type": "picture",
    "picture": "vfd_ice_fuel",
-   "own": false,
    "class": "content",
    "z": 1,
    "conn": 0,
    "x": 117,
-   "y": 252,
-   "w": 482,
-   "h": 87,
+   "y": 251,
+   "w": 484,
+   "h": 88,
    "toggle": [
     "vfdColor=ice"
    ]
@@ -67,14 +65,13 @@
    "id": "face_fuel_blue",
    "type": "picture",
    "picture": "vfd_blue_fuel",
-   "own": false,
    "class": "content",
    "z": 1,
    "conn": 0,
    "x": 117,
-   "y": 252,
-   "w": 482,
-   "h": 87,
+   "y": 251,
+   "w": 484,
+   "h": 88,
    "toggle": [
     "vfdColor=blue"
    ]
@@ -83,14 +80,13 @@
    "id": "face_fuel_white",
    "type": "picture",
    "picture": "vfd_white_fuel",
-   "own": false,
    "class": "content",
    "z": 1,
    "conn": 0,
    "x": 117,
-   "y": 252,
-   "w": 482,
-   "h": 87,
+   "y": 251,
+   "w": 484,
+   "h": 88,
    "toggle": [
     "vfdColor=white"
    ]
@@ -99,14 +95,13 @@
    "id": "face_fuel_green",
    "type": "picture",
    "picture": "vfd_green_fuel",
-   "own": false,
    "class": "content",
    "z": 1,
    "conn": 0,
    "x": 117,
-   "y": 252,
-   "w": 482,
-   "h": 87,
+   "y": 251,
+   "w": 484,
+   "h": 88,
    "toggle": [
     "vfdColor=green"
    ]
@@ -115,13 +110,12 @@
    "id": "face_speedlab_mint",
    "type": "picture",
    "picture": "vfd_speedlab",
-   "own": false,
    "class": "content",
    "z": 2,
    "conn": 0,
    "x": 684,
    "y": 262,
-   "w": 546,
+   "w": 548,
    "h": 64,
    "toggle": [
     "vfdColor=mint"
@@ -131,13 +125,12 @@
    "id": "face_speedlab_ice",
    "type": "picture",
    "picture": "vfd_ice_speedlab",
-   "own": false,
    "class": "content",
    "z": 2,
    "conn": 0,
    "x": 684,
    "y": 262,
-   "w": 545,
+   "w": 548,
    "h": 64,
    "toggle": [
     "vfdColor=ice"
@@ -147,13 +140,12 @@
    "id": "face_speedlab_blue",
    "type": "picture",
    "picture": "vfd_blue_speedlab",
-   "own": false,
    "class": "content",
    "z": 2,
    "conn": 0,
    "x": 684,
    "y": 262,
-   "w": 545,
+   "w": 548,
    "h": 64,
    "toggle": [
     "vfdColor=blue"
@@ -163,13 +155,12 @@
    "id": "face_speedlab_white",
    "type": "picture",
    "picture": "vfd_white_speedlab",
-   "own": false,
    "class": "content",
    "z": 2,
    "conn": 0,
    "x": 684,
    "y": 262,
-   "w": 545,
+   "w": 548,
    "h": 64,
    "toggle": [
     "vfdColor=white"
@@ -179,13 +170,12 @@
    "id": "face_speedlab_green",
    "type": "picture",
    "picture": "vfd_green_speedlab",
-   "own": false,
    "class": "content",
    "z": 2,
    "conn": 0,
    "x": 686,
    "y": 262,
-   "w": 543,
+   "w": 544,
    "h": 64,
    "toggle": [
     "vfdColor=green"
@@ -195,14 +185,13 @@
    "id": "face_cool_mint",
    "type": "picture",
    "picture": "vfd_cool",
-   "own": false,
    "class": "content",
    "z": 3,
    "conn": 0,
    "x": 1338,
-   "y": 245,
-   "w": 490,
-   "h": 94,
+   "y": 243,
+   "w": 492,
+   "h": 96,
    "toggle": [
     "vfdColor=mint"
    ]
@@ -211,14 +200,13 @@
    "id": "face_cool_ice",
    "type": "picture",
    "picture": "vfd_ice_cool",
-   "own": false,
    "class": "content",
    "z": 3,
    "conn": 0,
    "x": 1338,
-   "y": 245,
-   "w": 490,
-   "h": 94,
+   "y": 243,
+   "w": 492,
+   "h": 96,
    "toggle": [
     "vfdColor=ice"
    ]
@@ -227,14 +215,13 @@
    "id": "face_cool_blue",
    "type": "picture",
    "picture": "vfd_blue_cool",
-   "own": false,
    "class": "content",
    "z": 3,
    "conn": 0,
    "x": 1338,
-   "y": 245,
-   "w": 490,
-   "h": 94,
+   "y": 243,
+   "w": 492,
+   "h": 96,
    "toggle": [
     "vfdColor=blue"
    ]
@@ -243,14 +230,13 @@
    "id": "face_cool_white",
    "type": "picture",
    "picture": "vfd_white_cool",
-   "own": false,
    "class": "content",
    "z": 3,
    "conn": 0,
    "x": 1338,
-   "y": 245,
-   "w": 490,
-   "h": 94,
+   "y": 243,
+   "w": 492,
+   "h": 96,
    "toggle": [
     "vfdColor=white"
    ]
@@ -259,14 +245,13 @@
    "id": "face_cool_green",
    "type": "picture",
    "picture": "vfd_green_cool",
-   "own": false,
    "class": "content",
    "z": 3,
    "conn": 0,
    "x": 1338,
-   "y": 245,
-   "w": 490,
-   "h": 94,
+   "y": 243,
+   "w": 492,
+   "h": 96,
    "toggle": [
     "vfdColor=green"
    ]
@@ -275,14 +260,13 @@
    "id": "face_rpm_mint",
    "type": "picture",
    "picture": "vfd_diesel_rpm",
-   "own": false,
    "class": "content",
    "z": 4,
    "conn": 0,
    "x": 428,
-   "y": 416,
+   "y": 415,
    "w": 1088,
-   "h": 115,
+   "h": 116,
    "toggle": [
     "vfdColor=mint"
    ]
@@ -291,14 +275,13 @@
    "id": "face_rpm_ice",
    "type": "picture",
    "picture": "vfd_ice_diesel_rpm",
-   "own": false,
    "class": "content",
    "z": 4,
    "conn": 0,
    "x": 428,
-   "y": 416,
+   "y": 415,
    "w": 1088,
-   "h": 115,
+   "h": 116,
    "toggle": [
     "vfdColor=ice"
    ]
@@ -307,14 +290,13 @@
    "id": "face_rpm_blue",
    "type": "picture",
    "picture": "vfd_blue_diesel_rpm",
-   "own": false,
    "class": "content",
    "z": 4,
    "conn": 0,
    "x": 428,
-   "y": 416,
+   "y": 415,
    "w": 1088,
-   "h": 115,
+   "h": 116,
    "toggle": [
     "vfdColor=blue"
    ]
@@ -323,14 +305,13 @@
    "id": "face_rpm_white",
    "type": "picture",
    "picture": "vfd_white_diesel_rpm",
-   "own": false,
    "class": "content",
    "z": 4,
    "conn": 0,
    "x": 428,
-   "y": 416,
+   "y": 415,
    "w": 1088,
-   "h": 115,
+   "h": 116,
    "toggle": [
     "vfdColor=white"
    ]
@@ -339,14 +320,13 @@
    "id": "face_rpm_green",
    "type": "picture",
    "picture": "vfd_green_diesel_rpm",
-   "own": false,
    "class": "content",
    "z": 4,
    "conn": 0,
    "x": 428,
-   "y": 416,
+   "y": 415,
    "w": 1088,
-   "h": 115,
+   "h": 116,
    "toggle": [
     "vfdColor=green"
    ]
@@ -435,7 +415,6 @@
    "id": "face_winL_mint",
    "type": "picture",
    "picture": "vfd_winL",
-   "own": false,
    "class": "content",
    "z": 6,
    "conn": 0,
@@ -451,7 +430,6 @@
    "id": "face_winL_ice",
    "type": "picture",
    "picture": "vfd_ice_winL",
-   "own": false,
    "class": "content",
    "z": 6,
    "conn": 0,
@@ -467,7 +445,6 @@
    "id": "face_winL_blue",
    "type": "picture",
    "picture": "vfd_blue_winL",
-   "own": false,
    "class": "content",
    "z": 6,
    "conn": 0,
@@ -483,7 +460,6 @@
    "id": "face_winL_white",
    "type": "picture",
    "picture": "vfd_white_winL",
-   "own": false,
    "class": "content",
    "z": 6,
    "conn": 0,
@@ -499,7 +475,6 @@
    "id": "face_winL_green",
    "type": "picture",
    "picture": "vfd_green_winL",
-   "own": false,
    "class": "content",
    "z": 6,
    "conn": 0,
@@ -515,7 +490,6 @@
    "id": "face_winC_mint",
    "type": "picture",
    "picture": "vfd_winC",
-   "own": false,
    "class": "content",
    "z": 7,
    "conn": 2,
@@ -531,7 +505,6 @@
    "id": "face_winC_ice",
    "type": "picture",
    "picture": "vfd_ice_winC",
-   "own": false,
    "class": "content",
    "z": 7,
    "conn": 2,
@@ -547,7 +520,6 @@
    "id": "face_winC_blue",
    "type": "picture",
    "picture": "vfd_blue_winC",
-   "own": false,
    "class": "content",
    "z": 7,
    "conn": 2,
@@ -563,7 +535,6 @@
    "id": "face_winC_white",
    "type": "picture",
    "picture": "vfd_white_winC",
-   "own": false,
    "class": "content",
    "z": 7,
    "conn": 2,
@@ -579,7 +550,6 @@
    "id": "face_winC_green",
    "type": "picture",
    "picture": "vfd_green_winC",
-   "own": false,
    "class": "content",
    "z": 7,
    "conn": 2,
@@ -595,7 +565,6 @@
    "id": "face_winR_mint",
    "type": "picture",
    "picture": "vfd_winR",
-   "own": false,
    "class": "content",
    "z": 8,
    "conn": 2,
@@ -611,7 +580,6 @@
    "id": "face_winR_ice",
    "type": "picture",
    "picture": "vfd_ice_winR",
-   "own": false,
    "class": "content",
    "z": 8,
    "conn": 2,
@@ -627,7 +595,6 @@
    "id": "face_winR_blue",
    "type": "picture",
    "picture": "vfd_blue_winR",
-   "own": false,
    "class": "content",
    "z": 8,
    "conn": 2,
@@ -643,7 +610,6 @@
    "id": "face_winR_white",
    "type": "picture",
    "picture": "vfd_white_winR",
-   "own": false,
    "class": "content",
    "z": 8,
    "conn": 2,
@@ -659,7 +625,6 @@
    "id": "face_winR_green",
    "type": "picture",
    "picture": "vfd_green_winR",
-   "own": false,
    "class": "content",
    "z": 8,
    "conn": 2,
@@ -9789,7 +9754,7 @@
   {
    "id": "fuel_band_mint",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "vfd_fuel_band",
    "measure": "fuel",
    "class": "content",
@@ -10547,12 +10512,13 @@
    ],
    "toggle": [
     "vfdColor=mint"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "fuel_band_ice",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "vfd_ice_fuel_band",
    "measure": "fuel",
    "class": "content",
@@ -11310,12 +11276,13 @@
    ],
    "toggle": [
     "vfdColor=ice"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "fuel_band_blue",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "vfd_blue_fuel_band",
    "measure": "fuel",
    "class": "content",
@@ -12073,12 +12040,13 @@
    ],
    "toggle": [
     "vfdColor=blue"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "fuel_band_white",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "vfd_white_fuel_band",
    "measure": "fuel",
    "class": "content",
@@ -12836,12 +12804,13 @@
    ],
    "toggle": [
     "vfdColor=white"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "fuel_band_green",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "vfd_green_fuel_band",
    "measure": "fuel",
    "class": "content",
@@ -13599,7 +13568,8 @@
    ],
    "toggle": [
     "vfdColor=green"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "red_scale",
@@ -13841,7 +13811,7 @@
   {
    "id": "cool_band_mint",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "vfd_cool_band",
    "measure": "coolant",
    "class": "content",
@@ -14599,12 +14569,13 @@
    ],
    "toggle": [
     "vfdColor=mint"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "cool_band_ice",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "vfd_ice_cool_band",
    "measure": "coolant",
    "class": "content",
@@ -15362,12 +15333,13 @@
    ],
    "toggle": [
     "vfdColor=ice"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "cool_band_blue",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "vfd_blue_cool_band",
    "measure": "coolant",
    "class": "content",
@@ -16125,12 +16097,13 @@
    ],
    "toggle": [
     "vfdColor=blue"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "cool_band_white",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "vfd_white_cool_band",
    "measure": "coolant",
    "class": "content",
@@ -16888,12 +16861,13 @@
    ],
    "toggle": [
     "vfdColor=white"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "cool_band_green",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "vfd_green_cool_band",
    "measure": "coolant",
    "class": "content",
@@ -17651,7 +17625,8 @@
    ],
    "toggle": [
     "vfdColor=green"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "pump_low_mint",
