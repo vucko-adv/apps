@@ -359,7 +359,7 @@ void main() {
 const SEGFX = `// A zone bar drawn by the GPU (Zeiger 0.85.0, hud.js _segGpuSetup / _updateSegGpu), a cluster-render "effect" layer
 // (GLSL ES 1.00): what hud.js _updateZone writes as pixels, worked out here per pixel. u_tex the lit picture (ETC2; its
 // place in it u_src), u_tab one row: a texel a segment (R + 256 (G % 64) its step in rpm, G / 64 its own zone, B its
-// mean brightness 0-255), then a texel a column of the bar (R its segment + 1, 0 none), all opaque; u_n the segments; u_vz the value, where yellow and red
+// mean brightness 0-255), then a texel a column of the bar (R + 256 G its segment + 1, 0 none), all opaque; u_n the segments; u_vz the value, where yellow and red
 // start, the head's length (rpm); u_c0..2 the zones' colours, u_given those recoloured when lit, u_track the unlit
 // colour (a 0: none), u_look: dark, dim, shade (zoneTrackShade), faint (1 yellow + 2 red).
 #ifdef GL_FRAGMENT_PRECISION_HIGH
@@ -387,7 +387,8 @@ float zoneGiven(float k) { return k > 1.5 ? u_given.z : k > 0.5 ? u_given.y : u_
 void main() {
     vec2 p = floor(vec2(v_uv.x * u_size.x, v_uv.y * u_size.y));
     float tw = u_n + u_size.x;
-    float idx = floor(texture2D(u_tab, vec2((u_n + p.x + 0.5) / tw, 0.5)).r * 255.0 + 0.5);
+    vec4 mx = texture2D(u_tab, vec2((u_n + p.x + 0.5) / tw, 0.5));
+    float idx = floor(mx.r * 255.0 + 0.5) + 256.0 * floor(mx.g * 255.0 + 0.5);
     if (idx < 0.5) { gl_FragColor = vec4(0.0); return; }
     vec4 tb = texture2D(u_tab, vec2((idx - 0.5) / tw, 0.5));
     float gb = floor(tb.g * 255.0 + 0.5);

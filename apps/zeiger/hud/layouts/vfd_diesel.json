@@ -674,7 +674,7 @@
   {
    "id": "rpm_band_mint",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "vfd_diesel_rpm_band",
    "measure": "rpm",
    "zone": true,
@@ -2491,12 +2491,13 @@
    ],
    "toggle": [
     "vfdColor=mint"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm_band_ice",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "vfd_ice_diesel_rpm_band",
    "measure": "rpm",
    "zone": true,
@@ -4313,12 +4314,13 @@
    ],
    "toggle": [
     "vfdColor=ice"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm_band_blue",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "vfd_blue_diesel_rpm_band",
    "measure": "rpm",
    "zone": true,
@@ -6135,12 +6137,13 @@
    ],
    "toggle": [
     "vfdColor=blue"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm_band_white",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "vfd_white_diesel_rpm_band",
    "measure": "rpm",
    "zone": true,
@@ -7957,12 +7960,13 @@
    ],
    "toggle": [
     "vfdColor=white"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm_band_green",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "vfd_green_diesel_rpm_band",
    "measure": "rpm",
    "zone": true,
@@ -9779,7 +9783,8 @@
    ],
    "toggle": [
     "vfdColor=green"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "fuel_band_mint",
@@ -18036,8 +18041,8 @@
    "class": "content",
    "z": 22,
    "conn": 1,
-   "text": "{{oil}}\u00b0C",
-   "test": "888\u00b0C",
+   "text": "{{oil}}°C",
+   "test": "888°C",
    "font": "vfd_dots",
    "color": "win",
    "align": "right",
@@ -18052,8 +18057,8 @@
    "class": "content",
    "z": 22,
    "conn": 1,
-   "text": "{{ambientN}}\u00b0C",
-   "test": "-88\u00b0C",
+   "text": "{{ambientN}}°C",
+   "test": "-88°C",
    "font": "vfd_dots",
    "color": "win",
    "align": "right",

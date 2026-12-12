@@ -4665,12 +4665,13 @@ class HudApp {
 
     /**
      * (0.85.0) A "gpu" zone bar can be drawn by the GPU: its picture ETC2, its segments upright strips the bar's height
-     * side by side (each column one segment at most), a step for each, at most 255; not a BC page, "one" or "above" bar.
+     * side by side (each column one segment at most), a step for each, at most 1023 (and with the bar's width 2048,
+     * the table's); not a BC page, "one" or "above" bar.
      */
     _segGpuOk(w) {
         if (!w || w.type !== 'segments' || !w.gpu || this.noEtc || !w.zone || w.one === true || w.above || w.pages) return false;
         const g = pictures.get(w.picture), segs = w.segs, steps = w.steps;
-        if (!g || !g.etc || g.patch || !Array.isArray(segs) || !Array.isArray(steps) || steps.length !== segs.length || !segs.length || segs.length > 255) return false;
+        if (!g || !g.etc || g.patch || !Array.isArray(segs) || !Array.isArray(steps) || steps.length !== segs.length || !segs.length || segs.length > 1023 || segs.length + w.w > 2048) return false;
         if (!steps.every((v) => isNum(v) && v >= 0 && v <= 16383)) return false;
         if (g.w < w.w || g.h < w.h) return false;
         let end = 0;
@@ -4697,7 +4698,7 @@ class HudApp {
     /**
      * The GPU bar's table, made once from its picture decoded: one texel a segment (R + 256 (G % 64) its step in rpm,
      * up to 16383, G / 64 its own zone, B its mean brightness, zoneTrackShade's), then one a column of the bar (R: its
-     * segment + 1, 0 none), every texel's A 255; and
+     * segment + 1 as R + 256 G, 0 none), every texel's A 255; and
      * its uniforms but the value (_updateSegGpu).
      */
     _segGpuSetup(x, g) {
@@ -4718,7 +4719,7 @@ class HudApp {
             }
             const st = Math.max(0, Math.min(16383, Math.round(w.steps[i])));
             tab[i * 4] = st & 255; tab[i * 4 + 1] = (st >> 8) | (z.own[i] << 6); tab[i * 4 + 2] = cnt ? Math.round(sum / cnt) : 0; tab[i * 4 + 3] = 255;
-            for (let q = 0; q < sw; q++) { tab[mo + (sx + q) * 4] = i + 1; tab[mo + (sx + q) * 4 + 3] = 255; }
+            for (let q = 0; q < sw; q++) { tab[mo + (sx + q) * 4] = (i + 1) & 255; tab[mo + (sx + q) * 4 + 1] = (i + 1) >> 8; tab[mo + (sx + q) * 4 + 3] = 255; }
         });
         x.pic = null;      // the tables hold what the bar needs; the decoded picture goes
         c.pixels(x.seg.tab, null, tab);

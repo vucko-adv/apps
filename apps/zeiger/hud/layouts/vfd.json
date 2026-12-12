@@ -673,7 +673,7 @@
   {
    "id": "rpm_band_mint",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "vfd_rpm_band",
    "measure": "rpm",
    "zone": true,
@@ -2490,12 +2490,13 @@
    ],
    "toggle": [
     "vfdColor=mint"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm_band_ice",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "vfd_ice_rpm_band",
    "measure": "rpm",
    "zone": true,
@@ -4312,12 +4313,13 @@
    ],
    "toggle": [
     "vfdColor=ice"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm_band_blue",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "vfd_blue_rpm_band",
    "measure": "rpm",
    "zone": true,
@@ -6134,12 +6136,13 @@
    ],
    "toggle": [
     "vfdColor=blue"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm_band_white",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "vfd_white_rpm_band",
    "measure": "rpm",
    "zone": true,
@@ -7956,12 +7959,13 @@
    ],
    "toggle": [
     "vfdColor=white"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm_band_green",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "vfd_green_rpm_band",
    "measure": "rpm",
    "zone": true,
@@ -9778,7 +9782,8 @@
    ],
    "toggle": [
     "vfdColor=green"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "fuel_band_mint",
