@@ -12,7 +12,10 @@
  *     the layer count stays;
  *   - a picture padded to whole 4x4 blocks (see-through rows on top, columns on the right) gets its widget fitted: up
  *     by the rows added, as wide and tall as the picture now is.
- * Live pictures (segments bars, whose pixels the app lights one by one) stay RGBA: only "picture" widgets are touched.
+ * Live pictures (segments bars, whose pixels the app lights one by one) stay RGBA: only "picture" widgets are touched,
+ * but (Zeiger 0.85.0) with --segments <regex>: a zone bar whose picture matches is compressed too and gets "gpu": true
+ * and "own": true (the cluster's GPU lights it, shared/hud.js _segGpuOk); its widget is not moved (the padding is
+ * skipped by the shader).
  * --cache dir: the compressed pictures kept by their RGBA file's hash, so a rebuild that leaves a picture as it was
  * takes no time. Run it after the theme's install.js (which writes the RGBA pictures and the layouts fresh); running
  * it again changes nothing.
@@ -24,7 +27,7 @@ const { execFileSync } = require('child_process');
 
 const argv = process.argv.slice(2), opt = {}, pos = [];
 for (let i = 0; i < argv.length; i++) {
-    if (/^--(pictures|rgb|cache)$/.test(argv[i])) opt[argv[i].slice(2)] = argv[++i];
+    if (/^--(pictures|rgb|cache|segments)$/.test(argv[i])) opt[argv[i].slice(2)] = argv[++i];
     else pos.push(argv[i]);
 }
 const [app, ...layouts] = pos;
@@ -33,6 +36,7 @@ if (!app || !layouts.length || !opt.pictures) {
     process.exit(2);
 }
 const repo = path.join(__dirname, '..'), hud = path.join(repo, 'apps', app, 'hud');
+const segMatch = opt.segments ? new RegExp(opt.segments) : null;
 const match = new RegExp(opt.pictures), rgb = opt.rgb ? new RegExp(opt.rgb) : null;
 const pic = (n) => path.join(hud, 'pictures', n + '.json');
 const read = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
@@ -62,7 +66,13 @@ layouts.forEach((lay) => {
     const file = path.join(hud, 'layouts', lay + '.json');
     const L = read(file);
     let n = 0, fitted = 0, owned = 0;
+    let segs = 0;
     (L.widgets || []).forEach((w) => {
+        if (segMatch && w.type === 'segments' && w.zone && w.picture && segMatch.test(w.picture)) {
+            compress(w.picture);
+            if (fs.existsSync(pic(w.picture)) && read(pic(w.picture)).format) { w.gpu = true; w.own = true; segs++; }
+            return;
+        }
         if (w.type !== 'picture' || !w.picture || !match.test(w.picture)) return;
         // (0.74) a stretched picture stays as it is: on the car cluster-render drew an ETC2 one at its own size in the
         // top left corner, not over the widget's rect (Apex's glows in 0.72-0.73; the bench stretched it)
@@ -76,5 +86,5 @@ layouts.forEach((lay) => {
         else if (p.w > w.w && p.h === w.h) { w.w = p.w; fitted++; }
     });
     fs.writeFileSync(file, JSON.stringify(L, null, 1));
-    console.log(lay + ': ' + n + ' picture widget(s) ETC2, ' + owned + ' now on a layer of their own, ' + fitted + ' fitted to padded pictures');
+    console.log(lay + ': ' + n + ' picture widget(s) ETC2, ' + owned + ' now on a layer of their own, ' + fitted + ' fitted to padded pictures' + (segMatch ? ', ' + segs + ' zone bar(s) for the GPU' : ''));
 });

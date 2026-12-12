@@ -413,6 +413,8 @@ const REFUSED_RETRIES = 2;       // ... at most this many times until something 
 // Not shown INTRO_WAIT_MS after the layout was made: it plays if some layers are shown, else it's dropped. It ends at
 // once when the car moves faster than INTRO_STILL_KMH (the demo drive plays it anyway, for the bench), redraws its texts
 // every INTRO_TEXT_MS, and moves layers with the renderer's animation number INTRO_ANIM
+// (0.85.0) a GPU zone bar's two assets only while its connection holds no more than this after them
+const SEG_GPU_ASSETS = 14;
 const INTRO_LEAD_MS = 300, INTRO_WAIT_MS = 15000, INTRO_STILL_KMH = 3, INTRO_TEXT_MS = 50, INTRO_ANIM = 98;
 const NO_PASS_END_MS = 5000;
 // the cruise control / ACC (0.50.6, a first try: the fields' names on a G20 are not known yet, see _cruiseIn): where
@@ -3156,6 +3158,7 @@ class HudApp {
     /** An own image layer's cost in cluster-render's pixel memory: twice its RGBA (a stretched picture's own size), or
      *  a compressed picture's blocks once. */
     _ownPx(w) {
+        if (this._segGpuOk(w)) { const g = pictures.get(w.picture); return g.etc.length + (w.segs.length + w.w) * 4; }      // (its own, as an asset's)
         const p = w.type === 'picture' ? pictures.get(w.picture) : null;
         // counted once, by its first piece; a patched one's index and atlas (RGBA assets) twice, as an image's pixels
         if (p && p.etc && !this.noEtc) return w.crop && w.crop[0] + w.crop[1] > 0 ? 0 : p.etc.length + (p.patch ? 2 * (p.patch.index.length + p.patch.atlas.length) : 0);
@@ -3181,6 +3184,7 @@ class HudApp {
         // in _create) and a needle (its picture the same) stay too
         if (KEEP_EFFECTS[w.type]) return at.join('|');
         // a needle by its place and its picture's size (another picture of that size: its pixels written again)
+        if (this._segGpuOk(w)) return null;
         if (w.type === 'needle' || w.type === 'segments') { const p = pictures.get(w.picture); return at.concat([p ? p.w + 'x' + p.h : w.picture, w.pixelShift || 0]).join('|'); }
         // (0.75) a readout drawn as pixels in a layer of its own (text, icon, badge...): its pixels are painted again
         if (IMAGE_TYPES[w.type] && w.type !== 'picture') return at.concat(['P']).join('|');
@@ -3801,7 +3805,7 @@ class HudApp {
 
     /** A widget: on its own layer (sheet null: an effect, or an image widget with "own": true), or a member of a sheet. */
     _create(w, sheet, asText) {
-        let swapped = false, ref, c, keptOwn = false, tfont = null, etc = null, assetRef = 0, usedAsset = 0, usedPatch = null, madePatch = null, decoded = false, adopted = false, ak = null;
+        let segGpu = null, swapped = false, ref, c, keptOwn = false, tfont = null, etc = null, assetRef = 0, usedAsset = 0, usedPatch = null, madePatch = null, decoded = false, adopted = false, ak = null;
         if (sheet) { ref = sheet.ref; c = sheet.c; }
         else {
             c = this._clientAt(this._connOf(w));
@@ -3858,6 +3862,10 @@ class HudApp {
                     etc = null; decoded = true;
                     ref = c.image(Object.assign({ iw: w.w, ih: w.h }, base));
                 }
+            } else if (this._segGpuOk(w) && (segGpu = this._segGpuMake(w, c, base))) {
+                // (0.85.0) a "gpu" segments bar: drawn by the cluster's GPU from its lit picture (ETC2) and two small
+                // tables, each change of the value one uniform instead of the segments' pixels (shaders.js SEGFX)
+                ref = segGpu.ref; assetRef = segGpu.tex; usedAsset = segGpu.tex; etc = pictures.get(w.picture);
             } else if (IMAGE_TYPES[w.type]) ref = c.image(Object.assign({ iw: sp ? (w.crop ? w.crop[2] : sp.w) : w.w, ih: sp ? (w.crop ? w.crop[3] : sp.h) : w.h },
                 base, w.type === 'needle' ? { sampling: 'bilinear' } : {}));      // a needle turned: filtered, not stair-stepped (0.50.8)
             else ref = c.effect(Object.assign({ fs: w.type === 'swatch' ? calibration.SWATCH : shaders[w.type] }, base));
@@ -3870,6 +3878,7 @@ class HudApp {
         // x.asset: the asset this widget made (dropped with it); a piece using another's has x.texRef only
         if (assetRef) { x.asset = assetRef; c.pixels(assetRef, null, etc.etc); }
         if (madePatch) { x.patchAssets = [madePatch.idx, madePatch.atl]; c.pixels(madePatch.idx, null, etc.patch.index); c.pixels(madePatch.atl, null, etc.patch.atlas); }
+        if (segGpu) { x.seg = segGpu; x.patchAssets = [segGpu.tab]; c.bind(ref, 'u_tab', segGpu.tab); }
         if (adopted) x.asset = usedAsset;
         if (usedAsset) { x.texRef = usedAsset; if (!keptOwn || swapped) c.bind(ref, 'u_tex', usedAsset); }
         if (usedPatch) { x.patch = usedPatch; c.bind(ref, 'u_idx', usedPatch.idx); c.bind(ref, 'u_atl', usedPatch.atl); }
@@ -3890,12 +3899,20 @@ class HudApp {
             }
         } else if (w.type === 'picture' || w.type === 'needle' || w.type === 'segments') {
             // a compressed picture in a sheet, or with compressed pictures refused: its pixels decoded
-            const p = x.texRef ? pictures.get(w.picture) : pictures.rgbaOf(w.type === 'segments' ? this._pagePic(w) : w.picture);
+            let p = x.texRef ? pictures.get(w.picture) : pictures.rgbaOf(w.type === 'segments' ? this._pagePic(w) : w.picture);
             if (!p) { this.log.warn('widget "' + w.id + '": no picture "' + w.picture + '" in hud/pictures'); return; }
+            // (0.85.0) a GPU zone bar drawn as pixels after all (its assets refused): its picture without the ETC2 padding
+            // (rows on top, columns on the right)
+            if (w.gpu && !x.seg && p.rgba && p.w >= w.w && p.h >= w.h && (p.w !== w.w || p.h !== w.h)) {
+                const pad = p.h - w.h, rgba = Buffer.alloc(w.w * w.h * 4);
+                for (let y = 0; y < w.h; y++) p.rgba.copy(rgba, y * w.w * 4, ((y + pad) * p.w) * 4, ((y + pad) * p.w + w.w) * 4);
+                p = { w: w.w, h: w.h, px: p.px, py: p.py, rgba };
+            }
             // a piece of a picture (round BMW's gear letter): crop [x, y, w, h] in the picture's px
             const cw = w.crop ? w.crop[2] : p.w, chh = w.crop ? w.crop[3] : p.h;
-            if (!(w.stretch && w.type === 'picture' && !sheet) && (cw !== w.w || chh !== w.h)) { this.log.warn('widget "' + w.id + '": picture "' + w.picture + '" is ' + cw + 'x' + chh + ', the widget ' + w.w + 'x' + w.h); return; }
-            if (x.texRef) {
+            if (!x.seg && !(w.stretch && w.type === 'picture' && !sheet) && (cw !== w.w || chh !== w.h)) { this.log.warn('widget "' + w.id + '": picture "' + w.picture + '" is ' + cw + 'x' + chh + ', the widget ' + w.w + 'x' + w.h); return; }
+            if (x.seg) this._segGpuSetup(x, p);
+            else if (x.texRef) {
                 const g = this.cut;
                 c.uniform(ref, 'u_size', [w.w, w.h]);
                 c.uniform(ref, 'u_shift', [w.pixelShift || 0]);
@@ -4609,6 +4626,7 @@ class HudApp {
      * picture's pixels, unlit ones cleared.
      */
     _updateSegments(x, now, force) {
+        if (x.seg) { this._updateSegGpu(x, now, force); return; }
         const w = x.w, segs = w.segs, steps = w.steps, p = x.pic;
         if (!p || !Array.isArray(segs) || !Array.isArray(steps)) return;
         // (0.83.2) a live BC page's picture: all lit on its page, else cleared (not lit by the self-test: the pages overlap)
@@ -4643,6 +4661,95 @@ class HudApp {
             parts.push(this._segPixels(x, i, one ? i === n - 1 : i < n));
         }
         if (rects.length) this._blit(x, rects, Buffer.concat(parts));
+    }
+
+    /**
+     * (0.85.0) A "gpu" zone bar can be drawn by the GPU: its picture ETC2, its segments upright strips the bar's height
+     * side by side (each column one segment at most), a step for each, at most 255; not a BC page, "one" or "above" bar.
+     */
+    _segGpuOk(w) {
+        if (!w || w.type !== 'segments' || !w.gpu || this.noEtc || !w.zone || w.one === true || w.above || w.pages) return false;
+        const g = pictures.get(w.picture), segs = w.segs, steps = w.steps;
+        if (!g || !g.etc || g.patch || !Array.isArray(segs) || !Array.isArray(steps) || steps.length !== segs.length || !segs.length || segs.length > 255) return false;
+        if (!steps.every((v) => isNum(v) && v >= 0 && v <= 16383)) return false;
+        if (g.w < w.w || g.h < w.h) return false;
+        let end = 0;
+        return segs.every((r) => { const ok = r[1] === 0 && r[3] === w.h && r[0] >= end && r[2] > 0; end = r[0] + r[2]; return ok; }) && end <= w.w;
+    }
+
+    /** The GPU bar's layer and assets (null if any is refused: the bar goes as pixels). */
+    _segGpuMake(w, c, base) {
+        const g = pictures.get(w.picture);
+        // cluster-render takes at most 16 assets a connection (fonts' atlases, compressed pictures, the layout before's
+        // while it is held): two more only with room for two after them
+        let assets = 0;
+        c.layers.forEach((l) => { if (l.kind === 'asset') assets++; });
+        if (assets + 2 > SEG_GPU_ASSETS) { this.log.info('widget "' + w.id + '": ' + assets + ' assets on its connection; drawn as pixels'); return null; }
+        const tex = c.asset({ target: this.target, format: g.format, w: g.tw || g.w, h: g.th || g.h, sampling: 'nearest' });
+        const tab = tex ? c.asset({ target: this.target, format: 'rgba8', w: w.segs.length + w.w, h: 1, sampling: 'nearest' }) : 0;
+        const ref = tab ? c.effect(Object.assign({ fs: shaders.segfx }, base)) : 0;
+        if (ref) return { ref, tex, tab };
+        [tab, tex].forEach((a) => { if (a) c.drop(a); });
+        this.log.warn('widget "' + w.id + '": its GPU assets were refused; drawn as pixels');
+        return null;
+    }
+
+    /**
+     * The GPU bar's table, made once from its picture decoded: one texel a segment (R + 256 (G % 64) its step in rpm,
+     * up to 16383, G / 64 its own zone, B its mean brightness, zoneTrackShade's), then one a column of the bar (R: its
+     * segment + 1, 0 none), every texel's A 255; and
+     * its uniforms but the value (_updateSegGpu).
+     */
+    _segGpuSetup(x, g) {
+        const w = x.w, c = x.c, ref = x.ref, segs = w.segs;
+        const full = pictures.decodedOnce(w.picture), pad = g.h - w.h;
+        const rgba = Buffer.alloc(w.w * w.h * 4);
+        for (let y = 0; y < w.h; y++) full.copy(rgba, y * w.w * 4, ((y + pad) * g.w) * 4, ((y + pad) * g.w + w.w) * 4);
+        x.pic = { w: w.w, h: w.h, rgba };
+        const z = this._zoneInfo(x);
+        const tab = Buffer.alloc((segs.length + w.w) * 4), mo = segs.length * 4;
+        for (let q = 0; q < w.w; q++) tab[mo + q * 4 + 3] = 255;      // every texel opaque (a canvas would lose the rest)
+        segs.forEach(([sx, , sw, sh], i) => {
+            let sum = 0, cnt = 0;
+            for (let r = 0; r < sh; r++) for (let q = 0; q < sw; q++) {
+                const k = (r * w.w + sx + q) * 4;
+                if (rgba[k + 3] < 200) continue;
+                sum += Math.max(rgba[k], rgba[k + 1], rgba[k + 2]); cnt++;
+            }
+            const st = Math.max(0, Math.min(16383, Math.round(w.steps[i])));
+            tab[i * 4] = st & 255; tab[i * 4 + 1] = (st >> 8) | (z.own[i] << 6); tab[i * 4 + 2] = cnt ? Math.round(sum / cnt) : 0; tab[i * 4 + 3] = 255;
+            for (let q = 0; q < sw; q++) { tab[mo + (sx + q) * 4] = i + 1; tab[mo + (sx + q) * 4 + 3] = 255; }
+        });
+        x.pic = null;      // the tables hold what the bar needs; the decoded picture goes
+        c.pixels(x.seg.tab, null, tab);
+        const n1 = (v) => v.map((k) => k / 255);
+        c.uniform(ref, 'u_size', [w.w, w.h]);
+        c.uniform(ref, 'u_src', [0, pad, g.tw || g.w, g.th || g.h]);
+        c.uniform(ref, 'u_n', [segs.length]);
+        c.uniform(ref, 'u_c0', n1(z.col[0])); c.uniform(ref, 'u_c1', n1(z.col[1])); c.uniform(ref, 'u_c2', n1(z.col[2]));
+        c.uniform(ref, 'u_given', z.given.map((b) => (b ? 1 : 0)));
+        c.uniform(ref, 'u_track', z.track ? n1(z.track).concat([1]) : [0, 0, 0, 0]);
+        const faint = (k) => (w.zoneFaint === true || (Array.isArray(w.zoneFaint) && w.zoneFaint.indexOf(k) >= 0) ? 1 : 0);
+        c.uniform(ref, 'u_look', [z.dark, z.dim, w.zoneTrackShade ? 1 : 0, faint(1) + 2 * faint(2)]);
+        x.segSig = null; x.lit = 0; x.t = 0;
+    }
+
+    /** The GPU bar's value: u_vz (the rpm, where yellow and red start now, the head's length) sent only when what it
+     *  shows changes (the segments lit, the zones, the head's steps), as _updateZone's pixels would be. */
+    _updateSegGpu(x, now, force) {
+        const w = x.w, steps = w.steps, zn = this._zones();
+        const sv = w.spring ? this._move(x, this._needleValue('rpm'), now) : this.rpmF;
+        const test = this.testUntil > now, BIG = 60000;
+        const v = test ? BIG : isNum(sv) ? sv : -1;
+        const hd = !test && isNum(w.head) && w.head > 0 && isNum(sv) ? w.head : 0;
+        let n = 0;
+        while (n < steps.length && v >= steps[n]) n++;
+        const zy = isNum(zn.yellow) ? Math.min(BIG, zn.yellow) : BIG, zr = isNum(zn.red) ? Math.min(BIG, zn.red) : BIG;
+        let sig = n + '|' + zy + '|' + zr + '|' + hd;
+        if (hd) for (let i = n - 1; i >= 0 && v - steps[i] < hd; i--) sig += ',' + Math.min(3, Math.floor((1 - (v - steps[i]) / hd) * 4));
+        if (!force && sig === x.segSig) return;
+        x.segSig = sig; x.lit = n;
+        x.c.uniform(x.ref, 'u_vz', [v, zy, zr, hd]);
     }
 
     /**

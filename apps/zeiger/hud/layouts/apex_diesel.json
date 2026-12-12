@@ -889,7 +889,7 @@
   {
    "id": "rpm0_clean_ice",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_diesel_rpm0",
    "measure": "rpm",
    "zone": true,
@@ -1299,12 +1299,13 @@
    "toggle": [
     "apexStyle=clean",
     "apexColour=ice"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm0_clean_mblue",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_mblue_diesel_rpm0",
    "measure": "rpm",
    "zone": true,
@@ -1714,12 +1715,13 @@
    "toggle": [
     "apexStyle=clean",
     "apexColour=mblue"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm0_clean_java",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_java_diesel_rpm0",
    "measure": "rpm",
    "zone": true,
@@ -2129,12 +2131,13 @@
    "toggle": [
     "apexStyle=clean",
     "apexColour=java"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm0_clean_twilight",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_twilight_diesel_rpm0",
    "measure": "rpm",
    "zone": true,
@@ -2544,12 +2547,13 @@
    "toggle": [
     "apexStyle=clean",
     "apexColour=twilight"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm0_clean_titan",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_titan_diesel_rpm0",
    "measure": "rpm",
    "zone": true,
@@ -2959,12 +2963,13 @@
    "toggle": [
     "apexStyle=clean",
     "apexColour=titan"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm0_sport_ice",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_sport_diesel_rpm0",
    "measure": "rpm",
    "zone": true,
@@ -3374,12 +3379,13 @@
    "toggle": [
     "apexStyle=sport",
     "apexColour=ice"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm0_sport_mblue",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_mblue_diesel_rpm0",
    "measure": "rpm",
    "zone": true,
@@ -3789,12 +3795,13 @@
    "toggle": [
     "apexStyle=sport",
     "apexColour=mblue"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm0_sport_java",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_java_diesel_rpm0",
    "measure": "rpm",
    "zone": true,
@@ -4204,12 +4211,13 @@
    "toggle": [
     "apexStyle=sport",
     "apexColour=java"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm0_sport_twilight",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_twilight_diesel_rpm0",
    "measure": "rpm",
    "zone": true,
@@ -4619,12 +4627,13 @@
    "toggle": [
     "apexStyle=sport",
     "apexColour=twilight"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm0_sport_titan",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_titan_diesel_rpm0",
    "measure": "rpm",
    "zone": true,
@@ -5034,12 +5043,13 @@
    "toggle": [
     "apexStyle=sport",
     "apexColour=titan"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm1_clean_ice",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_diesel_rpm1",
    "measure": "rpm",
    "zone": true,
@@ -5449,12 +5459,13 @@
    "toggle": [
     "apexStyle=clean",
     "apexColour=ice"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm1_clean_mblue",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_mblue_diesel_rpm1",
    "measure": "rpm",
    "zone": true,
@@ -5864,12 +5875,13 @@
    "toggle": [
     "apexStyle=clean",
     "apexColour=mblue"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm1_clean_java",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_java_diesel_rpm1",
    "measure": "rpm",
    "zone": true,
@@ -6279,12 +6291,13 @@
    "toggle": [
     "apexStyle=clean",
     "apexColour=java"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm1_clean_twilight",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_twilight_diesel_rpm1",
    "measure": "rpm",
    "zone": true,
@@ -6694,12 +6707,13 @@
    "toggle": [
     "apexStyle=clean",
     "apexColour=twilight"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm1_clean_titan",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_titan_diesel_rpm1",
    "measure": "rpm",
    "zone": true,
@@ -7109,12 +7123,13 @@
    "toggle": [
     "apexStyle=clean",
     "apexColour=titan"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm1_sport_ice",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_sport_diesel_rpm1",
    "measure": "rpm",
    "zone": true,
@@ -7524,12 +7539,13 @@
    "toggle": [
     "apexStyle=sport",
     "apexColour=ice"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm1_sport_mblue",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_mblue_diesel_rpm1",
    "measure": "rpm",
    "zone": true,
@@ -7939,12 +7955,13 @@
    "toggle": [
     "apexStyle=sport",
     "apexColour=mblue"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm1_sport_java",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_java_diesel_rpm1",
    "measure": "rpm",
    "zone": true,
@@ -8354,12 +8371,13 @@
    "toggle": [
     "apexStyle=sport",
     "apexColour=java"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm1_sport_twilight",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_twilight_diesel_rpm1",
    "measure": "rpm",
    "zone": true,
@@ -8769,12 +8787,13 @@
    "toggle": [
     "apexStyle=sport",
     "apexColour=twilight"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm1_sport_titan",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_titan_diesel_rpm1",
    "measure": "rpm",
    "zone": true,
@@ -9184,12 +9203,13 @@
    "toggle": [
     "apexStyle=sport",
     "apexColour=titan"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm2_clean_ice",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_diesel_rpm2",
    "measure": "rpm",
    "zone": true,
@@ -10691,12 +10711,13 @@
    "toggle": [
     "apexStyle=clean",
     "apexColour=ice"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm2_clean_mblue",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_mblue_diesel_rpm2",
    "measure": "rpm",
    "zone": true,
@@ -12198,12 +12219,13 @@
    "toggle": [
     "apexStyle=clean",
     "apexColour=mblue"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm2_clean_java",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_java_diesel_rpm2",
    "measure": "rpm",
    "zone": true,
@@ -13705,12 +13727,13 @@
    "toggle": [
     "apexStyle=clean",
     "apexColour=java"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm2_clean_twilight",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_twilight_diesel_rpm2",
    "measure": "rpm",
    "zone": true,
@@ -15212,12 +15235,13 @@
    "toggle": [
     "apexStyle=clean",
     "apexColour=twilight"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm2_clean_titan",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_titan_diesel_rpm2",
    "measure": "rpm",
    "zone": true,
@@ -16719,12 +16743,13 @@
    "toggle": [
     "apexStyle=clean",
     "apexColour=titan"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm2_sport_ice",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_sport_diesel_rpm2",
    "measure": "rpm",
    "zone": true,
@@ -18226,12 +18251,13 @@
    "toggle": [
     "apexStyle=sport",
     "apexColour=ice"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm2_sport_mblue",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_mblue_diesel_rpm2",
    "measure": "rpm",
    "zone": true,
@@ -19733,12 +19759,13 @@
    "toggle": [
     "apexStyle=sport",
     "apexColour=mblue"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm2_sport_java",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_java_diesel_rpm2",
    "measure": "rpm",
    "zone": true,
@@ -21240,12 +21267,13 @@
    "toggle": [
     "apexStyle=sport",
     "apexColour=java"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm2_sport_twilight",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_twilight_diesel_rpm2",
    "measure": "rpm",
    "zone": true,
@@ -22747,12 +22775,13 @@
    "toggle": [
     "apexStyle=sport",
     "apexColour=twilight"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm2_sport_titan",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_titan_diesel_rpm2",
    "measure": "rpm",
    "zone": true,
@@ -24254,12 +24283,13 @@
    "toggle": [
     "apexStyle=sport",
     "apexColour=titan"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm3_clean_ice",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_diesel_rpm3",
    "measure": "rpm",
    "zone": true,
@@ -24669,12 +24699,13 @@
    "toggle": [
     "apexStyle=clean",
     "apexColour=ice"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm3_clean_mblue",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_mblue_diesel_rpm3",
    "measure": "rpm",
    "zone": true,
@@ -25084,12 +25115,13 @@
    "toggle": [
     "apexStyle=clean",
     "apexColour=mblue"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm3_clean_java",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_java_diesel_rpm3",
    "measure": "rpm",
    "zone": true,
@@ -25499,12 +25531,13 @@
    "toggle": [
     "apexStyle=clean",
     "apexColour=java"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm3_clean_twilight",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_twilight_diesel_rpm3",
    "measure": "rpm",
    "zone": true,
@@ -25914,12 +25947,13 @@
    "toggle": [
     "apexStyle=clean",
     "apexColour=twilight"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm3_clean_titan",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_titan_diesel_rpm3",
    "measure": "rpm",
    "zone": true,
@@ -26329,12 +26363,13 @@
    "toggle": [
     "apexStyle=clean",
     "apexColour=titan"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm3_sport_ice",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_sport_diesel_rpm3",
    "measure": "rpm",
    "zone": true,
@@ -26744,12 +26779,13 @@
    "toggle": [
     "apexStyle=sport",
     "apexColour=ice"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm3_sport_mblue",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_mblue_diesel_rpm3",
    "measure": "rpm",
    "zone": true,
@@ -27159,12 +27195,13 @@
    "toggle": [
     "apexStyle=sport",
     "apexColour=mblue"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm3_sport_java",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_java_diesel_rpm3",
    "measure": "rpm",
    "zone": true,
@@ -27574,12 +27611,13 @@
    "toggle": [
     "apexStyle=sport",
     "apexColour=java"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm3_sport_twilight",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_twilight_diesel_rpm3",
    "measure": "rpm",
    "zone": true,
@@ -27989,12 +28027,13 @@
    "toggle": [
     "apexStyle=sport",
     "apexColour=twilight"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm3_sport_titan",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_titan_diesel_rpm3",
    "measure": "rpm",
    "zone": true,
@@ -28404,12 +28443,13 @@
    "toggle": [
     "apexStyle=sport",
     "apexColour=titan"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm4_clean_ice",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_diesel_rpm4",
    "measure": "rpm",
    "zone": true,
@@ -28819,12 +28859,13 @@
    "toggle": [
     "apexStyle=clean",
     "apexColour=ice"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm4_clean_mblue",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_mblue_diesel_rpm4",
    "measure": "rpm",
    "zone": true,
@@ -29234,12 +29275,13 @@
    "toggle": [
     "apexStyle=clean",
     "apexColour=mblue"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm4_clean_javatitan",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_diesel_rpm4",
    "measure": "rpm",
    "zone": true,
@@ -29649,12 +29691,13 @@
    "toggle": [
     "apexStyle=clean",
     "apexColour=java|titan"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm4_clean_twilight",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_diesel_rpm4",
    "measure": "rpm",
    "zone": true,
@@ -30064,12 +30107,13 @@
    "toggle": [
     "apexStyle=clean",
     "apexColour=twilight"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm4_sport_ice",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_sport_diesel_rpm4",
    "measure": "rpm",
    "zone": true,
@@ -30479,12 +30523,13 @@
    "toggle": [
     "apexStyle=sport",
     "apexColour=ice"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm4_sport_mblue",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_mblue_diesel_rpm4",
    "measure": "rpm",
    "zone": true,
@@ -30894,12 +30939,13 @@
    "toggle": [
     "apexStyle=sport",
     "apexColour=mblue"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm4_sport_java",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_diesel_rpm4",
    "measure": "rpm",
    "zone": true,
@@ -31309,12 +31355,13 @@
    "toggle": [
     "apexStyle=sport",
     "apexColour=java"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm4_sport_twilight",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_diesel_rpm4",
    "measure": "rpm",
    "zone": true,
@@ -31724,12 +31771,13 @@
    "toggle": [
     "apexStyle=sport",
     "apexColour=twilight"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "rpm4_sport_titan",
    "type": "segments",
-   "own": false,
+   "own": true,
    "picture": "apex_diesel_rpm4",
    "measure": "rpm",
    "zone": true,
@@ -32139,7 +32187,8 @@
    "toggle": [
     "apexStyle=sport",
     "apexColour=titan"
-   ]
+   ],
+   "gpu": true
   },
   {
    "id": "top_track16_clean",
