@@ -22,7 +22,8 @@ const cache = new Map();
 function get(name) {
     if (cache.has(name)) return cache.get(name);
     let out = null;
-    try { data = data || require('./hud_data'); out = parse(data.json('pictures/' + name + '.json') || {}); } catch (e) { out = null; }
+    // (0.88.0) read once, not kept in the pack's cache too (48 parts: their base64 held tens of MB); the parsed picture is kept here
+    try { data = data || require('./hud_data'); out = parse(data.json('pictures/' + name + '.json', true) || {}); } catch (e) { out = null; }
     cache.set(name, out);
     return out;
 }
