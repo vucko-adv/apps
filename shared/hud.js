@@ -386,6 +386,7 @@ const REBUILD_SOON_MS = 30;      // setting changes this close together make one
 // again when the widget is made
 const KEEP_EFFECTS = { glowbg: true, ringtint: true, shiftbar: true, arc: true, revbar: true, lights: true, box: true, grid: true, segbar: true,
     mdash: true, mtach: true, sdash: true, boxes: true, dial: true, meter: true, gmeter: true, revarc: true, tiles: true };
+const CURTAIN_PARTS = 6;           // (0.88.2) a partial curtain of more pieces than this covers the whole panel
 const HOLD_Z = 200, HOLD_MAX_MS = 5000, HOLD_PX_FRAC = 0.96, HOLD_CONN_LAYERS = 64, HOLD_ALL_LAYERS = 90;
 const CURTAIN_CONN = 3, CURTAIN_Z = 90, CURTAIN_MAX_MS = 4000, CURTAIN_FADE_MS = 350, CURTAIN_LINE = [960, 360, 240, 3];
 const MAX_CONN = 4;              // connections a layout may ask for ("conn"): 32 layers service-wide / 8 per connection
@@ -3048,7 +3049,38 @@ class HudApp {
     }
 
     /** The curtain (CURTAIN_* above) up, or held up again while one is still there. */
-    _curtainUp() {
+    /**
+     * (0.88.2) The rects of the layers that go in a change of the same theme (old: _rebuildInner's, stay: the keys kept),
+     * merged where they touch: the curtain's area. Null (the whole panel) when they cover most of it or are too many.
+     */
+    _goingArea(old, stay) {
+        const [W, H] = this.size, PAD = 6;
+        let rs = [];
+        old.sheets.forEach((s) => { if (s.ref && !stay[s.ci + ':' + s.ref]) rs.push([s.x, s.y, s.w, s.h]); });
+        old.own.forEach((o) => { if (!stay[o.ci + ':' + o.ref]) rs.push([o.w.x || 0, o.w.y || 0, o.w.w || W, o.w.h || H]); });
+        rs = rs.map(([x, y, w, h]) => [Math.max(0, Math.floor(x - PAD)), Math.max(0, Math.floor(y - PAD)), Math.min(W, Math.ceil(x + w + PAD)), Math.min(H, Math.ceil(y + h + PAD))])
+            .filter((r) => r[2] > r[0] && r[3] > r[1]);
+        if (!rs.length) return null;
+        // merge any two that touch into their box, until none do
+        for (let again = true; again;) {
+            again = false;
+            for (let i = 0; i < rs.length && !again; i++) {
+                for (let j = i + 1; j < rs.length; j++) {
+                    const a = rs[i], b = rs[j];
+                    if (a[0] <= b[2] && b[0] <= a[2] && a[1] <= b[3] && b[1] <= a[3]) {
+                        rs[i] = [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])];
+                        rs.splice(j, 1); again = true; break;
+                    }
+                }
+            }
+        }
+        const area = rs.reduce((a, r) => a + (r[2] - r[0]) * (r[3] - r[1]), 0);
+        if (rs.length > CURTAIN_PARTS || area > W * H * 0.7) return null;
+        return rs.map((r) => [r[0], r[1], r[2] - r[0], r[3] - r[1]]);
+    }
+
+    /** area: (0.88.2) [[x, y, w, h], ..] to cover only those, else the whole panel */
+    _curtainUp(area) {
         if (this.target !== 'panel') return;
         const c = this._clientAt(CURTAIN_CONN), now = Date.now();
         if (!c.ready) return;
@@ -3061,7 +3093,7 @@ class HudApp {
         }
         const [w, h] = this.size;
         // round BMW's gear letter when it is left open (0.39.0): the pieces of the panel outside it
-        const rects = (this.openWins || []).reduce((rs, g) => [].concat(...rs.map((r) => rectsOutside(r, g))), [[0, 0, w, h]]), refs = [];
+        const rects = (this.openWins || []).reduce((rs, g) => [].concat(...rs.map((r) => rectsOutside(r, g))), area && area.length ? area : [[0, 0, w, h]]), refs = [];
         rects.forEach(([x, y, rw, rh]) => {
             const ref = c.effect({ fs: shaders.curtain, target: this.target, klass: 'content', z: CURTAIN_Z, x, y, w: rw, h: rh });
             if (!ref) return;
@@ -3489,9 +3521,13 @@ class HudApp {
                 // (0.75, the user: a Customise pick loaded everything again) the layers that stay stay; only the ones that
                 // go are held (at their own z: the new ones, made later, go over them) until the new ones show
                 partial = this._canHold(old, plan, oldPx);
+                // (0.88.2, the user: a change on Apex loaded the whole theme again) when the going can't be held (Apex's
+                // GPU bars twice would take connection 2's 16 assets), the curtain covers only the part that changes:
+                // the layers that stay show through the change
+                const area = partial ? null : this._goingArea(old, stay);
                 this.log.info('same theme again: ' + going + ' of ' + old.refs.length + ' layer(s) go (' + names.slice(0, 8).join(', ') + '), '
-                    + (partial ? 'the rest stay, the going held until the new show' : 'the curtain over the change'));
-                if (!partial) this._guard('curtain', () => this._curtainUp());
+                    + (partial ? 'the rest stay, the going held until the new show' : area ? 'a curtain over the ' + area.length + ' part(s) that change' : 'the curtain over the change'));
+                if (!partial) this._guard('curtain', () => this._curtainUp(area));
             }
         }
         this.zLift = hold ? HOLD_Z : 0;
