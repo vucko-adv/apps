@@ -1464,6 +1464,9 @@ class HudApp {
                 this.fsOff = true;
                 return;
             }
+            // (0.87.2) a refused font (its atlas found no room): forgotten here too, so the retry makes it again; before,
+            // the dead ref stayed in tfonts and every text layer of that font was refused until the app restarted
+            if (op === 'font') this.tfonts.forEach((f, k) => { if (f.c === c && f.ref === ref) { this.tfonts.delete(k); this._guard('font drop', () => c.drop(ref)); } });
             let w = this._widgetOf(ci, ref);
             if (!w && op === 'asset') this.widgets.forEach((x) => { if (!w && x.ci === ci && x.asset === ref) w = x.w.id; });   // a compressed picture's
             this.log.warn('refused ' + op + ' on ' + ref + tag + (w ? ' (' + w + ')' : '') + ': ' + reason);
@@ -1483,7 +1486,8 @@ class HudApp {
             }
             // a layer of this layout that found no room: the layout again a little later (not for the layout before's)
             // (0.87.0) a font's atlas too: its text layers are refused after it ("no such font"), not for room
-            if ((w || op === 'font') && room) this._refusedRetry();
+            // (0.87.2) a font's atlas refused (an asset with no widget) or the font after it: a retry too
+            if ((w || op === 'font' || op === 'asset') && room || op === 'font') this._refusedRetry();
             this._statusSoon();
         });
         c.on('budget', (capKb, maxKb, reason) => this.log.info('budget' + tag + ' ' + capKb + '/' + maxKb + ' kb/s (' + reason + ')'));
@@ -1747,8 +1751,8 @@ class HudApp {
     }
 
     /** (0.57.0) The text layer fonts no widget uses any more go (after the layers that drew from them). */
-    _pruneFonts() {
-        const used = {};
+    _pruneFonts(alsoUsed) {
+        const used = Object.assign({}, alsoUsed || {});
         this.widgets.forEach((x) => { if (x.tfont) used[x.ci + ':' + x.w.font] = true; });
         if (this.held) this.held.old.refs.forEach((r) => { if (r.tfont) used[r.tfont] = true; });
         this.tfonts.forEach((f, k) => { if (!used[k]) { this.tfonts.delete(k); this._guard('font drop', () => f.c.drop(f.ref)); } });
@@ -1884,7 +1888,8 @@ class HudApp {
         const refs = [], seen = {};
         this.widgets.forEach((x) => {
             const key = x.ci + ':' + x.ref;
-            if (!seen[key]) { seen[key] = true; refs.push({ c: x.c, ci: x.ci, ref: x.ref, key }); }
+            // (0.87.2) tfont: the text font it draws from, so a held layer's font is not dropped under it (_pruneFonts)
+            if (!seen[key]) { seen[key] = true; refs.push({ c: x.c, ci: x.ci, ref: x.ref, key, tfont: x.tfont ? x.ci + ':' + x.w.font : null }); }
         });
         return refs;
     }
@@ -3088,7 +3093,7 @@ class HudApp {
     }
 
     /** Drops the layers of the layout before (old: _rebuildInner's), all but the sheets in keep (a Map, or null). */
-    _dropOld(old, keep) {
+    _dropOld(old, keep, fontsLater) {
         const stay = {};
         if (keep) keep.forEach((s) => { stay[s.ci + ':' + s.ref] = true; });     // sheets and own layers that stay
         old.refs.forEach((r) => { if (!stay[r.key]) r.c.drop(r.ref); });
@@ -3096,7 +3101,17 @@ class HudApp {
         (old.assets || []).forEach((a) => a.c.drop(a.ref));
         old.assets = [];
         this.oldPending = null;
-        this._pruneFonts();
+        // (0.87.2) a rebuild that has yet to make its layers: the fonts of the text layers kept from the layout before
+        // stay (they still draw from them). Before, all went: cluster-render refused the drop ("font in use") while the
+        // app forgot them, so each Apex colour change left four fonts on the cluster until "too many assets" refused the
+        // new speed's, gear's and values' fonts, in other themes too. The others go now, before the new layers' assets.
+        const used = {};
+        if (fontsLater && keep) {
+            const kept = {};
+            keep.forEach((k) => { kept[k.ci + ':' + k.ref] = true; });
+            (old.own || []).forEach((o) => { if (o.tl && kept[o.ci + ':' + o.ref]) used[o.ci + ':' + o.w.font] = true; });
+        }
+        this._pruneFonts(used);
     }
 
     /**
@@ -3276,9 +3291,10 @@ class HudApp {
         const old = { refs: this._layerRefs(), sheets: this.sheets, plan: this.plan || [], states: this.layerStates, own: [], cut: !!this.cut, placed: this.placed || [] };
         old.assets = [];
         this.widgets.forEach((x) => {
-            if (!x.sheet && x.ref && x.c) old.own.push({ w: x.w, c: x.c, ci: x.ci, ref: x.ref, tl: !!x.tl });
-            if (x.asset && x.c) old.assets.push({ c: x.c, ci: x.ci, ref: x.asset, ak: x.ci + ':' + x.w.picture, patch: !!x.patchAssets });
-            if (x.patchAssets && x.c) x.patchAssets.forEach((r) => old.assets.push({ c: x.c, ci: x.ci, ref: r }));
+            if (!x.sheet && x.ref && x.c) old.own.push({ w: x.w, c: x.c, ci: x.ci, ref: x.ref, tl: !!x.tl, tex: x.texRef || 0 });
+            // (0.87.2) seg: a GPU bar's own assets, sampled by its layer only (it goes in _dropOld, never kept: _ownKey)
+            if (x.asset && x.c) old.assets.push({ c: x.c, ci: x.ci, ref: x.asset, ak: x.ci + ':' + x.w.picture, patch: !!x.patchAssets, seg: !!x.seg });
+            if (x.patchAssets && x.c) x.patchAssets.forEach((r) => old.assets.push({ c: x.c, ci: x.ci, ref: r, seg: !!x.seg }));
         });
         this.oldPending = old;
         if (!this.retrying) this.retries = 0;
@@ -3513,8 +3529,18 @@ class HudApp {
             this.oldPending = null;
         } else {
             // (0.75) the old assets after the new layers: a kept layer may still sample one until its new one is bound
-            lateAssets = old.assets || []; old.assets = [];
-            this._dropOld(old, Array.from(this.keep.values()).concat(Array.from(this.keepOwn.values())));
+            // (0.87.2) a GPU bar's go with its layer, before the new layers: else Apex's new bars found their connection's
+            // assets full (the old bars' ten still there) and went as pixels after every other colour change
+            // (0.87.2) and so does any other no kept layer samples: only a kept layer's waits for its new one to be bound
+            // (Vintage -> Apex under the curtain: Vintage's pictures' assets still there filled connection 2, Apex's font refused)
+            const keptRefs = {}, keptTex = {};
+            this.keep.forEach((k) => { keptRefs[k.ci + ':' + k.ref] = true; });
+            this.keepOwn.forEach((k) => { keptRefs[k.ci + ':' + k.ref] = true; });
+            old.own.forEach((o) => { if (o.tex && keptRefs[o.ci + ':' + o.ref]) keptTex[o.ci + ':' + o.tex] = true; });
+            old.assets = old.assets || [];
+            const late = (a) => !a.seg && !!keptTex[a.ci + ':' + a.ref];
+            lateAssets = old.assets.filter(late); old.assets = old.assets.filter((a) => !late(a));
+            this._dropOld(old, Array.from(this.keep.values()).concat(Array.from(this.keepOwn.values())), true);
         }
         this.kept = 0; this.keptBytes = 0;
         let effects = 0, own = 0, sheets = 0, bytes = 0, px = 0, texts = 0;
@@ -3530,6 +3556,7 @@ class HudApp {
         this.keep = null;
         this.keepOwn.forEach((o) => o.c.drop(o.ref));
         this.keepOwn = null;
+        this._guard('font prune', () => this._pruneFonts());      // (0.87.2) after the new layers took the fonts they keep
         if (lateAssets) lateAssets.forEach((a) => this._guard('asset drop', () => a.c.drop(a.ref)));
         // an asset kept for the new layout that no widget took after all (its layer refused): it goes now
         this.assetAdopt.forEach((a, ak) => { this.assetFor.delete(ak); this._guard('asset drop', () => a.c.drop(a.ref)); });
