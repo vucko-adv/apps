@@ -2,7 +2,7 @@
   "id": "zeiger",
   "title": "Zeiger",
   "description": "Zeiger is in beta: custom themes for the BMW instrument cluster, from 80s LCD dashes to photo themes. A hobby project by an enthusiast, made to make every drive a little nicer and to give back to the community that keeps custom iDrive apps going. Not made by or connected with BMW. Improved all the time.",
-  "whatsNew": "The page on the centre screen is back as it was before 0.88.0. A change in Customise on Apex no longer blacks out the whole cluster: only the part that changes is covered for a moment, the rest of the theme stays.",
+  "whatsNew": "The page on the centre screen is back as it was before 0.88.0. A change in Customise on Apex no longer blacks out the whole cluster: only the part that changes is covered for a moment, the rest of the theme stays. On Apex the BC button on the stalk now steps through the left block (boost and brake, oil and water, and so on), as it steps Corsa's right ring.",
   "version": "0.88.1",
   "vendor": "custom",
   "loggingId": "OAZG",
@@ -1063,7 +1063,7 @@
     },
     {
       "key": "bcButton",
-      "label": "BC button on the stalk changes Corsa's right ring and VFD's right window (held: resets its average)",
+      "label": "BC button on the stalk changes Corsa's right ring, VFD's right window and Apex's left block (held: resets its average)",
       "type": "bool",
       "default": true
     },

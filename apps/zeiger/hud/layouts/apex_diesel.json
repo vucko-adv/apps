@@ -5,6 +5,7 @@
  "copyright": "Copyright (c) 2026 vucko-adv. Zeiger theme artwork.",
  "packWaste": 8,
  "noNightDim": true,
+ "bcCycle": "apexLeft",
  "diesel": true,
  "_about": "Apex (one theme: the style a Customise pick, apexStyle, Zeiger 0.50.4; the colour another, apexColour, 0.84.0): a racing cluster, a 3D rev band of blocks across the top in a recessed channel that fills on a spring with a bright head at its front, flashing toward the shift point; the speed in the middle, the gear and P R N D M right of it, two bars left, coolant and fuel / range along the bottom. Colours: Ice (white, the gear orange), M Blue, Java Green, Twilight Purple, Titan Champagne. Clean: a thin white tray line. Sport: a glow rising from the tray line in the middle (Ice: yellow band on red). Drawn in cluster-design/apex/build.html (?v=sport, ?d=1, ?c=<colour>), merged by merge.js; the palette by \"themeBy\". Widget reference: shared/hud.js header.",
  "themeBy": {
