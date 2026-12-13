@@ -386,6 +386,8 @@ const REBUILD_SOON_MS = 30;      // setting changes this close together make one
 // again when the widget is made
 const KEEP_EFFECTS = { glowbg: true, ringtint: true, shiftbar: true, arc: true, revbar: true, lights: true, box: true, grid: true, segbar: true,
     mdash: true, mtach: true, sdash: true, boxes: true, dial: true, meter: true, gmeter: true, revarc: true, tiles: true };
+// (0.88.2, the user: Apex's white head faded in rectangles) the head's brightness in 12 steps (4 before: 16 px bands)
+const HEAD_STEPS = 12;
 const CURTAIN_PARTS = 6;           // (0.88.2) a partial curtain of more pieces than this covers the whole panel
 const HOLD_Z = 200, HOLD_MAX_MS = 5000, HOLD_PX_FRAC = 0.96, HOLD_CONN_LAYERS = 64, HOLD_ALL_LAYERS = 90;
 const CURTAIN_CONN = 3, CURTAIN_Z = 90, CURTAIN_MAX_MS = 4000, CURTAIN_FADE_MS = 350, CURTAIN_LINE = [960, 360, 240, 3];
@@ -3201,7 +3203,8 @@ class HudApp {
         old.own.forEach((o) => {
             const k = nth(so, this._ownKey(o.w, o.ci, old.cut, !!o.tl)), g = o.ci + '|' + (o.w.class || 'content') + '|' + (o.w.z || 0);
             if (!k || (was[g] !== 1 && !same[g]) || !wanted[k] || keep.has(k)) return;
-            keep.set(k, { c: o.c, ci: o.ci, ref: o.ref, state: old.states.get(o.ci + ':' + o.ref) || null, pic: o.w.picture || null });
+            if (this._segGpuOk(o.w) && !o.seg) return;      // (0.88.2) a GPU bar that went as pixels after all: not kept
+            keep.set(k, { c: o.c, ci: o.ci, ref: o.ref, state: old.states.get(o.ci + ':' + o.ref) || null, pic: o.w.picture || null, seg: o.seg || null });
         });
         return keep;
     }
@@ -3235,7 +3238,9 @@ class HudApp {
         // in _create) and a needle (its picture the same) stay too
         if (KEEP_EFFECTS[w.type]) return at.join('|');
         // a needle by its place and its picture's size (another picture of that size: its pixels written again)
-        if (this._segGpuOk(w)) return null;
+        // (0.88.2, the user: a BC press on Apex blacked out the rev band too) a GPU bar by its picture and its table's size:
+        // kept, its layer and both assets stay and only its tables and uniforms are sent again (_create, _segGpuSetup)
+        if (this._segGpuOk(w)) return at.concat(['G', w.picture, w.segs.length]).join('|');
         if (w.type === 'needle' || w.type === 'segments') { const p = pictures.get(w.picture); return at.concat([p ? p.w + 'x' + p.h : w.picture, w.pixelShift || 0]).join('|'); }
         // (0.75) a readout drawn as pixels in a layer of its own (text, icon, badge...): its pixels are painted again
         if (IMAGE_TYPES[w.type] && w.type !== 'picture') return at.concat(['P']).join('|');
@@ -3323,7 +3328,7 @@ class HudApp {
         const old = { refs: this._layerRefs(), sheets: this.sheets, plan: this.plan || [], states: this.layerStates, own: [], cut: !!this.cut, placed: this.placed || [] };
         old.assets = [];
         this.widgets.forEach((x) => {
-            if (!x.sheet && x.ref && x.c) old.own.push({ w: x.w, c: x.c, ci: x.ci, ref: x.ref, tl: !!x.tl, tex: x.texRef || 0 });
+            if (!x.sheet && x.ref && x.c) old.own.push({ w: x.w, c: x.c, ci: x.ci, ref: x.ref, tl: !!x.tl, tex: x.texRef || 0, seg: x.seg ? { ref: x.seg.ref, tex: x.seg.tex, tab: x.seg.tab } : null });
             // (0.87.2) seg: a GPU bar's own assets, sampled by its layer only (it goes in _dropOld, never kept: _ownKey)
             if (x.asset && x.c) old.assets.push({ c: x.c, ci: x.ci, ref: x.asset, ak: x.ci + ':' + x.w.picture, patch: !!x.patchAssets, seg: !!x.seg });
             if (x.patchAssets && x.c) x.patchAssets.forEach((r) => old.assets.push({ c: x.c, ci: x.ci, ref: r, seg: !!x.seg }));
@@ -3505,6 +3510,10 @@ class HudApp {
         if (change && !hold) this._guard('curtain', () => this._curtainUp());
         this.keep = hold ? new Map() : this._keepable(old, plan);
         this.keepOwn = hold ? new Map() : this._keepableOwn(old, plan);
+        // (0.88.2) a kept GPU bar's assets stay with it: not dropped with the old layout's
+        const segKept = {};
+        this.keepOwn.forEach((o) => { if (o.seg) { segKept[o.ci + ':' + o.seg.tex] = true; segKept[o.ci + ':' + o.seg.tab] = true; } });
+        old.assets = (old.assets || []).filter((a) => !segKept[a.ci + ':' + a.ref]);
         // the same theme again (a setting): a layer that goes without one in its place would show BMW's own cluster
         // through the gap until the new one comes. Held as another theme would be when both fit (0.45.0: Ember's font
         // moves every readout, and the background's pieces with them), else the curtain covers it
@@ -3590,7 +3599,7 @@ class HudApp {
         });
         this.keep.forEach((s) => s.c.drop(s.ref));      // one the new layout didn't take after all
         this.keep = null;
-        this.keepOwn.forEach((o) => o.c.drop(o.ref));
+        this.keepOwn.forEach((o) => { o.c.drop(o.ref); if (o.seg) { o.c.drop(o.seg.tex); o.c.drop(o.seg.tab); } });
         this.keepOwn = null;
         this._guard('font prune', () => this._pruneFonts());      // (0.87.2) after the new layers took the fonts they keep
         if (lateAssets) lateAssets.forEach((a) => this._guard('asset drop', () => a.c.drop(a.ref)));
@@ -3902,6 +3911,8 @@ class HudApp {
                 swapped = !!w.picture && was.pic !== w.picture;
                 // (0.72) a compressed picture's layer kept: its asset (kept too, assetAdopt) stays bound to it
                 if (etc) { usedAsset = shared; if (this.assetAdopt && this.assetAdopt.has(ak)) { adopted = true; this.assetAdopt.delete(ak); } }
+                // (0.88.2) a GPU bar kept: its layer, picture and table assets as they were (its tables set again below)
+                if (was.seg) { segGpu = was.seg; usedAsset = was.seg.tex; adopted = true; }
             } else if (etc) {
                 // the pieces of one picture (round BMW's gear letter) sample one asset, made by the first
                 if (shared) {
@@ -4829,7 +4840,7 @@ class HudApp {
         while (n < steps.length && v >= steps[n]) n++;
         const zy = isNum(zn.yellow) ? Math.min(BIG, zn.yellow) : BIG, zr = isNum(zn.red) ? Math.min(BIG, zn.red) : BIG;
         let sig = n + '|' + zy + '|' + zr + '|' + hd;
-        if (hd) for (let i = n - 1; i >= 0 && v - steps[i] < hd; i--) sig += ',' + Math.min(3, Math.floor((1 - (v - steps[i]) / hd) * 4));
+        if (hd) for (let i = n - 1; i >= 0 && v - steps[i] < hd; i--) sig += ',' + Math.min(HEAD_STEPS - 1, Math.floor((1 - (v - steps[i]) / hd) * HEAD_STEPS));
         if (!force && sig === x.segSig) return;
         x.segSig = sig; x.lit = n;
         x.c.uniform(x.ref, 'u_vz', [v < 0 || v >= BIG ? v : v * (x.seg.sc || 1), zy, zr, hd]);
@@ -4905,7 +4916,7 @@ class HudApp {
         const zoneOf = (i) => (i >= steps.length ? z.own[i] : steps[i] >= zn.red ? 2 : steps[i] >= zn.yellow ? 1 : 0);
         // "head": rpm: the lit segments that close behind the front burn brighter, whitest at the front (four steps)
         const hd = !test && isNum(w.head) && w.head > 0 && isNum(v) ? w.head : 0;
-        const headOf = (i) => (hd && i < n && i < steps.length && v - steps[i] < hd ? 1 + Math.min(3, Math.floor((1 - (v - steps[i]) / hd) * 4)) : 0);
+        const headOf = (i) => (hd && i < n && i < steps.length && v - steps[i] < hd ? 1 + Math.min(HEAD_STEPS - 1, Math.floor((1 - (v - steps[i]) / hd) * HEAD_STEPS)) : 0);
         const st = segs.map((s, i) => (i < n ? 1 : 0) + 2 * zoneOf(i) + 8 * headOf(i));
         const old = x.zoneSt || [];
         const rects = [], parts = [];
@@ -4958,7 +4969,7 @@ class HudApp {
             }
             // the head: toward white, by its step (the front 85 %)
             if (lit && hot) {
-                const f = hot * 0.2125;
+                const f = (1 + 3 * (hot - 1) / (HEAD_STEPS - 1)) * 0.2125;
                 for (let d = 0; d < b.length; d += 4) {
                     if (!b[d + 3]) continue;
                     b[d] += Math.round((255 - b[d]) * f); b[d + 1] += Math.round((255 - b[d + 1]) * f); b[d + 2] += Math.round((255 - b[d + 2]) * f);

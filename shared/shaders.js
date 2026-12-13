@@ -415,7 +415,8 @@ void main() {
         o = vec4(zoneCol(k) * lum, c.a * (lit ? 1.0 : u_look.y));
     }
     if (lit && u_vz.w > 0.0 && o.a > 0.0 && v - stp < u_vz.w) {
-        float hot = 1.0 + min(3.0, floor((1.0 - (v - stp) / u_vz.w) * 4.0));
+        // (Zeiger 0.88.2) 12 steps, as hud.js HEAD_STEPS: 1 (the back) to 4 (the front)
+        float hot = 1.0 + 3.0 * min(11.0, floor((1.0 - (v - stp) / u_vz.w) * 12.0)) / 11.0;
         o.rgb += (1.0 - o.rgb) * hot * 0.2125;
     }
     gl_FragColor = o;
