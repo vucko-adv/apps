@@ -700,10 +700,17 @@ class Page {
         const found = probe.lines(this.probeR);
         const all = [found[0]].concat(probe.liveLines(this.probeL, this.probeR && this.probeR.db), found.slice(1));
         const rows = Math.max(3, Math.floor((bottom - y - 12) / LH) - 1);
-        cv.text(fit(cv, all[0], 17, w, M), x, y + 18, 17, C.soft, F);
+        cv.text(fit(cv, (this.probeR && this.probeR.hunt && (this.probePage || 0) === 0 ? this.probeR.hunt[0] : all[0]), 17, w, M), x, y + 18, 17, C.soft, F);
         const rest = all.slice(1), cw = Math.floor((w - 24) / 2), per = (rows - 1) * 2;
-        const pages = Math.max(1, Math.ceil(rest.length / per)), page = (this.probePage || 0) % pages;
-        rest.slice(page * per, page * per + per).forEach((l, i) => {
+        // (0.88.3) the hunt's one page first, across the whole width (probe.hunt); the lists as before after it
+        const hunt = this.probeR && this.probeR.hunt, h = hunt ? 1 : 0;
+        const pages = Math.max(1, Math.ceil(rest.length / per)) + h, page = (this.probePage || 0) % pages;
+        if (h && page === 0) {
+            hunt.slice(1, rows + 1).forEach((l, i) => {
+                const sub = /^ {2}/.test(l);
+                cv.text(fit(cv, l.trim(), 16, w - (sub ? 20 : 0), M), x + (sub ? 20 : 0), y + 18 + (i + 1) * LH, 16, sub ? C.text : C.accSoft, F);
+            });
+        } else rest.slice((page - h) * per, (page - h) * per + per).forEach((l, i) => {
             const sub = /^ {4}/.test(l), cx = x + (i < rows - 1 ? 0 : cw + 24), cy = y + 18 + ((i % (rows - 1)) + 1) * LH;
             cv.text(fit(cv, l.trim(), sub ? 16 : 17, cw - (sub ? 20 : 0), M), cx + (sub ? 20 : 0), cy, sub ? 16 : 17, sub ? C.text : C.accSoft, F);
         });

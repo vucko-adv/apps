@@ -214,6 +214,63 @@ function liveLines(L, db) {
     return out;
 }
 
+/* ---------------- 0.88.3: step 1 of the hunt, on one page ---------------- */
+
+// (0.88.3, the user: the list was pages long and the three sources had no instance on his G20) the app sorts it out
+// itself: which interfaces this car really offers apps (an instance in the catalog, as oapgen puts in the app's own
+// someipInterfaces/), and of those, which have a field or event with a cruise name. One page to photograph; the next
+// build reads those live. TrafficSignRecognition (it works) shows where a working one keeps its instances.
+const APP_ROOT = path.resolve(__dirname, '..', '..');
+const WORKS = 'de.bmw.dass.TrafficSignRecognition';
+// a few more names than match(): the cruise control's state may say speed with these
+const MORE = [['speed', 'wish'], ['speed', 'display'], ['longitudinal', 'control'], ['speed', 'regulation'], ['speed', 'limiter']];
+function cruiseName(n) {
+    if (match(n)) return true;
+    const w = words(n);
+    return MORE.some(([a, b]) => w.indexOf(a) >= 0 && w.indexOf(b) >= 0);
+}
+// the names of an entry's fields, events and methods (a map or a list of { name })
+function membersOf(e) {
+    const out = [];
+    ['fields', 'events', 'broadcasts', 'methods', 'attributes'].forEach((k) => {
+        const v = e && e[k];
+        if (Array.isArray(v)) v.forEach((x) => { if (x && typeof x === 'object' && typeof x.name === 'string') out.push(x.name); else if (typeof x === 'string') out.push(x); });
+        else if (v && typeof v === 'object') Object.keys(v).forEach((n) => out.push(n));
+    });
+    return out;
+}
+// our own config's "instances" (what the error message names), for one interface
+function ownInstances(iface) {
+    try {
+        const c = JSON.parse(fs.readFileSync(path.join(APP_ROOT, 'someipInterfaces', iface.replace(/\./g, '_') + '.json'), 'utf8'));
+        const v = c.instances !== undefined ? c.instances : c.interface && c.interface.instances;
+        return v === undefined ? 'no "instances" (keys ' + Object.keys(c).slice(0, 6).join(', ') + ')' : JSON.stringify(v).slice(0, 60);
+    } catch (e) { return e.code === 'ENOENT' ? 'no config file' : 'unreadable'; }
+}
+
+function hunt(db) {
+    const ifs = (db && db.interfaces) || {}, ids = Array.isArray(ifs) ? ifs.map((x, i) => (x && (x.id || x.name)) || String(i)) : Object.keys(ifs);
+    const offered = [], found = [], notOffered = [];
+    ids.forEach((id) => {
+        const e = entryOf(db, id), inst = instancesOf(e);
+        if (inst.length) offered.push(id);
+        const hits = membersOf(e).filter(cruiseName);
+        if (!hits.length && !cruiseName(id.split('.').pop())) return;
+        (inst.length ? found : notOffered).push({ id, inst, hits });
+    });
+    const short = (id) => id.split('.').pop();
+    const we = entryOf(db, WORKS);
+    const out = ['Cruise control, step 1: what this car offers apps (photo this page)',
+        ids.length + ' interfaces, ' + offered.length + ' with an instance; ' + found.length + ' of those have cruise names:'];
+    found.slice(0, 5).forEach((f) => out.push('  ' + short(f.id) + ' (' + f.inst.slice(0, 3).join('/') + '): ' + (f.hits.join(', ') || 'its name').slice(0, 110)));
+    if (found.length > 5) out.push('  and ' + (found.length - 5) + ' more: ' + found.slice(5).map((f) => short(f.id)).join(', ').slice(0, 120));
+    if (!found.length) out.push('  none');
+    out.push('Cruise names, no instance (' + notOffered.length + '): ' + notOffered.map((f) => short(f.id)).join(', ').slice(0, 150));
+    out.push('Works, for comparison: ' + short(WORKS) + ' catalog keys ' + Object.keys(we || {}).join(', ').slice(0, 80) + '; instances ' + (instancesOf(we).join('/') || 'none listed'));
+    out.push('Our configs: ' + short(WORKS) + ' ' + ownInstances(WORKS) + '; ' + LIVE.map((x) => short(x.iface) + ' ' + ownInstances(x.iface)).join('; '));
+    return out;
+}
+
 function run(log, dataDir, done) {
     const tryAt = (i) => {
         if (i >= PATHS.length) { done({ error: 'not found at ' + PATHS.join(', ') }); return; }
@@ -224,7 +281,8 @@ function run(log, dataDir, done) {
             try { db = JSON.parse(text); r = search(db); } catch (e) { done({ error: 'unreadable: ' + e.message }); return; }
             r.file = PATHS[i]; r.db = db;
             // 0.48.0: the cruise candidates' fields, and the instances of what is read live, for the log and probe.txt
-            const all = lines(r).concat(SHOW_ALL.map((id) => [id + ':'].concat(every(db, id))).reduce((a, b) => a.concat(b), []),
+            r.hunt = hunt(db);
+            const all = r.hunt.concat(lines(r)).concat(SHOW_ALL.map((id) => [id + ':'].concat(every(db, id))).reduce((a, b) => a.concat(b), []),
                 LIVE.map((x) => x.iface + ' instances: ' + (instancesOf(entryOf(db, x.iface)).join(', ') || 'none listed')));
             if (log) { log.info('probe: ' + PATHS[i] + ' (' + Math.round(text.length / 1024) + ' KiB)'); all.forEach((l) => log.info('probe: ' + l)); }
             // the whole list, for a USB stick or the logs page: data/probe.txt
@@ -235,4 +293,4 @@ function run(log, dataDir, done) {
     tryAt(0);
 }
 
-module.exports = { search, lines, run, match, words, live, liveLines, instancesOf, pairs, every, LIVE, SHOW_ALL };
+module.exports = { search, lines, run, hunt, match, words, live, liveLines, instancesOf, pairs, every, LIVE, SHOW_ALL };
