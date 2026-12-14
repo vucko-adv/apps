@@ -84,6 +84,9 @@ function lines(r) {
 // events (app.json "_broadcasts") are both subscribed to by name; every one is "_optional" in app.json.
 // (0.69.0: the cruise control only; the speed limit's sources are gone, the themes read theirs in shared/hud.js)
 const LIVE = [
+    // 0.88.5, the control, first on the page: the speed limit's event, which the themes show, read the same way. Connected here while the
+    // others say "car not answering": the car does not give apps those (0.88.4 on a G20, Dec 14 2026: none answered)
+    { iface: 'de.bmw.dass.TrafficSignRecognition', names: ['TrafficSignRecognition'], control: true },
     { iface: 'de.bmw.dass.HMIControlAD', names: ['controlSpeedLock'] },
     // 0.50.6: the cruise control / ACC (its set speed and the distance, as the cluster shows them; listed only until now)
     { iface: 'de.bmw.dass.driverassistanceapplications.StatusDisplayXADAndSpeed', names: ['statusDisplaySpeed', 'statusDisplayXAD'] },
@@ -138,7 +141,7 @@ function pairs(v, max) {
 function live(signals, db, log, onUpdate) {
     const items = [], subs = [];
     let stopped = false, logged = 0;
-    LIVE.forEach((s) => s.names.forEach((name) => items.push({ iface: s.iface, name, inst: null, res: null, error: null, tries: [], n: 0, at: 0, value: undefined, seen: [] })));
+    LIVE.forEach((s) => s.names.forEach((name) => items.push({ iface: s.iface, name, control: !!s.control, inst: null, res: null, error: null, tries: [], n: 0, at: 0, value: undefined, seen: [] })));
     const got = (it, v) => {
         if (stopped) return;
         it.value = v; it.n++; it.at = Date.now();
@@ -204,10 +207,12 @@ function liveLines(L, db) {
         const ok = (it.tries || []).filter((t) => !t.error);
         const state = it.n ? it.n + ' values, ' + ago(it.at) : it.error ? 'error' : ok.length ? (ok.some((t) => t.res && t.res.available) ? 'connected, no value yet' : 'subscribed, car not answering') : 'starting';
         const short = it.iface.split('.').pop();
-        out.push(state + ' · ' + short + (it.name !== short ? '.' + it.name : ''));
+        out.push((it.control ? 'CONTROL (works on the themes): ' : '') + state + ' · ' + short + (it.name !== short ? '.' + it.name : ''));
         // (0.88.4) each instance tried and how it went, once per interface
         if (it === L.items.find((x) => x.iface === it.iface) && (it.tries || []).length)
             out.push('    ' + it.tries.map((t) => 'instance ' + t.inst + ': ' + (t.error ? t.error.slice(0, 60) : t.res && t.res.available ? 'connected' : 'subscribed')).join('; '));
+        // (0.88.5) the control only says whether it answers, not its values
+        if (it.control) return;
         if (it.n) chunk(it.seen[it.seen.length - 1].text, 70).slice(0, 10).forEach((l) => out.push('    ' + l));
         // each earlier change: the fields it changed, old -> new (0.50.6; the whole value before, cut at 90)
         const kv = (q) => { const m = {}; (q || []).forEach((x) => { const i = x.indexOf('='); m[i > 0 ? x.slice(0, i) : x] = i > 0 ? x.slice(i + 1) : ''; }); return m; };
@@ -273,7 +278,7 @@ function hunt(db) {
     if (found.length > 5) out.push('  and ' + (found.length - 5) + ' more: ' + found.slice(5).map((f) => short(f.id)).join(', ').slice(0, 120));
     if (!found.length) out.push('  none');
     out.push('Works, for comparison: ' + short(WORKS) + ' catalog keys ' + Object.keys(we || {}).join(', ').slice(0, 80) + '; instances ' + (instancesOf(we).join('/') || 'none listed'));
-    out.push('Our configs: ' + short(WORKS) + ' ' + ownInstances(WORKS) + '; ' + LIVE.map((x) => short(x.iface) + ' ' + ownInstances(x.iface)).join('; '));
+    out.push('Our configs: ' + short(WORKS) + ' ' + ownInstances(WORKS) + '; ' + LIVE.filter((x) => !x.control).map((x) => short(x.iface) + ' ' + ownInstances(x.iface)).join('; '));
     return out;
 }
 
