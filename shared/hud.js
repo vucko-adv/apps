@@ -422,10 +422,17 @@ const INTRO_LEAD_MS = 300, INTRO_WAIT_MS = 15000, INTRO_STILL_KMH = 3, INTRO_TEX
 const NO_PASS_END_MS = 5000;
 // the cruise control / ACC (0.50.6, a first try: the fields' names on a G20 are not known yet, see _cruiseIn): where
 // the cluster's own display of it is, the instances tried (the catalog lists none), how often the fields are read
-const CRUISE_IFACE = 'de.bmw.dass.driverassistanceapplications.StatusDisplayXADAndSpeed', CRUISE_FIELDS = ['statusDisplayXAD', 'statusDisplaySpeed'];
+// (0.88.4) more sources, from the Lab's hunt on a G20 (Dec 14 2026): the cluster's assisted-driving view's input (an
+// event), the driver-assistance settings (the urban cruise control's state, DCC) and HMIControlAD's speed lock. Each is
+// read on the instances our own config lists (the car's catalog lists none; 0.88.3 tried 1-4, and 2 and 4 are refused)
+const CRUISE_SOURCES = [
+    { iface: 'de.bmw.dass.driverassistanceapplications.StatusDisplayXADAndSpeed', names: ['statusDisplayXAD', 'statusDisplaySpeed'] },
+    { iface: 'de.bmw.dass.AssistedDrivingViewFunctionInput', names: ['assistedDrivingViewFunctionInputIbVip'] },
+    { iface: 'de.bmw.dass.settingsdriverassistancefunctions.SettingsDriverAssistanceFunctions', names: ['displayStatusUrbanCruiseControl', 'settingDCC', 'settingUrbanCruiseControlMode'] },
+    { iface: 'de.bmw.dass.HMIControlAD', names: ['controlSpeedLock'] },
+];
 const CLOCK_RAW = { clockH: true, clockM: true, clockS: true };   // _raw()'s clock measures (Concours's clock)
 const CRUISE_RAW = { accOn: true, accRdy: true, accBars: true, ccOn: true, ccRdy: true };   // _raw()'s cruise names
-const CRUISE_INSTANCES = ['1', '2', '3', '4'];   // subscribed only (0.50.7: a G20 does not let them be read)
 // the "spring" needles and bands: ~30 Hz (0.50.8; 60 Hz in the car outran cluster-render, which writes an image layer at
 // most 30 times a second, and the head unit's CPU, so they trailed the engine), a late tick logged (once a minute at most)
 const NEEDLE_MS = 33, NEEDLE_LATE_MS = 150, NEEDLE_LOG_MS = 60000;
@@ -2349,15 +2356,19 @@ class HudApp {
         return out;
     }
 
-    /** The cruise control's fields (CRUISE_IFACE) on every instance tried; whatever comes goes to _cruiseIn. */
+    /** The cruise control's sources (CRUISE_SOURCES) on each instance our config lists; whatever comes goes to _cruiseIn. */
     _cruiseWatch() {
-        if (!this.ctx.signals || typeof this.ctx.signals.watch !== 'function') return;
-        CRUISE_INSTANCES.forEach((inst) => {
-            const h = {};
-            CRUISE_FIELDS.forEach((f) => { h[f] = (v) => this._guard('cruise', () => this._cruiseIn(f + '@' + inst, v)); });
-            Promise.resolve(this.ctx.signals.watch(CRUISE_IFACE, inst, h, this.log))
-                .then((res) => this.log.info('cruise: ' + CRUISE_IFACE.split('.').pop() + ' instance ' + inst + ': ' + (res && res.error ? res.error : 'subscribed')))
-                .catch((e) => this.log.info('cruise: instance ' + inst + ': ' + e));
+        const sig = this.ctx.signals;
+        if (!sig || typeof sig.watch !== 'function') return;
+        CRUISE_SOURCES.forEach((s) => {
+            const short = s.iface.split('.').pop(), insts = typeof sig.instances === 'function' ? sig.instances(s.iface) : ['1'];
+            insts.forEach((inst) => {
+                const h = {};
+                s.names.forEach((f) => { h[f] = (v) => this._guard('cruise', () => this._cruiseIn(short + '.' + f + '@' + inst, v)); });
+                Promise.resolve(sig.watch(s.iface, inst, h, this.log))
+                    .then((res) => this.log.info('cruise: ' + short + ' instance ' + inst + ': ' + (res && res.error ? res.error : 'subscribed')))
+                    .catch((e) => this.log.info('cruise: ' + short + ' instance ' + inst + ': ' + e));
+            });
         });
     }
 
@@ -2383,7 +2394,8 @@ class HudApp {
             return ks.find((k) => pref && pref.test(k)) || ks[0];
         };
         const setK = find(/(set|target|desired|wish|soll).*speed|speed.*(set|target|desired|wish|soll)/i, (n) => n >= 20 && n <= 300)
-            || find(/speed|velocity|geschw/i, (n) => n >= 20 && n <= 300, /XAD/);
+            // (0.88.4) any speed only from the cluster's own display fields: the other sources may carry the car's speed
+            || find(/statusDisplay.*(speed|velocity)/i, (n) => n >= 20 && n <= 300, /XAD/);
         const distK = find(/dist|gap|interval|level|step|abstand/i, (n) => n >= 1 && n <= 6);
         const actK = find(/activ|engag|regul|control/i, (n) => n === 1 || n === 0);
         const c = { set: setK ? Math.round(flat[setK]) : null, dist: distK ? Math.max(1, Math.min(4, Math.round(flat[distK]))) : null,

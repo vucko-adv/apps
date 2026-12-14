@@ -2,8 +2,8 @@
   "id": "zeiger",
   "title": "Zeiger",
   "description": "Zeiger is in beta: custom themes for the BMW instrument cluster, from 80s LCD dashes to photo themes. A hobby project by an enthusiast, made to make every drive a little nicer and to give back to the community that keeps custom iDrive apps going. Not made by or connected with BMW. Improved all the time.",
-  "whatsNew": "Lab, Look for cruise control: its first page now sorts the car's catalog by itself and shows, on one page, which interfaces this car really offers apps and which of them have cruise control names. A photo of that page is the next step toward showing the cruise control on the themes.",
-  "version": "0.88.3",
+  "whatsNew": "Apex shows the cruise control, as a test: its word and set speed next to the gear (ACC or CRUISE, dimmed while it waits). Zeiger now listens to more of the car's driver-assistance sources for it. Lab, Look for cruise control: each source now says how it connected, and the live values come from the right channels.",
+  "version": "0.88.4",
   "vendor": "custom",
   "loggingId": "OAZG",
   "maxDiskUsage": 67108864,
@@ -55,6 +55,20 @@
       "_instances": "*",
       "statusForesight": "s",
       "_optional": "the probe's live test of the cruise control and ACC (Lab, Look for cruise control)"
+    },
+    "de.bmw.dass.AssistedDrivingViewFunctionInput": {
+      "_instances": "*",
+      "_broadcasts": [
+        "assistedDrivingViewFunctionInputIbVip"
+      ],
+      "_optional": "the cruise control on the themes, a test (0.88.4: the assisted-driving view's input)"
+    },
+    "de.bmw.dass.settingsdriverassistancefunctions.SettingsDriverAssistanceFunctions": {
+      "_instances": "*",
+      "displayStatusUrbanCruiseControl": "s",
+      "settingDCC": "s",
+      "settingUrbanCruiseControlMode": "s",
+      "_optional": "the cruise control on the themes, a test (0.88.4: the driver-assistance settings)"
     },
     "de.bmw.infotainment.vehicle.CDS": {
       "statusEngineSpeed2": "rs",

@@ -116,4 +116,18 @@ function onAvailable(p, fn) {
         .then(() => { if (p.isAvailable && p.isAvailable()) fn(true); });
 }
 
-module.exports = { watch, proxy, call, set, on, onAvailable, loadConfig, hasNative: () => !!someip };
+/**
+ * The instance names the app's own config for an interface lists (its "instances" map, as the installer wrote it from
+ * app.json "_instances"), e.g. ['1', '3']; ['1'] when it has none or cannot be read. The car's catalog lists none:
+ * these are the only ones a proxy can be built for ("Instance not available in 'instances' section" otherwise).
+ */
+function instances(iface) {
+    try {
+        const c = loadConfig(iface), v = c.instances !== undefined ? c.instances : c.interface && c.interface.instances;
+        const out = Array.isArray(v) ? v.map(String) : v && typeof v === 'object' ? Object.keys(v) : typeof v === 'string' || typeof v === 'number' ? [String(v)] : [];
+        const ok = out.filter((x) => x && x !== '*');
+        return ok.length ? ok : ['1'];
+    } catch (e) { return ['1']; }
+}
+
+module.exports = { watch, proxy, call, set, on, onAvailable, loadConfig, instances, hasNative: () => !!someip };

@@ -88,9 +88,14 @@ const LIVE = [
     // 0.50.6: the cruise control / ACC (its set speed and the distance, as the cluster shows them; listed only until now)
     { iface: 'de.bmw.dass.driverassistanceapplications.StatusDisplayXADAndSpeed', names: ['statusDisplaySpeed', 'statusDisplayXAD'] },
     { iface: 'de.bmw.dass.StatusDriverAssistanceFunctions', names: ['statusForesight'] },
+    // 0.88.4, from the 0.88.3 hunt on a G20: the cluster's assisted-driving view's input (an event) and the settings
+    { iface: 'de.bmw.dass.AssistedDrivingViewFunctionInput', names: ['assistedDrivingViewFunctionInputIbVip'] },
+    { iface: 'de.bmw.dass.settingsdriverassistancefunctions.SettingsDriverAssistanceFunctions', names: ['displayStatusUrbanCruiseControl', 'settingDCC', 'settingUrbanCruiseControlMode'] },
 ];
 // where the cruise control's state and set speed should be (their names didn't say so): every field listed
-const SHOW_ALL = ['de.bmw.dass.driverassistanceapplications.StatusDisplayXADAndSpeed', 'de.bmw.dass.StatusDriverAssistanceFunctions'];
+// (0.88.4: the assisted-driving view's input and road output, whose members the page cut short)
+const SHOW_ALL = ['de.bmw.dass.AssistedDrivingViewFunctionInput', 'de.bmw.dass.pad.communication.RoadOutputAssistedDrivingView',
+    'de.bmw.dass.driverassistanceapplications.StatusDisplayXADAndSpeed'];
 const HISTORY = 6;
 
 /** An interface's instance ids in the catalog entry (instance / instances / instanceIds: a string, list or map) */
@@ -133,7 +138,7 @@ function pairs(v, max) {
 function live(signals, db, log, onUpdate) {
     const items = [], subs = [];
     let stopped = false, logged = 0;
-    LIVE.forEach((s) => s.names.forEach((name) => items.push({ iface: s.iface, name, inst: null, res: null, error: null, n: 0, at: 0, value: undefined, seen: [] })));
+    LIVE.forEach((s) => s.names.forEach((name) => items.push({ iface: s.iface, name, inst: null, res: null, error: null, tries: [], n: 0, at: 0, value: undefined, seen: [] })));
     const got = (it, v) => {
         if (stopped) return;
         it.value = v; it.n++; it.at = Date.now();
@@ -147,17 +152,19 @@ function live(signals, db, log, onUpdate) {
     };
     (async () => {
         for (const s of LIVE) {
-            const mine = items.filter((it) => it.iface === s.iface), found = instancesOf(entryOf(db, s.iface));
-            const insts = found.length ? found.slice(0, 3) : ['1', '2', '3', '4'];
+            // (0.88.4) only the instances our own config lists (the catalog lists none; 0.88.3 tried 1-4 and showed the
+            // last one's refusal over the first one's result): each one's result kept, for the page
+            const mine = items.filter((it) => it.iface === s.iface);
+            const insts = typeof signals.instances === 'function' ? signals.instances(s.iface) : ['1'];
             for (const inst of insts) {
                 if (stopped) return;
                 const handlers = {};
                 mine.forEach((it) => { handlers[it.name] = (v) => got(it, v); });
                 let res;
                 try { res = await signals.watch(s.iface, inst, handlers, log); } catch (e) { res = { error: String(e && e.message || e) }; }
-                mine.forEach((it) => { it.inst = inst; it.res = res; it.error = res && res.error; it.guess = !found.length; it.keys = Object.keys(entryOf(db, s.iface) || {}); });
-                if (log) log.info('probe live: ' + s.iface + ' instance ' + inst + (found.length ? '' : ' (none in the catalog)') + ': ' + (res && res.error ? res.error : 'subscribed'));
-                if (res && !res.error) { subs.push(res); if (found.length) break; mine.forEach((it) => { it.inst = insts.slice(0, insts.indexOf(inst) + 1).join('/'); }); }
+                mine.forEach((it) => { it.tries.push({ inst, res, error: res && res.error }); it.res = res; it.error = it.tries.every((t) => t.error) ? res && res.error : null; it.inst = insts.join('/'); it.keys = Object.keys(entryOf(db, s.iface) || {}); });
+                if (log) log.info('probe live: ' + s.iface + ' instance ' + inst + ': ' + (res && res.error ? res.error : 'subscribed'));
+                if (res && !res.error) subs.push(res);
             }
             onUpdate();
         }
@@ -194,13 +201,13 @@ function liveLines(L, db) {
     const chunk = (text, n) => { const out = []; let line = ''; text.split('  ').forEach((p) => { if (line && line.length + p.length + 2 > n) { out.push(line); line = ''; } line += (line ? '  ' : '') + p; }); if (line) out.push(line); return out; };
     const out = ['Live while this is on: cruise off, ready, set, faster, slower, cancel, resume; then look'];
     L.items.forEach((it) => {
-        const state = it.n ? it.n + ' values, ' + ago(it.at) : it.error ? 'error' : it.res ? (it.res.available ? 'connected' : 'waiting') : 'starting';
+        const ok = (it.tries || []).filter((t) => !t.error);
+        const state = it.n ? it.n + ' values, ' + ago(it.at) : it.error ? 'error' : ok.length ? (ok.some((t) => t.res && t.res.available) ? 'connected, no value yet' : 'subscribed, car not answering') : 'starting';
         const short = it.iface.split('.').pop();
         out.push(state + ' · ' + short + (it.name !== short ? '.' + it.name : ''));
-        if (it.error) out.push('    ' + it.error);
-        // no instance in the catalog: '1' was a guess; what the entry has, for the next try
-        if (it.guess && !it.n && it === L.items.find((x) => x.iface === it.iface)) out.push('    no instance listed, tried ' + it.inst + ' · it has: ' + (it.keys || []).join(', '));
-        else if (it.error) out.push('    instance ' + it.inst);
+        // (0.88.4) each instance tried and how it went, once per interface
+        if (it === L.items.find((x) => x.iface === it.iface) && (it.tries || []).length)
+            out.push('    ' + it.tries.map((t) => 'instance ' + t.inst + ': ' + (t.error ? t.error.slice(0, 60) : t.res && t.res.available ? 'connected' : 'subscribed')).join('; '));
         if (it.n) chunk(it.seen[it.seen.length - 1].text, 70).slice(0, 10).forEach((l) => out.push('    ' + l));
         // each earlier change: the fields it changed, old -> new (0.50.6; the whole value before, cut at 90)
         const kv = (q) => { const m = {}; (q || []).forEach((x) => { const i = x.indexOf('='); m[i > 0 ? x.slice(0, i) : x] = i > 0 ? x.slice(i + 1) : ''; }); return m; };
@@ -250,22 +257,21 @@ function ownInstances(iface) {
 
 function hunt(db) {
     const ifs = (db && db.interfaces) || {}, ids = Array.isArray(ifs) ? ifs.map((x, i) => (x && (x.id || x.name)) || String(i)) : Object.keys(ifs);
-    const offered = [], found = [], notOffered = [];
+    const found = [];
     ids.forEach((id) => {
         const e = entryOf(db, id), inst = instancesOf(e);
-        if (inst.length) offered.push(id);
         const hits = membersOf(e).filter(cruiseName);
         if (!hits.length && !cruiseName(id.split('.').pop())) return;
-        (inst.length ? found : notOffered).push({ id, inst, hits });
+        // (0.88.4) the catalog lists no instance for any interface, not even the speed limit's, which works: all count
+        found.push({ id, inst, hits });
     });
     const short = (id) => id.split('.').pop();
     const we = entryOf(db, WORKS);
-    const out = ['Cruise control, step 1: what this car offers apps (photo this page)',
-        ids.length + ' interfaces, ' + offered.length + ' with an instance; ' + found.length + ' of those have cruise names:'];
-    found.slice(0, 5).forEach((f) => out.push('  ' + short(f.id) + ' (' + f.inst.slice(0, 3).join('/') + '): ' + (f.hits.join(', ') || 'its name').slice(0, 110)));
+    const out = ['Cruise control: what this car offers apps (photo this page)',
+        ids.length + ' interfaces; ' + found.length + ' have cruise names:'];
+    found.slice(0, 5).forEach((f) => out.push('  ' + short(f.id) + ': ' + (f.hits.join(', ') || 'its name').slice(0, 110)));
     if (found.length > 5) out.push('  and ' + (found.length - 5) + ' more: ' + found.slice(5).map((f) => short(f.id)).join(', ').slice(0, 120));
     if (!found.length) out.push('  none');
-    out.push('Cruise names, no instance (' + notOffered.length + '): ' + notOffered.map((f) => short(f.id)).join(', ').slice(0, 150));
     out.push('Works, for comparison: ' + short(WORKS) + ' catalog keys ' + Object.keys(we || {}).join(', ').slice(0, 80) + '; instances ' + (instancesOf(we).join('/') || 'none listed'));
     out.push('Our configs: ' + short(WORKS) + ' ' + ownInstances(WORKS) + '; ' + LIVE.map((x) => short(x.iface) + ' ' + ownInstances(x.iface)).join('; '));
     return out;
