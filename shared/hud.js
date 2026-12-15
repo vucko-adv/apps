@@ -2988,7 +2988,7 @@ class HudApp {
         }
         return Object.assign({}, layout, { widgets });
     }
-    _resolve(template) { return String(template).replace(/\{\{([a-zA-Z0-9:]+)\}\}/g, (_, t) => this._token(t)); }
+    _resolve(template) { return String(template).replace(/\{\{([a-zA-Z0-9: ]+)\}\}/g, (_, t) => this._token(t)); }
 
     /* ---------------- layers ---------------- */
 
