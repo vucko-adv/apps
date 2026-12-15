@@ -2,6 +2,10 @@
 
 Newest first. Dates are when the build was pushed.
 
+## Dec 16 2026
+
+- **Zeiger 0.90.2:** **Apex: speed limit under the tray line's left arm (a slanted red bar and the figures, shown only when a sign is read) and the outside temperature under the right arm, its mirror; the water and fuel bars as 20 slanted segments like the rev band (warning zones dark red, a notch at 90 °C, no ticks, no grey track)** (the Apex chat). New font apex_limit, limit pictures; apex.json, apex_diesel.json, every Apex picture and preview. Bench: 57 layers, 827 KB writes, 2.8 MiB. Runtime, for Apex (shared/hud.js): {{ambientIce}} (the outside temperature at or under ICE_C = 3 °C, BMW's ice warning, else empty) and {{ambientMild}} (over it, else empty; -- without a reading), in the units setting, for a theme that shows a cold road in another colour.
+
 ## Dec 15 2026
 
 - **Zeiger 0.90.1:** **Apex: the rev band is the glass tube again, its front fading to white into the theme's colour; the drive mode under the speed (SPORT, COMFORT, ECO PRO in the theme's colour)** (the Apex chat): four text widgets on connection 2 ({{is:mode:...}}: SPORT white on a red glow, COMFORT grey, ECO PRO in the theme's colour), new fonts apex_mode and apex_mode_glow; apex.json, apex_diesel.json, every Apex picture and preview. shared/hud.js _resolve takes a space in a token ({{is:mode:ECO PRO}}, {{is:mode:SPORT PLUS}}; before, such a token stayed as text). Bench: SPORT, SPORT PLUS, ECO PRO shown under the speed, no errors.

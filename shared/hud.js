@@ -505,6 +505,7 @@ const LEAD_STALE_MS = 2500, LEAD_REL_MS = [250, 2200], LEAD_REL_KEEP = 0.6, LEAD
 // "bcCycle" setting to its next choice (Corsa: its right ring), with the setting "bcButton" on
 const BC_PRESS_MS = [20, 1100], BC_TURN_MS = 320, BC_GAP_MS = 600, BC_HOLD_MS = 5000;
 const BC_QUEUE_MS = 8000;   // (0.89) a BC press made while the layout was being made waits this long at most
+const ICE_C = 3;                 // (0.90.2) outside temperature at or under this (°C): {{ambientIce}}, as BMW's ice warning
 // (0.83.0, the user) a long press, 1.1 to 5 s, resets the average the page shows (VFD's BC window: the average speed,
 // the average fuel use); past BC_HOLD_MS the lever is taken as left there
 const BC_LONG_MS = [1100, BC_HOLD_MS];
@@ -2744,6 +2745,13 @@ class HudApp {
             case 'hvSoc': { const v = this._raw('hvSoc'); return isNum(v) ? String(Math.round(v)) : '--'; }
             case 'fuelPct': { const v = this._raw('fuel'); return isNum(v) ? String(Math.round(v * 100)) : '--'; }
             case 'ambientN': { const v = this._raw('ambient'); return isNum(v) ? String(Math.round(us ? v * 9 / 5 + 32 : v)) : '--'; }
+            // (0.90.2) the outside temperature split at ICE_C (3 °C, the car's own ice warning): {{ambientIce}} its value at or
+            // under it, else empty; {{ambientMild}} over it, else empty (Apex: blue with a snowflake when it may freeze)
+            case 'ambientIce': case 'ambientMild': {
+                const v = this._raw('ambient');
+                if (!isNum(v)) return tok === 'ambientMild' ? '--' : '';
+                return (v <= ICE_C) === (tok === 'ambientIce') ? String(Math.round(us ? v * 9 / 5 + 32 : v)) : '';
+            }
             case 'torque': { const v = this._raw('torque'); return fix(isNum(v) ? (us ? v * 0.737562 : v) : v, 0); }
             case 'torquePct': case 'powerPct': { const v = this._raw(tok); return isNum(v) ? String(Math.min(100, Math.round(v))) : '--'; }
             case 'boostHi': return us ? '20' : '1.4';
