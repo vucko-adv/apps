@@ -63,7 +63,7 @@ const GROUPS = [
         ['shiftFlash', 'Shift flash', 'Apex: the rev band flashes toward the shift point'],
         ['coldGuard', 'Cold-engine rev guard', 'both zones lower while the oil is cold'],
     ] },
-    { name: 'Units and time', about: 'km/h and °C are drawn into the themes: keep the units metric.', rows: [
+    { name: 'Units and time', about: 'US units: the themes show mph, mi and °F where they can; some dials still have km/h drawn on.', rows: [
         ['units', 'Units', 'speed, temperatures, pressure'],
         ['clock', 'Clock', '12 or 24 hours'],
         ['timeZone', 'Time zone', 'the head unit\'s clock runs on UTC'],

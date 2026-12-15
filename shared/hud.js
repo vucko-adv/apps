@@ -2952,6 +2952,42 @@ class HudApp {
         return '';
     }
 
+    /**
+     * (0.90.0) The layout with US unit words in its texts: a theme's own words outside {{tokens}} (KM/H, km/h, KM, km,
+     * °C) become MPH, mph, MI, mi, °F; the values already follow the units setting (_token). l/100 km stays (the
+     * consumption is l/100 km in any units). A text whose font lacks a letter keeps its words (logged once per build).
+     */
+    _unitLayout(layout) {
+        const swap = (str) => str
+            .replace(/KM\/H/g, 'MPH').replace(/[Kk]m\/h/g, 'mph').replace(/°C/g, '°F')
+            .replace(/(100 ?)?\b(KM|km|Km)\b/g, (m0, per, u) => (per ? m0 : u === 'KM' ? 'MI' : 'mi'));
+        // a font without the letters: the unit word left out (a temperature keeps its °), never a metric word by a US value
+        const bare = (str) => str
+            .replace(/\s*(KM\/H|[Kk]m\/h)/g, '').replace(/°C/g, '°')
+            .replace(/(100 ?)?\s*\b(KM|km|Km)\b/g, (m0, per) => (per ? m0 : ''));
+        const lit = (t, f) => String(t).split(/(\{\{[^}]*\}\})/).map((part, i) => (i % 2 ? part : f(part))).join('');
+        const fits = (text, glyphs) => !!glyphs && !text.replace(/\{\{[^}]*\}\}/g, '').split('').some((ch) => !glyphs[ch]);
+        const bared = [], kept = [];
+        let n = 0;
+        const widgets = layout.widgets.map((w) => {
+            if ((w.type !== 'text' && w.type !== 'atext') || typeof w.text !== 'string') return w;
+            const text = lit(w.text, swap);
+            if (text === w.text) return w;
+            let font = null;
+            try { font = w.font ? textRaster.loadFont(w.font) : null; } catch (e) { font = null; }
+            const glyphs = font && font.metrics && font.metrics.glyphs;
+            if (fits(text, glyphs)) { n++; return Object.assign({}, w, { text }); }
+            const short = lit(w.text, bare).trim();
+            if (fits(short, glyphs)) { bared.push(w.id || w.text); return Object.assign({}, w, { text: short }); }
+            kept.push(w.id || w.text);
+            return w;
+        });
+        if (n || bared.length || kept.length) {
+            this.log.info('US units: ' + n + ' text(s) changed' + (bared.length ? ', unit left out (font without the letters): ' + bared.join(', ') : '') +
+                (kept.length ? ', kept: ' + kept.join(', ') : ''));
+        }
+        return Object.assign({}, layout, { widgets });
+    }
     _resolve(template) { return String(template).replace(/\{\{([a-zA-Z0-9:]+)\}\}/g, (_, t) => this._token(t)); }
 
     /* ---------------- layers ---------------- */
@@ -3569,6 +3605,8 @@ class HudApp {
         // BMW's gear letter left open (0.39.0): every widget over it cut in pieces round it
         this.openWins = this.target !== 'panel' ? [] : [this.setting('gearLetter') !== false ? GEAR_LETTER : null].filter(Boolean);
         this.openWins.forEach((g) => { layout = this._gearCut(layout, g); });
+        // (0.90.0) US units: the unit words a theme wrote into its texts (KM/H, km, °C) as mph, mi, °F where its font has the letters
+        if (this.setting('units') === 'us') layout = this._unitLayout(layout);
         this.assetFor = new Map();       // a compressed picture's asset, shared by its pieces: connection:picture -> ref
         this.patchFor = new Map();       // ... and its patch assets (0.52.0): connection:picture -> { idx, atl }
         const shown = layout.widgets.filter((w) => !(w.toggle && !this._toggleOn(w.toggle, true)) && !(w.themes && w.themes.indexOf(this.themeName) < 0));
