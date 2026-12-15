@@ -87,6 +87,10 @@ const LIVE = [
     // 0.88.5, the control, first on the page: the speed limit's event, which the themes show, read the same way. Connected here while the
     // others say "car not answering": the car does not give apps those (0.88.4 on a G20, Dec 14 2026: none answered)
     { iface: 'de.bmw.dass.TrafficSignRecognition', names: ['TrafficSignRecognition'], control: true },
+    // 0.88.6: where BMW's HUD and cluster take the assistance from (two cluster-theme authors read the cruise control here);
+    // only its cruise part shown (the struct carries the speed too, which changes all the time)
+    { iface: 'de.bmw.infotainment.displaydata.DisplayDataServer2', names: ['functionalLibraryData'], only: /ldm|setspeed|cruise/i },
+    { iface: 'de.bmw.infotainment.displaydataserver.DisplayDataServer', names: ['functionalLibraryData'], only: /ldm|cruise|bars|symbolacc/i },
     { iface: 'de.bmw.dass.HMIControlAD', names: ['controlSpeedLock'] },
     // 0.50.6: the cruise control / ACC (its set speed and the distance, as the cluster shows them; listed only until now)
     { iface: 'de.bmw.dass.driverassistanceapplications.StatusDisplayXADAndSpeed', names: ['statusDisplaySpeed', 'statusDisplayXAD'] },
@@ -141,11 +145,11 @@ function pairs(v, max) {
 function live(signals, db, log, onUpdate) {
     const items = [], subs = [];
     let stopped = false, logged = 0;
-    LIVE.forEach((s) => s.names.forEach((name) => items.push({ iface: s.iface, name, control: !!s.control, inst: null, res: null, error: null, tries: [], n: 0, at: 0, value: undefined, seen: [] })));
+    LIVE.forEach((s) => s.names.forEach((name) => items.push({ iface: s.iface, name, control: !!s.control, only: s.only || null, inst: null, res: null, error: null, tries: [], n: 0, at: 0, value: undefined, seen: [] })));
     const got = (it, v) => {
         if (stopped) return;
         it.value = v; it.n++; it.at = Date.now();
-        const p = pairs(v, 60), text = p.join('  ');
+        const p = it.only ? pairs(v, 2000).filter((x) => it.only.test(x)).slice(0, 60) : pairs(v, 60), text = p.join('  ');
         if (!it.seen.length || it.seen[it.seen.length - 1].text !== text) {
             it.seen.push({ at: it.at, text, p });
             if (it.seen.length > HISTORY) it.seen.shift();

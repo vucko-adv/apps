@@ -425,11 +425,13 @@ const NO_PASS_END_MS = 5000;
 // (0.88.4) more sources, from the Lab's hunt on a G20 (Dec 14 2026): the cluster's assisted-driving view's input (an
 // event), the driver-assistance settings (the urban cruise control's state, DCC) and HMIControlAD's speed lock. Each is
 // read on the instances our own config lists (the car's catalog lists none; 0.88.3 tried 1-4, and 2 and 4 are refused)
+// (0.88.6) none of those answered on a G20 (0.88.4/0.88.5): they stay in the Lab only. The themes read what BMW's own HUD
+// and cluster draw the assistance from, DisplayDataServer's functionalLibraryData (two authors of cluster themes read the
+// cruise control there, one on an F98 X4 M): DisplayDataServer2's ldmSetSpeed first, the older DisplayDataServer's ldm
+// fields where the car has no 2. Both on the instances our config lists
 const CRUISE_SOURCES = [
-    { iface: 'de.bmw.dass.driverassistanceapplications.StatusDisplayXADAndSpeed', names: ['statusDisplayXAD', 'statusDisplaySpeed'] },
-    { iface: 'de.bmw.dass.AssistedDrivingViewFunctionInput', names: ['assistedDrivingViewFunctionInputIbVip'] },
-    { iface: 'de.bmw.dass.settingsdriverassistancefunctions.SettingsDriverAssistanceFunctions', names: ['displayStatusUrbanCruiseControl', 'settingDCC', 'settingUrbanCruiseControlMode'] },
-    { iface: 'de.bmw.dass.HMIControlAD', names: ['controlSpeedLock'] },
+    { iface: 'de.bmw.infotainment.displaydata.DisplayDataServer2', names: ['functionalLibraryData'], key: 'dds2' },
+    { iface: 'de.bmw.infotainment.displaydataserver.DisplayDataServer', names: ['functionalLibraryData'], key: 'dds' },
 ];
 const CLOCK_RAW = { clockH: true, clockM: true, clockS: true };   // _raw()'s clock measures (Concours's clock)
 const CRUISE_RAW = { accOn: true, accRdy: true, accBars: true, ccOn: true, ccRdy: true };   // _raw()'s cruise names
@@ -2364,7 +2366,7 @@ class HudApp {
             const short = s.iface.split('.').pop(), insts = typeof sig.instances === 'function' ? sig.instances(s.iface) : ['1'];
             insts.forEach((inst) => {
                 const h = {};
-                s.names.forEach((f) => { h[f] = (v) => this._guard('cruise', () => this._cruiseIn(short + '.' + f + '@' + inst, v)); });
+                s.names.forEach((f) => { h[f] = (v) => this._guard('cruise', () => this._cruiseIn(s.key, v)); });
                 Promise.resolve(sig.watch(s.iface, inst, h, this.log))
                     .then((res) => this.log.info('cruise: ' + short + ' instance ' + inst + ': ' + (res && res.error ? res.error : 'subscribed')))
                     .catch((e) => this.log.info('cruise: ' + short + ' instance ' + inst + ': ' + e));
@@ -2373,47 +2375,65 @@ class HudApp {
     }
 
     /**
-     * A cruise field's value: every number in it by its path, and from their names (not known yet for a G20: the first
-     * car test tells) the set speed (a "set / target / desired .. speed" 20-300, the XAD field's first), the distance
-     * (a "dist / gap / level / step" 1-6, the ACC's; none: a plain cruise control) and whether it holds the speed
-     * (an "activ / engag / regul / control" at 1). Every change logged with all the numbers, to learn the names.
+     * (0.88.6) DisplayDataServer's functionalLibraryData (key: dds2 / dds). Only its cruise part is read; the enums may
+     * come as names or numbers. DisplayDataServer2: ldmSetSpeed.ldmSetSpeedColour (1 / ACTIVE_GREEN holding,
+     * 2 / INACTIVE_GREY ready, 0 off) and ldmSetSpeedValue (1-399). DisplayDataServer: ldmSymColor (1 active, 2 overridden
+     * by the throttle, 4 critical: holding; 3 standby, 5 brake only: ready; 0 off), cruiseCtrlSpeedHUD (65535: none),
+     * ldmSym (the symbol: ACC / DCC / ..), activeCruiseControl.symbolACC and .bars (the ACC and its distance).
      */
-    _cruiseIn(src, v) {
-        if (!this.cruiseRaw) this.cruiseRaw = {};
-        this.cruiseRaw[src] = v;
-        this.cruiseAt = Date.now();
-        const flat = {};
-        const walk = (x, k) => {
-            if (x === null || x === undefined) return;
-            if (typeof x === 'number' || typeof x === 'boolean') { flat[k] = +x; return; }
-            if (typeof x === 'object' && !Buffer.isBuffer(x)) Object.keys(x).forEach((kk) => walk(x[kk], k ? k + '.' + kk : kk));
+    _cruiseIn(key, v) {
+        if (!v || typeof v !== 'object') return;
+        const get = (o, name) => {   // a member by name at any depth, case ignored (the struct's nesting is not known)
+            if (!o || typeof o !== 'object' || Buffer.isBuffer(o)) return undefined;
+            const want = name.toLowerCase();
+            for (const k of Object.keys(o)) if (k.toLowerCase() === want) return o[k];
+            for (const k of Object.keys(o)) { const r = get(o[k], name); if (r !== undefined) return r; }
+            return undefined;
         };
-        Object.keys(this.cruiseRaw).sort().forEach((k) => walk(this.cruiseRaw[k], k));
-        const keys = Object.keys(flat), find = (re, ok, pref) => {
-            const ks = keys.filter((k) => re.test(k) && ok(flat[k]));
-            return ks.find((k) => pref && pref.test(k)) || ks[0];
+        const en = (x, names) => {   // an enum: its number, or its name's index in names (by the name's end)
+            if (typeof x === 'number') return x;
+            if (typeof x === 'boolean') return +x;
+            if (typeof x !== 'string') return null;
+            if (/^\d+$/.test(x)) return +x;
+            const u = x.toUpperCase(), i = names.findIndex((n) => n && (u === n || u.endsWith('_' + n) || u.endsWith(n)));
+            return i >= 0 ? i : null;
         };
-        const setK = find(/(set|target|desired|wish|soll).*speed|speed.*(set|target|desired|wish|soll)/i, (n) => n >= 20 && n <= 300)
-            // (0.88.4) any speed only from the cluster's own display fields: the other sources may carry the car's speed
-            || find(/statusDisplay.*(speed|velocity)/i, (n) => n >= 20 && n <= 300, /XAD/);
-        const distK = find(/dist|gap|interval|level|step|abstand/i, (n) => n >= 1 && n <= 6);
-        const actK = find(/activ|engag|regul|control/i, (n) => n === 1 || n === 0);
-        const c = { set: setK ? Math.round(flat[setK]) : null, dist: distK ? Math.max(1, Math.min(4, Math.round(flat[distK]))) : null,
-            active: actK ? flat[actK] === 1 : null };
-        c.on = isNum(c.set);
-        this.cruise = c;
-        const text = keys.map((k) => k + '=' + flat[k]).join(' ');
-        if (text !== this.cruiseText) {
-            this.cruiseText = text;
-            if ((this.cruiseLogs = (this.cruiseLogs || 0) + 1) <= 400) this.log.info('cruise raw: ' + text.slice(0, 900) + ' -> set ' + c.set + ' (' + setK + '), distance ' + c.dist + ' (' + distK + '), active ' + c.active + ' (' + actK + ')');
+        const num = (x) => (typeof x === 'number' ? x : typeof x === 'string' && /^\d+(\.\d+)?$/.test(x) ? +x : null);
+        let c = null;
+        if (key === 'dds2') {
+            const col = en(get(v, 'ldmSetSpeedColour'), ['OFF', 'ACTIVE_GREEN', 'INACTIVE_GREY']), val = num(get(v, 'ldmSetSpeedValue'));
+            if (col === null && val === null) return;
+            c = { state: col === 1 ? 'on' : col === 2 ? 'rdy' : 'off', set: val !== null && val >= 1 && val <= 399 ? Math.round(val) : null };
+        } else {
+            const col = en(get(v, 'ldmSymColor'), ['LDM_OFF', 'LDM_ACTIVE', 'LDM_UEBERTRETEN', 'LDM_STANDBY', 'LDM_CRITICAL', 'LDM_BRAKE_ONLY']);
+            const val = num(get(v, 'cruiseCtrlSpeedHUD')), sym = get(v, 'ldmSym'), acc = get(v, 'activeCruiseControl');
+            if (col === null && val === null) return;
+            c = { state: col === 1 || col === 2 || col === 4 ? 'on' : col === 3 || col === 5 ? 'rdy' : 'off',
+                set: val !== null && val >= 1 && val < 1000 ? Math.round(val) : null };
+            const sa = acc && get(acc, 'symbolACC'), bars = acc && get(acc, 'bars');
+            const symAcc = typeof sa === 'string' && !/^\d+$/.test(sa) ? (/OFF$/i.test(sa) ? 0 : 1) : en(sa, ['LDM_CAR_OFF']);
+            const nb = typeof bars === 'string' ? (/(\d)\D*$/.exec(bars) || [])[1] : bars;
+            c.acc = (symAcc !== null && symAcc !== 0) || (typeof sym === 'string' && /ACC|DCC/i.test(sym));
+            if (isNum(+nb) && +nb >= 1 && +nb <= 6) c.dist = Math.min(4, Math.round(+nb));
+            c.sym = sym;
+        }
+        if (!this.cruiseSrc) this.cruiseSrc = {};
+        this.cruiseSrc[key] = { c, at: Date.now() };
+        const text = key + ' ' + c.state + ' set ' + c.set + (key === 'dds' ? ' sym ' + c.sym + ' acc ' + c.acc + ' bars ' + c.dist : '');
+        if (text !== (this.cruiseText || {})[key]) {
+            (this.cruiseText = this.cruiseText || {})[key] = text;
+            if ((this.cruiseLogs = (this.cruiseLogs || 0) + 1) <= 400) this.log.info('cruise: ' + text);
         }
     }
 
     /** The cruise control now: { on, active, set, dist (null: no ACC) } or null; ACC on at 130, distance 3 in demo. */
     _cruiseNow() {
-        const c = this.cruise && this.cruiseAt && Date.now() - this.cruiseAt < 10000 ? this.cruise : null;
-        if (c && c.on) return { on: true, active: c.active !== false, set: c.set, dist: c.dist };
-        if (!c && this.car.data().demo) return { on: true, active: true, set: 130, dist: 3 };
+        // DisplayDataServer2 while it answers (10 s), else the older one; on: a set speed and not off
+        const src = this.cruiseSrc || {}, fresh = (k) => src[k] && Date.now() - src[k].at < 10000 ? src[k].c : null;
+        const c = fresh('dds2') || fresh('dds'), old = fresh('dds');
+        if (c && c.state !== 'off' && isNum(c.set))
+            return { on: true, active: c.state === 'on', set: c.set, acc: !!(old && old.acc), dist: old && isNum(old.dist) ? old.dist : null };
+        if (!c && this.car.data().demo) return { on: true, active: true, set: 130, acc: true, dist: 3 };
         return null;
     }
 
@@ -2454,10 +2474,10 @@ class HudApp {
         // the cruise control (0.50.6): ACC holding / ready (1 + the distance bars lit), a plain cruise control holding /
         // ready (1), ACC's unlit bars (1 while ACC shows)
         if (CRUISE_RAW[name] === true) {
-            const c = this._cruiseNow(), acc = !!(c && isNum(c.dist));
+            const c = this._cruiseNow(), acc = !!(c && (c.acc || isNum(c.dist)));
             if (!c) return 0;
-            if (name === 'accOn') return acc && c.active ? 1 + c.dist : 0;
-            if (name === 'accRdy') return acc && !c.active ? 1 + c.dist : 0;
+            if (name === 'accOn') return acc && c.active ? 1 + (c.dist || 0) : 0;
+            if (name === 'accRdy') return acc && !c.active ? 1 + (c.dist || 0) : 0;
             if (name === 'accBars') return acc ? 1 : 0;
             if (name === 'ccOn') return !acc && c.active ? 1 : 0;
             return !acc && !c.active ? 1 : 0;
@@ -2741,7 +2761,7 @@ class HudApp {
             case 'cruiseOn': case 'cruiseRdy': case 'cruiseLabelOn': case 'cruiseLabelRdy': {
                 const c = this._cruiseNow(), on = /On$/.test(tok);
                 if (!c || c.active !== on) return '';
-                if (/^cruiseLabel/.test(tok)) return (isNum(c.dist) ? 'ACC' : 'CRUISE') + (on ? '' : '  READY');
+                if (/^cruiseLabel/.test(tok)) return (c.acc || isNum(c.dist) ? 'ACC' : 'CRUISE') + (on ? '' : '  READY');
                 return String(c.set);
             }
             case 'mode': case 'modeShort': {

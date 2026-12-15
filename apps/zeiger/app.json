@@ -2,8 +2,8 @@
   "id": "zeiger",
   "title": "Zeiger",
   "description": "Zeiger is in beta: custom themes for the BMW instrument cluster, from 80s LCD dashes to photo themes. A hobby project by an enthusiast, made to make every drive a little nicer and to give back to the community that keeps custom iDrive apps going. Not made by or connected with BMW. Improved all the time.",
-  "whatsNew": "Lab, Look for cruise control: a control line first, the speed limit read the same way as the cruise control sources. If it says connected while the cruise control sources say the car is not answering, the car does not give apps the cruise control. Apex keeps its cruise control mark for now.",
-  "version": "0.88.5",
+  "whatsNew": "Cruise control on Apex, read from a new source: the data BMW's own head-up display and cluster draw it from. Apex shows ACC or CRUISE with the set speed next to the gear, dimmed while it is only ready. Lab, Look for cruise control, shows the new source live too. A test: please photo Apex and the Lab page with the cruise control on.",
+  "version": "0.88.6",
   "vendor": "custom",
   "loggingId": "OAZG",
   "maxDiskUsage": 67108864,
@@ -61,14 +61,24 @@
       "_broadcasts": [
         "assistedDrivingViewFunctionInputIbVip"
       ],
-      "_optional": "the cruise control on the themes, a test (0.88.4: the assisted-driving view's input)"
+      "_optional": "the probe's live test of the cruise control (Lab, Look for cruise control)"
     },
     "de.bmw.dass.settingsdriverassistancefunctions.SettingsDriverAssistanceFunctions": {
       "_instances": "*",
       "displayStatusUrbanCruiseControl": "s",
       "settingDCC": "s",
       "settingUrbanCruiseControlMode": "s",
-      "_optional": "the cruise control on the themes, a test (0.88.4: the driver-assistance settings)"
+      "_optional": "the probe's live test of the cruise control (Lab, Look for cruise control)"
+    },
+    "de.bmw.infotainment.displaydata.DisplayDataServer2": {
+      "_instances": "*",
+      "functionalLibraryData": "rs",
+      "_optional": "the cruise control on the themes (0.88.6: its set speed and state, as BMW's HUD shows them)"
+    },
+    "de.bmw.infotainment.displaydataserver.DisplayDataServer": {
+      "_instances": "*",
+      "functionalLibraryData": "rs",
+      "_optional": "the cruise control on the themes where the car has no DisplayDataServer2 (0.88.6)"
     },
     "de.bmw.infotainment.vehicle.CDS": {
       "statusEngineSpeed2": "rs",
