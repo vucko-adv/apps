@@ -504,6 +504,7 @@ const LEAD_STALE_MS = 2500, LEAD_REL_MS = [250, 2200], LEAD_REL_KEEP = 0.6, LEAD
 // KombiIF statusKombiSelection (the cluster's BC page). Either, at most once per BC_GAP_MS, steps the layout's
 // "bcCycle" setting to its next choice (Corsa: its right ring), with the setting "bcButton" on
 const BC_PRESS_MS = [20, 1100], BC_TURN_MS = 320, BC_GAP_MS = 600, BC_HOLD_MS = 5000;
+const BC_QUEUE_MS = 8000;   // (0.89) a BC press made while the layout was being made waits this long at most
 // (0.83.0, the user) a long press, 1.1 to 5 s, resets the average the page shows (VFD's BC window: the average speed,
 // the average fuel use); past BC_HOLD_MS the lever is taken as left there
 const BC_LONG_MS = [1100, BC_HOLD_MS];
@@ -992,7 +993,8 @@ class HudApp {
         // (0.83.5) a live BC page counts only while it shows, and a "pages" bar not by its picture names (VFD asked the
         // engine unit for boost 4 times a second from 0.83.2 on, its BC window on any page)
         const now = shown.filter((w) => !(this.bcLive && this._bcClause(w, true) && !this._toggleOn(w.toggle)));
-        const j = JSON.stringify(now, (k, v) => (k === 'pages' || k === 'picture' ? undefined : v)) + ' ' + ids.join(' ');
+        // (0.89) a "pages" bar by the page it shows now (its own measure: Apex's left block)
+        const j = JSON.stringify(now.map((w) => (w.pages ? this._pageW(w) : w)), (k, v) => (k === 'pages' || k === 'picture' ? undefined : v)) + ' ' + ids.join(' ');
         this.needsBoost = /boost/.test(j);
         this.needsIntake = /intake/.test(j);
         this.needsHv = /hvSoc/.test(j);
@@ -1171,13 +1173,14 @@ class HudApp {
     }
 
     /** (0.83.0) A long BC press: the page the layout's "bcCycle" setting shows is reset, when it is an average of ours:
-     *  "avgSpeed" (this drive's average speed) or "consAvg" (the average fuel use, {{consTrip}}). */
+     *  "avgSpeed" (this drive's average speed) or "consAvg" (the average fuel use, {{consTrip}}); (0.89) Apex's left
+     *  block "consumption" (instant and average fuel use) resets the same average. */
     _bcLong(why) {
         const key = this.bcCycle, st = this.ctx.settings;
         if (!key || this.setting('bcButton') === false || !st.item(key)) { this.log.info('BC long press (' + why + ')'); return; }
         const page = st.get(key);
         if (page === 'avgSpeed') { this.tripKm = 0; this.tripMs = 0; }
-        else if (page === 'consAvg') { this.fuelL = 0; this.fuelKm = 0; this.fuelOwn = true; }
+        else if (page === 'consAvg' || page === 'consumption') { this.fuelL = 0; this.fuelKm = 0; this.fuelOwn = true; }
         else { this.log.info('BC long press (' + why + '): nothing to reset on ' + page); return; }
         this.log.info('BC long press (' + why + '): ' + page + ' reset');
     }
@@ -1198,10 +1201,29 @@ class HudApp {
         const now = Date.now();
         if (now - (this.bcAt || 0) < BC_GAP_MS) return;
         this.bcAt = now;
+        // (0.89, the Apex chat: a press while the layout was still being made sometimes stuck) while a layout is made (a
+        // rebuild due, the old one held, the curtain up) the press waits and is done once it shows (_bcQueueTick)
+        if (this._building()) {
+            this.bcQueued = { why, at: now };
+            this.log.info('BC button (' + why + '): the layout is being made, done once it shows');
+            return;
+        }
         const key = this.bcCycle, st = this.ctx.settings;
         if (!key || this.setting('bcButton') === false || !st.item(key) || typeof st.cycle !== 'function') { this.log.info('BC button (' + why + ')'); return; }
         st.cycle(key);
         this.log.info('BC button (' + why + '): ' + key + ' ' + st.get(key));
+    }
+
+    /** (0.89) A layout being made: a rebuild due, the old one held, or the curtain up. */
+    _building() { return !!(this.rebuildT || this.held || this.curtain); }
+
+    /** (0.89) A BC press that came while the layout was made: done once it shows (BC_QUEUE_MS at most, else let go). */
+    _bcQueueTick(now) {
+        const q = this.bcQueued;
+        if (!q || this._building()) { if (q && now - q.at > BC_QUEUE_MS) { this.bcQueued = null; this.log.info('BC button (' + q.why + '): let go, the layout took too long'); } return; }
+        this.bcQueued = null;
+        this.bcAt = 0;
+        this._bcPress(q.why + ', waited ' + (now - q.at) + ' ms');
     }
 
     /** (0.83.2) Whether toggle `t` (a widget's, with `w`: any of its clauses) is the layout's BC page ("<bcCycle>=..."). */
@@ -1213,12 +1235,30 @@ class HudApp {
     /** (0.83.2) A widget shown by the BC page, live (bcLive): one with a "<bcCycle>=<page>" toggle, or (0.83.3) a
      *  segments bar with "pages" { <page>: picture }, one place whose picture is the page's. */
     _bcWidget(x) {
-        return !!this.bcLive && (this._bcClause(x.w, true) || (x.w.type === 'segments' && !!x.w.pages));
+        return !!this.bcLive && (this._bcClause(x.w, true) || ((x.w.type === 'segments' || x.w.type === 'text') && !!x.w.pages));
     }
 
-    /** (0.83.3) A widget's picture now: with "pages", the BC page's (else its "picture"). */
+    /** (0.83.3) A widget's picture now: with "pages", the BC page's (else its "picture"). (0.89) A page may be an object
+     *  { picture, measure, steps, segs }: a bar of its own on that page (_pageW). */
     _pagePic(w) {
-        return w.pages && this.bcCycle ? (w.pages[this._look(this.bcCycle)] || w.picture) : w.picture;
+        const pg = w.pages && this.bcCycle ? w.pages[this._look(this.bcCycle)] : null;
+        return typeof pg === 'string' ? pg : pg && typeof pg === 'object' && pg.picture ? pg.picture : w.picture;
+    }
+
+    /** (0.89, the Apex chat) A "pages" bar as the BC page now has it: a page given as an object { picture, measure, steps,
+     *  segs } is merged over the widget, so the bar lights by that page's value (Apex's left block: boost, oil, water...);
+     *  a page given as a picture name keeps the widget as it is (the page's picture all lit, 0.83.3). A text widget's
+     *  pages are objects { text, color, ... } the same way, on one text layer (its font, place and size stay the widget's). */
+    _pageW(w) {
+        const pg = w && w.pages && this.bcCycle ? w.pages[this._look(this.bcCycle)] : null;
+        if (!pg || typeof pg !== 'object') return w;
+        // (a page never moves or resizes the widget, and a text layer keeps its font: its glyphs were sent with it)
+        return Object.assign({}, w, pg, { picture: pg.picture || w.picture, pages: w.pages, x: w.x, y: w.y, w: w.w, h: w.h }, w.type === 'text' ? { font: w.font } : {});
+    }
+    /** (0.89) Whether a "pages" bar's page now is a measured bar of its own (an object with "measure"). */
+    _pageMeasured(w) {
+        const pg = w && w.pages && this.bcCycle ? w.pages[this._look(this.bcCycle)] : null;
+        return !!(pg && typeof pg === 'object' && pg.measure);
     }
 
     /** (0.83.2) The BC page changed: its widgets painted, the other pages' cleared; nothing else made again. */
@@ -1229,10 +1269,18 @@ class HudApp {
             if (!x || !x.w || !this._bcWidget(x)) return;
             if (x.w.type === 'segments') this._guard('bc page', () => {
                 // (0.83.3) one place for every page: the new page's picture written into it
-                if (x.w.pages) { const p = pictures.rgbaOf(this._pagePic(x.w)); if (p && p.w === x.w.w && p.h === x.w.h) { x.pic = p; x.plainCache = null; } }
+                if (x.w.pages) {
+                    // (0.89) the page's own measure, steps and segments with its picture (_pageW), its value from nothing
+                    x.baseW = x.baseW || x.w; x.w = this._pageW(x.baseW); x.value = null; x.t = 0;
+                    const p = pictures.rgbaOf(this._pagePic(x.w)); if (p && p.w === x.w.w && p.h === x.w.h) { x.pic = p; x.plainCache = null; }
+                }
                 this._updateSegments(x, now, true);
             });
-            else { x.last = null; x.lastPaint = 0; this._guard('bc page', () => this._update(x, now, true)); }
+            else {
+                // (0.89, the Apex chat) a text with "pages": the page's own text and colour on the same layer (_pageW)
+                if (x.w.type === 'text' && (x.baseW || x.w).pages) { x.baseW = x.baseW || x.w; x.w = this._pageW(x.baseW); }
+                x.last = null; x.lastPaint = 0; this._guard('bc page', () => this._update(x, now, true));
+            }
         });
     }
 
@@ -3263,9 +3311,13 @@ class HudApp {
     /** What makes an own layer the same layer: a still picture (its pixels), a fill or a band flash (their uniforms are
      *  all sent again in _create); else null. */
     _ownKey(w, conn, cut, text) {
-        const at = [conn, w.class || 'content', w.z || 0, w.x, w.y, w.w, w.h, w.type, cut ? 1 : 0];
+        // (0.89, the Apex chat) "Leave BMW's bottom strip clear" changes only the layers that reach into the strip (y 662
+        // down, the whole width: STRIP_CUT); the rest are the same layer with it on or off and stay
+        const inStrip = !!cut && w.y + w.h > STRIP_TOP;
+        const at = [conn, w.class || 'content', w.z || 0, w.x, w.y, w.w, w.h, w.type, inStrip ? 1 : 0];
         // (0.75) a text layer by its font, alignment and colour (its string is set again)
-        if (text) return at.concat(['T', w.font, w.align || 'left', w.spacing || 0, rgba(color(this.theme, w.color || 'fg')).join(',')]).join('|');
+        // (0.89, the Apex chat: Sport / Regular loaded Apex again) its colour not in the key: _update sets it on a kept one
+        if (text) return at.concat(['T', w.font, w.align || 'left', w.spacing || 0]).join('|');
         // (0.75, the user: a Customise pick loaded the whole theme again) an effect layer (its uniforms are all sent again
         // in _create) and a needle (its picture the same) stay too
         if (KEEP_EFFECTS[w.type]) return at.join('|');
@@ -3285,6 +3337,8 @@ class HudApp {
             // layer and only its pixels are written again (shown in place, the old ones until then). A compressed one by its
             // name: cluster-render hides a layer while the asset it samples is not whole, so a new one is a new layer, the
             // old one held over it until it shows (its group's other compressed pictures keep their assets: assetAdopt)
+            // (0.89: writing a compressed one's asset again in place was tried; cluster-render takes an ETC2 asset's blocks
+            // once, "an etc2rgba asset is sent once", and the refusal sent every picture decoded from then on)
             return at.concat([etc ? 'E' + w.picture : 'I' + (p ? p.w + 'x' + p.h : w.picture), w.stretch ? 1 : 0, w.pixelShift || 0, w.crop ? w.crop.join(',') : '']).join('|');
         }
         return at.concat([w.picture || '', w.stretch ? 1 : 0, w.pixelShift || 0, w.crop ? w.crop.join(',') : '']).join('|');
@@ -3494,7 +3548,11 @@ class HudApp {
         // segments bar, they are all made, and a BC press only lights one page and clears the rest (_bcShow): no rebuild
         this.bcLive = !!this.bcCycle && layout.widgets.every((w) => !this._bcClause(w, true) || w.type === 'text' || w.type === 'segments');
         // (0.83.3) a "pages" bar's other pages' pictures stay decoded (the page changes without a rebuild)
-        this.pagePics = [].concat(...layout.widgets.filter((w) => w.type === 'segments' && w.pages).map((w) => Object.keys(w.pages).map((k) => w.pages[k])));
+        // (0.89, the Apex chat) a page given as an object by its picture's name (else keepOnly let it go, decoded again at a BC press)
+        this.pagePics = [].concat(...layout.widgets.filter((w) => w.type === 'segments' && w.pages).map((w) => Object.keys(w.pages).map((k) => {
+            const pg = w.pages[k];
+            return typeof pg === 'string' ? pg : pg && typeof pg === 'object' ? (pg.picture || w.picture) : null;
+        }))).filter(Boolean);
         this.theme = THEMES[this.themeName] || THEMES.classic;
         // "noNightDim": a layout whose face is a picture (picture widgets keep their colours) stays as drawn at
         // night too, so its readouts don't turn darker than the face around them
@@ -3546,6 +3604,7 @@ class HudApp {
         const segKept = {};
         this.keepOwn.forEach((o) => { if (o.seg) { segKept[o.ci + ':' + o.seg.tex] = true; segKept[o.ci + ':' + o.seg.tab] = true; } });
         old.assets = (old.assets || []).filter((a) => !segKept[a.ci + ':' + a.ref]);
+
         // the same theme again (a setting): a layer that goes without one in its place would show BMW's own cluster
         // through the gap until the new one comes. Held as another theme would be when both fit (0.45.0: Ember's font
         // moves every readout, and the background's pieces with them), else the curtain covers it
@@ -3792,13 +3851,21 @@ class HudApp {
             if (!over(w) || w.type === 'needle') { widgets.push(w); return; }
             if (w.type === 'fill' || w.type === 'picture' || w.type === 'glowbg') {
                 const p = w.type === 'picture' ? pictures.get(w.picture) : null;
-                const kx = p && w.stretch ? p.w / w.w : 1, ky = p && w.stretch ? p.h / w.h : 1;
+                // (0.89, the Apex chat: a stretched picture with a crop of its own threw "out of range index" in cropRGBA)
+                // a stretched one's scale is its crop's (else its picture's) px per widget px, and a piece stays inside it
+                const sw = w.crop ? w.crop[2] : p ? p.w : w.w, sh = w.crop ? w.crop[3] : p ? p.h : w.h;
+                const kx = p && w.stretch ? sw / w.w : 1, ky = p && w.stretch ? sh / w.h : 1;
                 const c0 = w.crop || [0, 0];
                 rectsOutside([w.x, w.y, w.w, w.h], g).forEach(([x, y, rw, rh], i) => {
                     const q = Object.assign({}, w, { id: w.id + '_g' + i, pieceOf: w.pieceOf || w.id, x, y, w: rw, h: rh });
                     if (w.type === 'picture') {
                         q.crop = [c0[0] + Math.round((x - w.x) * kx), c0[1] + Math.round((y - w.y) * ky), Math.max(1, Math.round(rw * kx)), Math.max(1, Math.round(rh * ky))];
                         if (p && !w.stretch) { q.crop[2] = rw; q.crop[3] = rh; }
+                        if (p) {   // rounding never past the crop's (or the picture's) right and bottom edge
+                            const r = c0[0] + sw, b = c0[1] + sh;
+                            q.crop[0] = Math.min(q.crop[0], r - 1); q.crop[1] = Math.min(q.crop[1], b - 1);
+                            q.crop[2] = Math.max(1, Math.min(q.crop[2], r - q.crop[0])); q.crop[3] = Math.max(1, Math.min(q.crop[3], b - q.crop[1]));
+                        }
                     }
                     widgets.push(q);
                 });
@@ -3983,6 +4050,8 @@ class HudApp {
             this.placed.push({ c, ref, x: w.x, y: w.y, w: w.w, h: w.h });
         }
         const x = { w, ref, c, ci: sheet ? sheet.ci : this._connOf(w), sheet: sheet || null, last: null, lastPaint: 0, px: null };
+        // (0.89, the Apex chat) a text with "pages" { <page>: { text, color, ... } }: one layer, the page's text in it
+        if (w.type === 'text' && w.pages) { x.baseW = w; x.w = this._pageW(w); }
         if (tfont) { x.tfont = tfont; x.tl = true; }
         this.widgets.set(w.id, x);
         // x.asset: the asset this widget made (dropped with it); a piece using another's has x.texRef only
@@ -4037,6 +4106,7 @@ class HudApp {
             } else if (w.type === 'segments') {
                 // starts with nothing lit; _update lights what the value says
                 x.pic = p; x.lit = 0; x.value = null; x.t = 0; x.zoneSt = null; x.zoneInfo = null; x.segCache = null; x.plainCache = null;
+                if (w.pages) { x.baseW = w; x.w = this._pageW(w); }      // (0.89) the page's own measure and steps
                 this._blit(x, null, Buffer.alloc(w.w * w.h * 4, 0));
             } else if (!keptOwn || swapped) {
                 const full = w.pixelShift ? shiftPixels(p.rgba, p.w, p.h, w.pixelShift) : p.rgba;
@@ -4362,6 +4432,7 @@ class HudApp {
         this._guard('intro', () => this._introTick(now));
         if (this.curtain) this._guard('curtain', () => this._curtainTick(now));
         if (this.held) this._guard('hold', () => this._holdTick(now));
+        if (this.bcQueued) this._guard('bc queue', () => this._bcQueueTick(now));
         // (no closure or label per widget and tick: Apex's 113 widgets at 20 Hz made thousands a second; a widget whose
         // connection to cluster-render is full waits for the next tick, as the needles do, instead of queueing behind it)
         this.widgets.forEach((x) => {
@@ -4739,8 +4810,9 @@ class HudApp {
         if (x.seg) { this._updateSegGpu(x, now, force); return; }
         const w = x.w, segs = w.segs, steps = w.steps, p = x.pic;
         if (!p || !Array.isArray(segs) || !Array.isArray(steps)) return;
-        // (0.83.2) a live BC page's picture: all lit on its page, else cleared (not lit by the self-test: the pages overlap)
-        const page = this._bcWidget(x);
+        // (0.83.2) a live BC page's picture: all lit on its page, else cleared (not lit by the self-test: the pages overlap);
+        // (0.89) a page of its own measure lights by its value as any bar
+        const page = this._bcWidget(x) && !this._pageMeasured(x.w);
         if (!page && w.zone && w.one !== true) { this._updateZone(x, now, force); return; }
         if (!page && w.above) { this._updateAbove(x, now, force); return; }
         let v;
