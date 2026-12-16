@@ -9,23 +9,27 @@ Hand-drawn gauges, speedometer and rev counter skins that replace the stock clus
 <a href="#install">Install</a> · <a href="#themes">Themes</a> · <a href="#which-cars">Which cars</a> · <a href="apps/zeiger/README.md">Settings and details</a> · <a href="CHANGELOG.md">Changelog</a>
 </p>
 
-## Horizon
-
-The newest theme, and the one Zeiger grows from now on. A big rev counter in the middle with long ticks and the M at its bottom, the speed big inside it; a black speedometer to 300 on the left with the gear, the drive mode and the camera's speed limit; on the right a ring with fuel and coolant pointers, the range, the clock and the outside temperature. The yellow and red zones start lower while the oil is cold and move up as it warms, and the rev counter's band turns yellow, orange and red toward the redline like shift lights, flashing past it. The rings' middles are a dark carbon weave, shaded like a shallow bowl. It loads in well under a second: its pictures go to the cluster compressed and the bordeaux background is drawn by the cluster itself. Customise picks the rev counter (white, black, or red with white numbers) and the background (black, mountains at night or a soft bordeaux glow from the sides).
-
-<p align="center"><img src="docs/images/zeiger-horizon-red.png" width="900" alt="Horizon with the red rev counter: white numbers and a white pointer"></p>
+Eight themes, each also in a diesel version (the rev scale to 6000, set by **Engine** in the settings), in metric or imperial units. Every theme has its own Customise picks: colours, photos and what the side readouts show.
 
 ## Themes
 
-**Vintage**: an LCD from 1985, with a dot-matrix rpm band, TURBO and ECON bars beside the speed, and oil, water and fuel bars. Two colours, a Customise pick: cream on dark green, or cyan on dark teal.
+**Horizon**: a big rev counter in the middle with long ticks and the M at its bottom, the speed big inside it; a black speedometer to 300 on the left with the gear, the drive mode and the camera's speed limit; on the right a ring with fuel and coolant pointers, the range, the clock and the outside temperature. The yellow and red zones start lower while the oil is cold and move up as it warms, and the rev counter's band turns yellow, orange and red toward the redline like shift lights, flashing past it. The rings' middles are a dark carbon weave, shaded like a shallow bowl. It loads in well under a second: its pictures go to the cluster compressed and the bordeaux background is drawn by the cluster itself. Customise picks the rev counter (white, black, or red with white numbers) and the background (black, mountains at night or a soft bordeaux glow from the sides).
+
+<p align="center"><img src="docs/images/zeiger-horizon-red.png" width="900" alt="Horizon with the red rev counter: white numbers and a white pointer"></p>
+
+**Corsa**: Horizon's sporty sibling. The M rev counter in the middle with a polished hub, the speedometer to 300 on the right with the speed and the camera's speed limit in it, and on the left oil and water bars over two small rings. Customise picks what the rings show (power, torque, average speed, fuel use, g-force, tyre pressures, boost or a clock), the rev counter's colour (white, black or red) and the background.
+
+<p align="center"><img src="docs/images/zeiger-corsa.png" width="900" alt="Corsa: oil and water bars and two small rings left, a red M rev counter in the middle, the speedometer right"></p>
+
+**Vintage**: an LCD from 1985, with a dot-matrix rpm band, TURBO and ECON bars beside the big segment speed, oil, water and fuel bars, and the range, average speed, clock and gear in windows along the bottom. Four colours, a Customise pick: green, cyan, ice or white.
 
 <p align="center"><img src="docs/images/zeiger-vintage-cyan.png" width="900" alt="Vintage in cyan"></p>
 
-**VFD**: a late-80s fluorescent display, mint phosphor on black with teal windows along the bottom.
+**VFD**: a late-80s fluorescent display: the speed in big segments, fuel and coolant bars, a long rev scale, and teal windows along the bottom with the gear, oil and outside temperature, the clock and a BC trip computer (range, fuel use, average speed, power, tyre pressures). ACC and cruise control show the set speed and the gap; the camera's speed limit sits above SPEED. Five colours: mint, ice, blue, white or green.
 
 <p align="center"><img src="docs/images/zeiger-vfd.png" width="900" alt="The VFD theme"></p>
 
-**Apex**: a racing cluster with a rev band, boost and braking bars. The band fills on a spring with a bright head at its front and flashes toward the shift point. Two styles, a Customise pick: Clean (white) or Sport (yellow, a red glow), or Auto, Sport in the car's SPORT mode and Clean otherwise.
+**Apex**: a racing cluster with a glass rev band, the speed big in the middle with the drive mode under it, the gear and ACC set speed beside it, and segmented water and fuel bars along the bottom. The band fills on a spring with a bright head at its front and flashes toward the shift point. The left panel is a Customise pick (boost and braking, oil and water, intake and boost, g-force, torque and power, tyre pressures or fuel use), and so is the middle (clock or M badge). The speed limit and the outside temperature sit under the tray; at 3 °C and below the temperature turns ice blue with a snowflake. Five colours and two styles: Clean, Sport (a red glow) or Auto, Sport in the car's SPORT mode and Clean otherwise.
 
 <p align="center"><img src="docs/images/zeiger-apex.png" width="900" alt="Apex, Clean"></p>
 
@@ -59,7 +63,7 @@ BMW models with the **iDrive 7 head unit (MGU)** and the **12.3" Live Cockpit Pr
 
 1. Install **cluster-render** first: Zeiger draws through it. It comes from the `robertnisipeanu/idrive-apps` Store source.
 2. In the Store, go to **Settings, Add source**, enter **`vucko-adv/apps`**, pick **Branch main**, and install **Zeiger**.
-3. Open Zeiger on the center screen and pick a theme. Set the units to metric: km/h and °C are drawn into the theme.
+3. Open Zeiger on the center screen and pick a theme. **Units** switches between metric and imperial: the themes show mph, miles and °F where they can, though some analogue dials still have km/h drawn on their scale.
 
 The weather needs the Store's **Internet uplink** online. Remove any other cluster app first, so the two don't take turns on the cluster.
 
