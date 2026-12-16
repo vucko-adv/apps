@@ -2,8 +2,8 @@
   "id": "zeiger",
   "title": "Zeiger",
   "description": "Zeiger is in beta: custom themes for the BMW instrument cluster, from 80s LCD dashes to photo themes. A hobby project by an enthusiast, made to make every drive a little nicer and to give back to the community that keeps custom iDrive apps going. Not made by or connected with BMW. Improved all the time.",
-  "whatsNew": "VFD: the coolant icon lines up with its mark, and the ACC and cruise control icons sit centred over the set speed. From 0.90.12: Apex colour changes without a black flash, ACC distance dashes, VFD fuel use in mpg with US units.",
-  "version": "0.90.13",
+  "whatsNew": "Vintage redesigned: new water/oil/fuel bars, speed limit in the speed window, cruise control and ACC, and a bottom row with BC pages, drive mode and gear. The BC button now also turns Vintage's BC pages.",
+  "version": "0.91.0",
   "vendor": "custom",
   "loggingId": "OAZG",
   "maxDiskUsage": 67108864,
@@ -1091,13 +1091,13 @@
     },
     {
       "key": "bcButton",
-      "label": "BC button on the stalk changes Corsa's right ring, VFD's right window and Apex's left block (held: resets its average)",
+      "label": "BC button on the stalk changes Corsa's right ring, VFD's right window, Vintage's BC window and Apex's left block (held: resets its average)",
       "type": "bool",
       "default": true
     },
     {
       "key": "vfdBc",
-      "label": "VFD: right window",
+      "label": "BC page (VFD, Vintage)",
       "type": "choice",
       "default": "range",
       "options": [

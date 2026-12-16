@@ -4,6 +4,10 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 16 2026
 
+- **Zeiger 0.91.0:** **Vintage** (the Vintage chat): new layout. Water, oil and fuel lie as bars in one window. The speed window is wider, with the speed limit sign and KM/H inside. A new cruise control / ACC window shows the set speed and ACC distance. The bottom row of dot fields holds outside temperature, clock, a parking brake / Auto Hold lamp, BC pages (the BC button turns them), the drive mode in its colour and P R N D S M. TURBO, ECON and the dot strips are removed. All four colours, petrol and diesel.
+  - Runtime: `{{is:<token>:<value>:<shown>}}` shows <shown> instead of the value (a token can't hold '+': SPORT+ as `SPORTp`); measures `parkBrake` (1 while statusParkingBrake or statusContactHandBrake says on, from the fields the Car test already reads; no new reads) and `autoHold` (null until its field is found in the Lab), both lit at once (STATE_RAW).
+  - Settings: the BC button's text names Vintage too; "VFD: right window" is now "BC page (VFD, Vintage)".
+
 - **Zeiger 0.90.13:** **VFD** (the VFD chat): the coolant icon lined up with the middle tick over it (it sat 2 px right); the ACC car with its distance bars and the plain cruise control icon centred on the three-digit set speed. Layouts, the face with the thermometer, acc_* / cc_* pictures in all 5 colours, previews. Watermark run after the VFD chat's build (an earlier run in the middle of its build had split the diesel pictures; it built again).
 
 - **Zeiger 0.90.12:** **Apex** (the Apex chat, on runtime 0.90.11): one grey rev band for every colour and style (apex_rpm0..4, apex_diesel_rpm0..4, "zoneColors": ["rev.to", orange, red]), so a colour change keeps the band and holds the face: no curtain (bench 8079: Ice -> Java clean and Ice -> Twilight sport, 6 of 63 layers go, the rest stay, held 90-158 ms; 63 layers, 2.9 MiB); the 44 per-colour rev pictures deleted. ACC distance: four leaning dashes right of the set speed, lit up to the distance (acc_on_* in the theme's colour for accOn, acc_rdy grey for accRdy, acc_track their dark track for accBars; connection 2).

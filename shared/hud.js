@@ -438,7 +438,7 @@ const CLOCK_RAW = { clockH: true, clockM: true, clockS: true };   // _raw()'s cl
 const CRUISE_RAW = { accOn: true, accRdy: true, accBars: true, ccOn: true, ccRdy: true };   // _raw()'s cruise names
 // (0.90.7, VFD car test Dec 16 2026) states, not amounts (0 / 1, 1 + ACC's distance): a segments bar on one lights at
 // once. Eased as a bar is, 0 -> 1 crept up on a step of 1 and reached it only after ~10 s (VFD's ACC car)
-const STATE_RAW = { accOn: true, accRdy: true, accBars: true, ccOn: true, ccRdy: true, noPassing: true, noPassEnd: true, nextLimitOn: true, leadOn: true };
+const STATE_RAW = { accOn: true, accRdy: true, accBars: true, ccOn: true, ccRdy: true, noPassing: true, noPassEnd: true, nextLimitOn: true, leadOn: true, parkBrake: true, autoHold: true };
 // a segments bar's measure eased toward the car's value (120 ms), states at once; near enough snaps (it never quite gets there)
 function easeBar(x, raw, now, measure) {
     const dt = x.t ? Math.min(500, now - x.t) : 0;
@@ -2531,6 +2531,10 @@ class HudApp {
         // no overtaking (1 while the camera reads the sign, else 0; 1 in demo), the supplementary plate's code (null: none)
         if (name === 'noPassing') return this.noPassing === true || (this.noPassing === undefined && this.car.data().demo) ? 1 : 0;
         if (name === 'signPlate') return isNum(this.signPlate) ? this.signPlate : null;
+        // (0.91) the parking brake (1 while on, else 0; null: the car sends neither field) from the reads the Car test
+        // already makes (statusParkingBrake, statusContactHandBrake), and Auto Hold: null until its field is known
+        if (name === 'parkBrake') { const e = this._cdRead('epb'), h = this._cdRead('hb'); return e.on === true || h.on === true ? 1 : e.on === false || h.on === false ? 0 : null; }
+        if (name === 'autoHold') return null;
         // the next limit (km/h) while it differs from the present one (100 in demo), and 1 while it shows
         if (name === 'nextLimit') {
             const d = this.car.data().demo, now = isNum(this.speedLimit) ? this.speedLimit : d ? 80 : null;
@@ -2713,8 +2717,9 @@ class HudApp {
         if (tok.indexOf('cd:') === 0) return this._cdText(tok.slice(3));
         const us = this.setting('units') === 'us';
         const fix = (v, n) => (isNum(v) ? v.toFixed(n) : '--');
-        // {{is:<token>:<value>}}: the value while the token shows it, else nothing (Vintage 2's P R N D S M, one letter each)
-        if (tok.indexOf('is:') === 0) { const p = tok.split(':'); return p.length === 3 && this._token(p[1]) === p[2] ? p[2] : ''; }
+        // {{is:<token>:<value>[:<shown>]}}: the value (or <shown>) while the token shows it, else nothing (Vintage 2's
+        // P R N D S M, one letter each; 0.91: its drive mode window, {{is:mode:SPORT+:SPORTp}} as a token can't hold '+')
+        if (tok.indexOf('is:') === 0) { const p = tok.split(':'); return (p.length === 3 || p.length === 4) && this._token(p[1]) === p[2] ? (p.length === 4 ? p[3] : p[2]) : ''; }
         // {{isnt:<token>:<value>[:<other>...]}}: the value unless the token shows it or one of the others (Apex's dim
         // selector letters, under the lit one: {{isnt:stage:D:S}} is a dim D, gone in D and in S)
         if (tok.indexOf('isnt:') === 0) { const p = tok.split(':'); if (p.length < 3) return ''; const v = this._token(p[1]); return p.slice(2).indexOf(v) >= 0 ? '' : p[2]; }

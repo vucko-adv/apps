@@ -46,8 +46,8 @@ const GROUPS = [
     // 0.82.1: 0.81.0's BC button had no row here (the page lists only these), so it could not be set
     // (0.83.0) the tint of BMW's own cluster gone (the user: it made no sense on the car)
     // (0.88.1) Apex's left block too (layout "bcCycle": "apexLeft", the user)
-    { name: 'BC button', about: "The BC button on the stalk changes Corsa's right ring, VFD's right window and Apex's left block.", rows: [
-        ['bcButton', 'BC button', "Corsa's right ring, VFD's right window, Apex's left block"],
+    { name: 'BC button', about: "The BC button on the stalk changes Corsa's right ring, VFD's right window, Vintage's BC window and Apex's left block.", rows: [
+        ['bcButton', 'BC button', "Corsa's right ring, VFD's right window, Vintage's BC window, Apex's left block"],
     ] },
     { name: 'Warnings', about: 'Over its limit, the value flashes red on the cluster; a tyre under its pressure turns orange. Not during the start animation.', rows: [
         ['warnOil', 'Oil temperature', 'flashes from', 'OIL', '#ffb23e'],
