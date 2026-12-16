@@ -129,7 +129,7 @@
  *             (3), "barH" (6) px. The labels and values are text widgets on top.
  *   picture   image layer of its own: a picture from hud/pictures (pictures.js) as it is, "picture" its name; the
  *             widget's w / h must be the picture's. A theme drawn in a design tool is a picture (the face) under the
- *             live widgets (bimmer-lab-apps fork addition, Speed Meter theme)
+ *             live widgets (added for the Speed Meter theme)
  *   needle    image layer of its own: a needle picture (drawn pointing straight up) turned about "pivot" [x, y] (layer
  *             px from its top-left; else the picture's own px, py) by "measure" (speed in km/h, rpm, fuel 0..1, oil,
  *             coolant, or any _raw() name) through "table": [[value, degrees clockwise from 12 o'clock], ...] in
@@ -146,7 +146,7 @@
  *             first to light first; "steps" [v, ...] the value each segment lights at (segment i is lit while the
  *             value >= steps[i]); "measure" as a needle's (rpm, speed km/h, fuel 0..1, oil, coolant, any _raw()
  *             name). Unlit segments are see-through, so the face under it shows them dark. Only the segments that
- *             changed are sent (bimmer-lab-apps fork addition, Vintage theme). "one": true (Zeiger addition, VFD's
+ *             changed are sent (added for the Vintage theme). "one": true (Zeiger addition, VFD's
  *             coolant block and low-fuel pump) lights only the last segment reached, a marker riding along the scale.
  *             "zone": true (Zeiger addition, 0.27.0; rpm bars): the rev range's colours. Each segment is drawn in the
  *             colour of the zone its step is in: normal, yellow from the "yellowLine", red from the "redline" (both
