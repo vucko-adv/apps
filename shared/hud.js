@@ -158,7 +158,8 @@
  *             it was. Unlit yellow and red segments show in their colour at "dim" (0.3) opacity over the face; 0
  *             leaves them dark.
  *             "zoneSteps": [yellowAt, redAt] (Zeiger 0.30.0, Apex): the zone each segment is drawn in comes from its step,
- *             not its colour; "zoneColors": [normal, yellow, red], each an [r, g, b] or null (the picture's own): a lit
+ *             not its colour; "zoneColors": [normal, yellow, red], each an [r, g, b], a theme colour's name ("rev.to",
+ *             "bar.low", "fg": a path in hud_themes.js, Zeiger 0.90.11) or null (the picture's own): a lit
  *             segment in a zone with a colour given is always drawn in it (Apex's orange 6000-6500 as the yellow zone's
  *             amber); "zoneTrack": [r, g, b], an unlit normal segment over a face drawn in a zone colour, and every
  *             unlit yellow or red one in its colour at "zoneDark" (0.25), opaque, so the face's own dark orange and red
@@ -5090,7 +5091,14 @@ class HudApp {
             own.push(k);
             if (!col[k]) col[k] = [Math.round(r), Math.round(g), Math.round(b)];
         });
-        const given = Array.isArray(w.zoneColors) ? w.zoneColors.map((c) => (Array.isArray(c) && c.length >= 3 ? c : null)) : [null, null, null];
+        // (0.90.11, the Apex chat) a colour may name one of the theme's: "rev.to", "bar.low", "fg" (a path in hud_themes.js),
+        // so one grey picture serves every colour of a theme and a colour change keeps the bar (only its uniforms go again)
+        const themed = (c) => {
+            if (typeof c !== 'string') return c;
+            const v = c.split('.').reduce((o, k) => (o && typeof o === 'object' ? o[k] : undefined), this.theme);
+            return Array.isArray(v) && v.length >= 3 ? v.slice(0, 3) : null;
+        };
+        const given = Array.isArray(w.zoneColors) ? w.zoneColors.map(themed).map((c) => (Array.isArray(c) && c.length >= 3 ? c : null)) : [null, null, null];
         // a given colour the picture's own differs from: its lit segments recoloured too (Apex's orange as amber)
         const recolor = given.map((g, k) => !!g && (!col[k] || col[k].some((v, j) => Math.abs(v - g[j]) > 12)));
         x.zoneInfo = {
