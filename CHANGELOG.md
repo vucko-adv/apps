@@ -4,6 +4,8 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 17 2026
 
+- **Zeiger 0.92.2:** **Vintage** (the Vintage chat): every unit now follows the Units setting. US units: MPH in the speed window and the cruise control / ACC window (16 new `_us` pictures), °F for the outside temperature, water and oil, and the BC pages in MPG, MPH, PSI, HP and MI (tyres in psi). All four colours, petrol and diesel; checked on the bench in both units.
+
 - **Zeiger 0.92.1:** **Vintage** (the Vintage chat): the bottom row reorganised. The speed limit has its own window (LIMIT in red with the sign's speed). The BC window is centred under the speed window and as wide as it, with "BC:" in its corner and the page as one centred line. The drive mode shows in full again (COMFORT I, ECO PRO I). The parking brake / Auto Hold lamp is removed (its 8 pictures deleted; the `parkBrake` / `autoHold` measures stay in the runtime), and the speed window is narrower. All four colours, petrol and diesel.
 
 - **Zeiger 0.92.0:** new setting **Road signs** (`signs`, Settings and the page's Units and time): `eu` (default) shows the speed limit as Europe's red ring, `us` as the upright white SPEED LIMIT sign of the US and Canada, kept apart from Units (the UK has mph and the red ring, Canada km/h and the white sign). Layouts pick with `"toggle": "signs=us"` / `"signs=eu"`; a change rebuilds the theme.
