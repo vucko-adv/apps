@@ -4,6 +4,8 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 16 2026
 
+- **Zeiger 0.91.2:** the app fell out in the car and its log had just rotated (256 KB), so the lines before it were gone from the Lab. Now: at start the runtime reads how the previous run ended (its last FATAL line, a clean exit, a SIGTERM/SIGINT/SIGHUP now logged, or no last word: stopped from outside) with its last line and memory, logs it as "previous run ended ..." and the Lab shows it first (`ctx.lastRun`); the Lab log also reads the rotated file's end; the 10 s display line carries the memory (MB). The car's log confirmed the trip computer's average: consumptionAverage1BC1 72-74 is 7.2-7.4 l/100 km, and the engine unit gives no fuel rate, so the car's figure is the only one.
+
 - **Zeiger 0.91.1:** average fuel use (`{{consTrip}}`: Apex, VFD, Vintage) now reads the car's trip computer first (KombiIF statusBordcomputerAverage, as `{{consAvg}}` already did on Corsa and VFD), the user's wish; Zeiger's own figure from the fuel rate only while the car sends none. A held BC button no longer resets the fuel average (the car's resets in the car); it still resets the average speed.
 
 - **Zeiger 0.91.0:** **Vintage** (the Vintage chat): new layout. Water, oil and fuel lie as bars in one window. The speed window is wider, with the speed limit sign and KM/H inside. A new cruise control / ACC window shows the set speed and ACC distance. The bottom row of dot fields holds outside temperature, clock, a parking brake / Auto Hold lamp, BC pages (the BC button turns them), the drive mode in its colour and P R N D S M. TURBO, ECON and the dot strips are removed. All four colours, petrol and diesel.

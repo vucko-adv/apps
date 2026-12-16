@@ -801,7 +801,7 @@ class Display {
         if (now - this.statT >= 10000) {
             const g = this.gpuStats;
             this.log.info('display: ' + Math.round(this.frames * 1000 / (now - this.statT)) + ' fps sent' +
-                (g ? ', renderer ' + g.fps + ' fps, ' + (g.avgUs / 1000).toFixed(2) + ' ms per frame (max ' + (g.maxUs / 1000).toFixed(1) + ')' : ''));
+                (g ? ', renderer ' + g.fps + ' fps, ' + (g.avgUs / 1000).toFixed(2) + ' ms per frame (max ' + (g.maxUs / 1000).toFixed(1) + ')' : '') + ', memory ' + Math.round(process.memoryUsage().rss / 1048576) + ' MB');
             this.frames = 0; this.statT = now;
         }
     }

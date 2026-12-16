@@ -731,7 +731,16 @@ class Page {
                 const f = require('path').join(this.ctx.dataDir, 'zeiger.log'), fs = require('fs'), st = fs.statSync(f), n = Math.min(st.size, 96 * 1024);
                 const fd = fs.openSync(f, 'r'), buf = Buffer.alloc(n);
                 try { fs.readSync(fd, buf, 0, n, st.size - n); } finally { fs.closeSync(fd); }
-                lines = buf.toString('utf8').split('\n').filter((l) => l.trim()).slice(n < st.size ? 1 : 0).reverse();
+                lines = buf.toString('utf8').split('\n').filter((l) => l.trim()).slice(n < st.size ? 1 : 0);
+                // (0.91.2) a log that just rotated: the older file's end too, so the lines before it stay
+                if (n < 96 * 1024) {
+                    try {
+                        const f1 = f + '.1', s1 = fs.statSync(f1), k = Math.min(s1.size, 96 * 1024 - n), fd1 = fs.openSync(f1, 'r'), b1 = Buffer.alloc(k);
+                        try { fs.readSync(fd1, b1, 0, k, s1.size - k); } finally { fs.closeSync(fd1); }
+                        lines = b1.toString('utf8').split('\n').filter((l) => l.trim()).slice(k < s1.size ? 1 : 0).concat(lines);
+                    } catch (e) { /* no older file */ }
+                }
+                lines.reverse();
             } catch (e) { lines = ['(no log yet: ' + (e && e.code || e) + ')']; }
             this.logRead = { at: now, lines };
             clearTimeout(this.logT); this.logT = setTimeout(() => this.kick(), 2100);
@@ -743,6 +752,14 @@ class Page {
             const off = typeof this.hud.utcOffset === 'function' ? this.hud.utcOffset() : null, d = new Date(dr.at + (typeof off === 'number' ? off * 60000 : 0)), p2 = (n) => (n < 10 ? '0' : '') + n;
             const hms = (typeof off === 'number' ? [d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds()] : [d.getHours(), d.getMinutes(), d.getSeconds()]).map(p2).join(':');
             cv.text(fit(cv, 'Cluster dropped ' + dr.n + 'x since start, last at ' + hms + ' on ' + dr.layout + (dr.lastChange !== null ? ', ' + dr.lastChange + ' s after a theme change' : ''), 16, w, M), x, y + 16, 16, C.accSoft, F);
+            y += LH;
+        }
+        // (0.91.2) how Zeiger's run before this one ended (a crash's reason, or no last word: stopped from outside)
+        const lr = this.ctx.lastRun;
+        if (lr) {
+            const off = this.hud && typeof this.hud.utcOffset === 'function' ? this.hud.utcOffset() : null, d = new Date(Date.parse(lr.at) + (typeof off === 'number' ? off * 60000 : 0)), p2 = (n) => (n < 10 ? '0' : '') + n;
+            const hms = isNaN(d.getTime()) ? lr.at : (typeof off === 'number' ? [d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds()] : [d.getHours(), d.getMinutes(), d.getSeconds()]).map(p2).join(':');
+            cv.text(fit(cv, 'Last run ended at ' + hms + ': ' + lr.how, 16, w, M), x, y + 16, 16, C.accSoft, F);
             y += LH;
         }
         const rows = Math.max(3, Math.floor((bottom - y - 14) / LH)), all = this.logRead.lines;
