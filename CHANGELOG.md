@@ -4,6 +4,8 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 16 2026
 
+- **Zeiger 0.90.10:** **Lab log in local time, and the cluster's drops at its top** (car test Dec 16 2026: the cluster dropped to BMW's own a few times on theme changes; the log's times were an hour behind). The log lines are written in UTC; page.js `logLines` now shows them in the clock's time zone (`hud.utcOffset()`, split out of `_now()`). shared/hud.js counts cluster-render's disconnects (`hud.drops`: how many, when, the layout, seconds since the last layout change, `changedAt`), the warning line says the same, and the Lab log's first line reads "Cluster dropped N x since start, last at hh:mm:ss on <theme>, s after a theme change". The car's log photos showed only oap-sdk lines on opening the app (AnalyticsService APP_START timeout, RhmiApplication openEntryState): not the drops.
+
 - **Zeiger 0.90.9:** **Apex: the fuel use unit follows the units setting** (the Apex chat): {{u:cons}} (l/100 or mpg) on FUEL NOW and FUEL AVG (top_consNow_unit, low_consAvg_unit; the consumption legend pictures without the fixed unit), apex_unit font gains "m". Bench: 60 layers with Boost/Brake (2 more sheets), 2.8 MiB, sheets about 830 KB. Watermark run again.
 
 - **Zeiger 0.90.8:** **Apex** (the Apex chat): the speed limit's digits no longer sit on its red bar (limit x 342 -> 360; build.html's check painter centred left-aligned text, so the check pictures hid it). COMFORT white on the Sport style (grey on the glow was hard to read): mode_comfort split into mode_comfort_clean (dim) and mode_comfort_sport (fg). Customise preview: no black box behind the big number on Sport colours, and it shows the limit, outside temperature, drive mode and ACC. Watermark run again.

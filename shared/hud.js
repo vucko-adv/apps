@@ -1500,7 +1500,13 @@ class HudApp {
     _wireClientEvents(c, ci) {
         const tag = ci ? ' [connection ' + (ci + 1) + ']' : '';
         c.on('ready', () => { this.log.info('cluster-render ready' + tag + ' (backend=' + c.backend + ')'); if (ci === 0) this._rebuild(); else { this._status(); this._textsReady(ci); } });
-        c.on('disconnected', () => { this.log.warn('cluster-render disconnected' + tag + ', client will retry'); this._status(); });
+        c.on('disconnected', () => {
+            // (0.90.10) counted for the Lab log's top line: the cluster went to BMW's own for a moment (a theme change?)
+            const d = this.drops = this.drops || { n: 0 };
+            d.n++; d.at = Date.now(); d.layout = this.activeName; d.lastChange = this.changedAt ? Math.round((Date.now() - this.changedAt) / 1000) : null;
+            this.log.warn('cluster-render disconnected' + tag + ', client will retry (layout ' + this.activeName + (d.lastChange !== null ? ', ' + d.lastChange + ' s after the last layout change' : '') + ')');
+            this._status();
+        });
         // cluster-render 0.9.0: this app's layers kept restarting the cluster or the HUD; off them until the next ignition
         c.on('quarantine', (reason) => { this.log.warn('cluster-render quarantine' + tag + ': ' + reason + ' (off until the next ignition)'); this._status(); });
         c.on('layer', (ref, state, reason) => {
@@ -2898,10 +2904,17 @@ class HudApp {
      * setting wins (minutes from UTC, or a named zone that follows its own daylight saving: shared/tz.js;
      * TZ_AUTO = the unit's own), then config.utcOffsetMinutes.
      */
-    _now() {
+    /** Minutes from UTC of the clock shown (the timeZone setting, else the head unit's), or null: the head unit's own
+     *  local time. (0.90.10) Also the Lab log's times (its lines are written in UTC). */
+    utcOffset() {
         const setting = this.ctx.settings.item('timeZone') ? this.setting('timeZone') : TZ_AUTO;
         const zoned = tz.offset(setting);            // a fixed offset, or a named zone with its daylight saving
         const off = isNum(zoned) ? zoned : this.config.utcOffsetMinutes;
+        return isNum(off) ? off : null;
+    }
+
+    _now() {
+        const off = this.utcOffset();
         if (!isNum(off)) return new Date();
         const d = new Date(Date.now() + off * 60000);
         return { getHours: () => d.getUTCHours(), getMinutes: () => d.getUTCMinutes(), getSeconds: () => d.getUTCSeconds() };
@@ -3528,6 +3541,7 @@ class HudApp {
         // a change to "off" or to a layout that can't be made: the curtain as before (made or not below)
         if (change && name === 'off') this._guard('curtain', () => this._curtainUp());
         this.activeName = name;
+        this.changedAt = Date.now();     // (0.90.10) a rebuild (another theme or a setting): the drops' log line says how long ago
         this.mapLayout = false;
         this.mapAlways = false;
         this.mapShown = this.setting('mapUp');

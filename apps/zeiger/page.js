@@ -737,10 +737,26 @@ class Page {
             clearTimeout(this.logT); this.logT = setTimeout(() => this.kick(), 2100);
         }
         cv.fillRect(x, y - 8, w, 1, C.faint);
+        // (0.90.10) the cluster's drops to BMW's own since Zeiger started: how many, the last one's time and theme
+        const dr = this.hud && this.hud.drops;
+        if (dr && dr.n) {
+            const off = typeof this.hud.utcOffset === 'function' ? this.hud.utcOffset() : null, d = new Date(dr.at + (typeof off === 'number' ? off * 60000 : 0)), p2 = (n) => (n < 10 ? '0' : '') + n;
+            const hms = (typeof off === 'number' ? [d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds()] : [d.getHours(), d.getMinutes(), d.getSeconds()]).map(p2).join(':');
+            cv.text(fit(cv, 'Cluster dropped ' + dr.n + 'x since start, last at ' + hms + ' on ' + dr.layout + (dr.lastChange !== null ? ', ' + dr.lastChange + ' s after a theme change' : ''), 16, w, M), x, y + 16, 16, C.accSoft, F);
+            y += LH;
+        }
         const rows = Math.max(3, Math.floor((bottom - y - 14) / LH)), all = this.logRead.lines;
         const pages = Math.max(1, Math.ceil(all.length / rows)), page = (this.logPage || 0) % pages;
         all.slice(page * rows, page * rows + rows).forEach((l, i) => {
-            const m = /^\d{4}-\d\d-\d\dT(\d\d:\d\d:\d\d)\.\d+Z (\S+) (.*)$/.exec(l), t = m ? m[1] + ' ' + m[3] : l, bad = m && /WARN|ERROR/.test(m[2]);
+            // (0.90.10, the user: an hour behind) the line's UTC time as the clock shows it (its time zone)
+            const m = /^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d+Z) (\S+) (.*)$/.exec(l), bad = m && /WARN|ERROR/.test(m[2]);
+            let t = l;
+            if (m) {
+                const off = this.hud && typeof this.hud.utcOffset === 'function' ? this.hud.utcOffset() : null;
+                const d = new Date(Date.parse(m[1]) + (typeof off === 'number' ? off * 60000 : 0)), p2 = (n) => (n < 10 ? '0' : '') + n;
+                const hms = typeof off === 'number' ? [d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds()] : [d.getHours(), d.getMinutes(), d.getSeconds()];
+                t = hms.map(p2).join(':') + ' ' + m[3];
+            }
             cv.text(fit(cv, t, 16, w, M), x, y + 16 + i * LH, 16, bad ? C.accSoft : C.text, F);
         });
         cv.text('page ' + (page + 1) + ' of ' + pages + ' · newest first · tap for older', x + w, bottom - 2, 15, C.dim, Object.assign({ align: 'right' }, F));
