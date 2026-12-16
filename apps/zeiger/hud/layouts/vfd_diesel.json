@@ -14460,7 +14460,7 @@
     ]
    ],
    "steps": [
-    -50,
+    0,
     50.762,
     51.524,
     52.286,
@@ -15224,7 +15224,7 @@
     ]
    ],
    "steps": [
-    -50,
+    0,
     50.762,
     51.524,
     52.286,
@@ -15988,7 +15988,7 @@
     ]
    ],
    "steps": [
-    -50,
+    0,
     50.762,
     51.524,
     52.286,
@@ -16752,7 +16752,7 @@
     ]
    ],
    "steps": [
-    -50,
+    0,
     50.762,
     51.524,
     52.286,
@@ -17516,7 +17516,7 @@
     ]
    ],
    "steps": [
-    -50,
+    0,
     50.762,
     51.524,
     52.286,
@@ -17907,17 +17907,27 @@
    ]
   },
   {
-   "id": "acc_on_mint",
+   "id": "acc_on_kmh_mint",
    "type": "segments",
-   "picture": "vfd_acc_on",
+   "picture": "vfd_acc_on_kmh",
    "measure": "accOn",
-   "z": 20,
+   "toggle": [
+    "!units=us",
+    "vfdColor=mint"
+   ],
+   "z": 27,
    "segs": [
     [
      0,
      0,
      62,
      50
+    ],
+    [
+     80,
+     50,
+     64,
+     36
     ],
     [
      64,
@@ -17946,6 +17956,7 @@
    ],
    "steps": [
     1,
+    1,
     2,
     3,
     4,
@@ -17957,23 +17968,30 @@
    "x": 1608,
    "y": 390,
    "w": 144,
-   "h": 86,
-   "toggle": [
-    "vfdColor=mint"
-   ]
+   "h": 86
   },
   {
-   "id": "acc_on_ice",
+   "id": "acc_on_kmh_ice",
    "type": "segments",
-   "picture": "vfd_ice_acc_on",
+   "picture": "vfd_ice_acc_on_kmh",
    "measure": "accOn",
-   "z": 20,
+   "toggle": [
+    "!units=us",
+    "vfdColor=ice"
+   ],
+   "z": 27,
    "segs": [
     [
      0,
      0,
      62,
      50
+    ],
+    [
+     80,
+     50,
+     64,
+     36
     ],
     [
      64,
@@ -18002,6 +18020,7 @@
    ],
    "steps": [
     1,
+    1,
     2,
     3,
     4,
@@ -18013,23 +18032,30 @@
    "x": 1608,
    "y": 390,
    "w": 144,
-   "h": 86,
-   "toggle": [
-    "vfdColor=ice"
-   ]
+   "h": 86
   },
   {
-   "id": "acc_on_blue",
+   "id": "acc_on_kmh_blue",
    "type": "segments",
-   "picture": "vfd_blue_acc_on",
+   "picture": "vfd_blue_acc_on_kmh",
    "measure": "accOn",
-   "z": 20,
+   "toggle": [
+    "!units=us",
+    "vfdColor=blue"
+   ],
+   "z": 27,
    "segs": [
     [
      0,
      0,
      62,
      50
+    ],
+    [
+     80,
+     50,
+     64,
+     36
     ],
     [
      64,
@@ -18058,6 +18084,7 @@
    ],
    "steps": [
     1,
+    1,
     2,
     3,
     4,
@@ -18069,23 +18096,30 @@
    "x": 1608,
    "y": 390,
    "w": 144,
-   "h": 86,
-   "toggle": [
-    "vfdColor=blue"
-   ]
+   "h": 86
   },
   {
-   "id": "acc_on_white",
+   "id": "acc_on_kmh_white",
    "type": "segments",
-   "picture": "vfd_white_acc_on",
+   "picture": "vfd_white_acc_on_kmh",
    "measure": "accOn",
-   "z": 20,
+   "toggle": [
+    "!units=us",
+    "vfdColor=white"
+   ],
+   "z": 27,
    "segs": [
     [
      0,
      0,
      62,
      50
+    ],
+    [
+     80,
+     50,
+     64,
+     36
     ],
     [
      64,
@@ -18114,6 +18148,7 @@
    ],
    "steps": [
     1,
+    1,
     2,
     3,
     4,
@@ -18125,23 +18160,30 @@
    "x": 1608,
    "y": 390,
    "w": 144,
-   "h": 86,
-   "toggle": [
-    "vfdColor=white"
-   ]
+   "h": 86
   },
   {
-   "id": "acc_on_green",
+   "id": "acc_on_kmh_green",
    "type": "segments",
-   "picture": "vfd_green_acc_on",
+   "picture": "vfd_green_acc_on_kmh",
    "measure": "accOn",
-   "z": 20,
+   "toggle": [
+    "!units=us",
+    "vfdColor=green"
+   ],
+   "z": 27,
    "segs": [
     [
      0,
      0,
      62,
      50
+    ],
+    [
+     80,
+     50,
+     64,
+     36
     ],
     [
      64,
@@ -18170,6 +18212,7 @@
    ],
    "steps": [
     1,
+    1,
     2,
     3,
     4,
@@ -18181,23 +18224,30 @@
    "x": 1608,
    "y": 390,
    "w": 144,
-   "h": 86,
-   "toggle": [
-    "vfdColor=green"
-   ]
+   "h": 86
   },
   {
-   "id": "acc_rdy_mint",
+   "id": "acc_rdy_kmh_mint",
    "type": "segments",
-   "picture": "vfd_acc_rdy",
+   "picture": "vfd_acc_rdy_kmh",
    "measure": "accRdy",
-   "z": 20,
+   "toggle": [
+    "!units=us",
+    "vfdColor=mint"
+   ],
+   "z": 27,
    "segs": [
     [
      0,
      0,
      62,
      50
+    ],
+    [
+     80,
+     50,
+     64,
+     36
     ],
     [
      64,
@@ -18226,6 +18276,7 @@
    ],
    "steps": [
     1,
+    1,
     2,
     3,
     4,
@@ -18237,23 +18288,30 @@
    "x": 1608,
    "y": 390,
    "w": 144,
-   "h": 86,
-   "toggle": [
-    "vfdColor=mint"
-   ]
+   "h": 86
   },
   {
-   "id": "acc_rdy_ice",
+   "id": "acc_rdy_kmh_ice",
    "type": "segments",
-   "picture": "vfd_ice_acc_rdy",
+   "picture": "vfd_ice_acc_rdy_kmh",
    "measure": "accRdy",
-   "z": 20,
+   "toggle": [
+    "!units=us",
+    "vfdColor=ice"
+   ],
+   "z": 27,
    "segs": [
     [
      0,
      0,
      62,
      50
+    ],
+    [
+     80,
+     50,
+     64,
+     36
     ],
     [
      64,
@@ -18282,6 +18340,7 @@
    ],
    "steps": [
     1,
+    1,
     2,
     3,
     4,
@@ -18293,23 +18352,30 @@
    "x": 1608,
    "y": 390,
    "w": 144,
-   "h": 86,
-   "toggle": [
-    "vfdColor=ice"
-   ]
+   "h": 86
   },
   {
-   "id": "acc_rdy_blue",
+   "id": "acc_rdy_kmh_blue",
    "type": "segments",
-   "picture": "vfd_blue_acc_rdy",
+   "picture": "vfd_blue_acc_rdy_kmh",
    "measure": "accRdy",
-   "z": 20,
+   "toggle": [
+    "!units=us",
+    "vfdColor=blue"
+   ],
+   "z": 27,
    "segs": [
     [
      0,
      0,
      62,
      50
+    ],
+    [
+     80,
+     50,
+     64,
+     36
     ],
     [
      64,
@@ -18338,6 +18404,7 @@
    ],
    "steps": [
     1,
+    1,
     2,
     3,
     4,
@@ -18349,23 +18416,30 @@
    "x": 1608,
    "y": 390,
    "w": 144,
-   "h": 86,
-   "toggle": [
-    "vfdColor=blue"
-   ]
+   "h": 86
   },
   {
-   "id": "acc_rdy_white",
+   "id": "acc_rdy_kmh_white",
    "type": "segments",
-   "picture": "vfd_white_acc_rdy",
+   "picture": "vfd_white_acc_rdy_kmh",
    "measure": "accRdy",
-   "z": 20,
+   "toggle": [
+    "!units=us",
+    "vfdColor=white"
+   ],
+   "z": 27,
    "segs": [
     [
      0,
      0,
      62,
      50
+    ],
+    [
+     80,
+     50,
+     64,
+     36
     ],
     [
      64,
@@ -18394,6 +18468,7 @@
    ],
    "steps": [
     1,
+    1,
     2,
     3,
     4,
@@ -18405,23 +18480,30 @@
    "x": 1608,
    "y": 390,
    "w": 144,
-   "h": 86,
-   "toggle": [
-    "vfdColor=white"
-   ]
+   "h": 86
   },
   {
-   "id": "acc_rdy_green",
+   "id": "acc_rdy_kmh_green",
    "type": "segments",
-   "picture": "vfd_green_acc_rdy",
+   "picture": "vfd_green_acc_rdy_kmh",
    "measure": "accRdy",
-   "z": 20,
+   "toggle": [
+    "!units=us",
+    "vfdColor=green"
+   ],
+   "z": 27,
    "segs": [
     [
      0,
      0,
      62,
      50
+    ],
+    [
+     80,
+     50,
+     64,
+     36
     ],
     [
      64,
@@ -18450,6 +18532,7 @@
    ],
    "steps": [
     1,
+    1,
     2,
     3,
     4,
@@ -18461,26 +18544,34 @@
    "x": 1608,
    "y": 390,
    "w": 144,
-   "h": 86,
-   "toggle": [
-    "vfdColor=green"
-   ]
+   "h": 86
   },
   {
-   "id": "cc_on_mint",
+   "id": "cc_on_kmh_mint",
    "type": "segments",
-   "picture": "vfd_cc_on",
+   "picture": "vfd_cc_on_kmh",
    "measure": "ccOn",
-   "z": 20,
+   "toggle": [
+    "!units=us",
+    "vfdColor=mint"
+   ],
+   "z": 27,
    "segs": [
     [
      0,
      0,
      62,
      50
+    ],
+    [
+     80,
+     50,
+     64,
+     36
     ]
    ],
    "steps": [
+    1,
     1
    ],
    "own": false,
@@ -18489,26 +18580,34 @@
    "x": 1608,
    "y": 390,
    "w": 144,
-   "h": 86,
-   "toggle": [
-    "vfdColor=mint"
-   ]
+   "h": 86
   },
   {
-   "id": "cc_on_ice",
+   "id": "cc_on_kmh_ice",
    "type": "segments",
-   "picture": "vfd_ice_cc_on",
+   "picture": "vfd_ice_cc_on_kmh",
    "measure": "ccOn",
-   "z": 20,
+   "toggle": [
+    "!units=us",
+    "vfdColor=ice"
+   ],
+   "z": 27,
    "segs": [
     [
      0,
      0,
      62,
      50
+    ],
+    [
+     80,
+     50,
+     64,
+     36
     ]
    ],
    "steps": [
+    1,
     1
    ],
    "own": false,
@@ -18517,26 +18616,34 @@
    "x": 1608,
    "y": 390,
    "w": 144,
-   "h": 86,
-   "toggle": [
-    "vfdColor=ice"
-   ]
+   "h": 86
   },
   {
-   "id": "cc_on_blue",
+   "id": "cc_on_kmh_blue",
    "type": "segments",
-   "picture": "vfd_blue_cc_on",
+   "picture": "vfd_blue_cc_on_kmh",
    "measure": "ccOn",
-   "z": 20,
+   "toggle": [
+    "!units=us",
+    "vfdColor=blue"
+   ],
+   "z": 27,
    "segs": [
     [
      0,
      0,
      62,
      50
+    ],
+    [
+     80,
+     50,
+     64,
+     36
     ]
    ],
    "steps": [
+    1,
     1
    ],
    "own": false,
@@ -18545,26 +18652,34 @@
    "x": 1608,
    "y": 390,
    "w": 144,
-   "h": 86,
-   "toggle": [
-    "vfdColor=blue"
-   ]
+   "h": 86
   },
   {
-   "id": "cc_on_white",
+   "id": "cc_on_kmh_white",
    "type": "segments",
-   "picture": "vfd_white_cc_on",
+   "picture": "vfd_white_cc_on_kmh",
    "measure": "ccOn",
-   "z": 20,
+   "toggle": [
+    "!units=us",
+    "vfdColor=white"
+   ],
+   "z": 27,
    "segs": [
     [
      0,
      0,
      62,
      50
+    ],
+    [
+     80,
+     50,
+     64,
+     36
     ]
    ],
    "steps": [
+    1,
     1
    ],
    "own": false,
@@ -18573,26 +18688,34 @@
    "x": 1608,
    "y": 390,
    "w": 144,
-   "h": 86,
-   "toggle": [
-    "vfdColor=white"
-   ]
+   "h": 86
   },
   {
-   "id": "cc_on_green",
+   "id": "cc_on_kmh_green",
    "type": "segments",
-   "picture": "vfd_green_cc_on",
+   "picture": "vfd_green_cc_on_kmh",
    "measure": "ccOn",
-   "z": 20,
+   "toggle": [
+    "!units=us",
+    "vfdColor=green"
+   ],
+   "z": 27,
    "segs": [
     [
      0,
      0,
      62,
      50
+    ],
+    [
+     80,
+     50,
+     64,
+     36
     ]
    ],
    "steps": [
+    1,
     1
    ],
    "own": false,
@@ -18601,26 +18724,34 @@
    "x": 1608,
    "y": 390,
    "w": 144,
-   "h": 86,
-   "toggle": [
-    "vfdColor=green"
-   ]
+   "h": 86
   },
   {
-   "id": "cc_rdy_mint",
+   "id": "cc_rdy_kmh_mint",
    "type": "segments",
-   "picture": "vfd_cc_rdy",
+   "picture": "vfd_cc_rdy_kmh",
    "measure": "ccRdy",
-   "z": 20,
+   "toggle": [
+    "!units=us",
+    "vfdColor=mint"
+   ],
+   "z": 27,
    "segs": [
     [
      0,
      0,
      62,
      50
+    ],
+    [
+     80,
+     50,
+     64,
+     36
     ]
    ],
    "steps": [
+    1,
     1
    ],
    "own": false,
@@ -18629,26 +18760,34 @@
    "x": 1608,
    "y": 390,
    "w": 144,
-   "h": 86,
-   "toggle": [
-    "vfdColor=mint"
-   ]
+   "h": 86
   },
   {
-   "id": "cc_rdy_ice",
+   "id": "cc_rdy_kmh_ice",
    "type": "segments",
-   "picture": "vfd_ice_cc_rdy",
+   "picture": "vfd_ice_cc_rdy_kmh",
    "measure": "ccRdy",
-   "z": 20,
+   "toggle": [
+    "!units=us",
+    "vfdColor=ice"
+   ],
+   "z": 27,
    "segs": [
     [
      0,
      0,
      62,
      50
+    ],
+    [
+     80,
+     50,
+     64,
+     36
     ]
    ],
    "steps": [
+    1,
     1
    ],
    "own": false,
@@ -18657,26 +18796,34 @@
    "x": 1608,
    "y": 390,
    "w": 144,
-   "h": 86,
-   "toggle": [
-    "vfdColor=ice"
-   ]
+   "h": 86
   },
   {
-   "id": "cc_rdy_blue",
+   "id": "cc_rdy_kmh_blue",
    "type": "segments",
-   "picture": "vfd_blue_cc_rdy",
+   "picture": "vfd_blue_cc_rdy_kmh",
    "measure": "ccRdy",
-   "z": 20,
+   "toggle": [
+    "!units=us",
+    "vfdColor=blue"
+   ],
+   "z": 27,
    "segs": [
     [
      0,
      0,
      62,
      50
+    ],
+    [
+     80,
+     50,
+     64,
+     36
     ]
    ],
    "steps": [
+    1,
     1
    ],
    "own": false,
@@ -18685,26 +18832,34 @@
    "x": 1608,
    "y": 390,
    "w": 144,
-   "h": 86,
-   "toggle": [
-    "vfdColor=blue"
-   ]
+   "h": 86
   },
   {
-   "id": "cc_rdy_white",
+   "id": "cc_rdy_kmh_white",
    "type": "segments",
-   "picture": "vfd_white_cc_rdy",
+   "picture": "vfd_white_cc_rdy_kmh",
    "measure": "ccRdy",
-   "z": 20,
+   "toggle": [
+    "!units=us",
+    "vfdColor=white"
+   ],
+   "z": 27,
    "segs": [
     [
      0,
      0,
      62,
      50
+    ],
+    [
+     80,
+     50,
+     64,
+     36
     ]
    ],
    "steps": [
+    1,
     1
    ],
    "own": false,
@@ -18713,26 +18868,34 @@
    "x": 1608,
    "y": 390,
    "w": 144,
-   "h": 86,
-   "toggle": [
-    "vfdColor=white"
-   ]
+   "h": 86
   },
   {
-   "id": "cc_rdy_green",
+   "id": "cc_rdy_kmh_green",
    "type": "segments",
-   "picture": "vfd_green_cc_rdy",
+   "picture": "vfd_green_cc_rdy_kmh",
    "measure": "ccRdy",
-   "z": 20,
+   "toggle": [
+    "!units=us",
+    "vfdColor=green"
+   ],
+   "z": 27,
    "segs": [
     [
      0,
      0,
      62,
      50
+    ],
+    [
+     80,
+     50,
+     64,
+     36
     ]
    ],
    "steps": [
+    1,
     1
    ],
    "own": false,
@@ -18741,1170 +18904,1007 @@
    "x": 1608,
    "y": 390,
    "w": 144,
-   "h": 86,
-   "toggle": [
-    "vfdColor=green"
-   ]
+   "h": 86
   },
   {
-   "id": "cc_unit_accOn_kmh_mint",
+   "id": "acc_on_mph_mint",
    "type": "segments",
-   "picture": "vfd_cc_kmh",
-   "measure": "accOn",
-   "toggle": [
-    "!units=us",
-    "vfdColor=mint"
-   ],
-   "own": false,
-   "class": "content",
-   "z": 20,
-   "conn": 2,
-   "x": 1688,
-   "y": 440,
-   "w": 64,
-   "h": 36,
-   "segs": [
-    [
-     0,
-     0,
-     64,
-     36
-    ]
-   ],
-   "steps": [
-    1
-   ]
-  },
-  {
-   "id": "cc_unit_accOn_kmh_ice",
-   "type": "segments",
-   "picture": "vfd_ice_cc_kmh",
-   "measure": "accOn",
-   "toggle": [
-    "!units=us",
-    "vfdColor=ice"
-   ],
-   "own": false,
-   "class": "content",
-   "z": 20,
-   "conn": 2,
-   "x": 1688,
-   "y": 440,
-   "w": 64,
-   "h": 36,
-   "segs": [
-    [
-     0,
-     0,
-     64,
-     36
-    ]
-   ],
-   "steps": [
-    1
-   ]
-  },
-  {
-   "id": "cc_unit_accOn_kmh_blue",
-   "type": "segments",
-   "picture": "vfd_blue_cc_kmh",
-   "measure": "accOn",
-   "toggle": [
-    "!units=us",
-    "vfdColor=blue"
-   ],
-   "own": false,
-   "class": "content",
-   "z": 20,
-   "conn": 2,
-   "x": 1688,
-   "y": 440,
-   "w": 64,
-   "h": 36,
-   "segs": [
-    [
-     0,
-     0,
-     64,
-     36
-    ]
-   ],
-   "steps": [
-    1
-   ]
-  },
-  {
-   "id": "cc_unit_accOn_kmh_white",
-   "type": "segments",
-   "picture": "vfd_white_cc_kmh",
-   "measure": "accOn",
-   "toggle": [
-    "!units=us",
-    "vfdColor=white"
-   ],
-   "own": false,
-   "class": "content",
-   "z": 20,
-   "conn": 2,
-   "x": 1688,
-   "y": 440,
-   "w": 64,
-   "h": 36,
-   "segs": [
-    [
-     0,
-     0,
-     64,
-     36
-    ]
-   ],
-   "steps": [
-    1
-   ]
-  },
-  {
-   "id": "cc_unit_accOn_kmh_green",
-   "type": "segments",
-   "picture": "vfd_green_cc_kmh",
-   "measure": "accOn",
-   "toggle": [
-    "!units=us",
-    "vfdColor=green"
-   ],
-   "own": false,
-   "class": "content",
-   "z": 20,
-   "conn": 2,
-   "x": 1688,
-   "y": 440,
-   "w": 64,
-   "h": 36,
-   "segs": [
-    [
-     0,
-     0,
-     64,
-     36
-    ]
-   ],
-   "steps": [
-    1
-   ]
-  },
-  {
-   "id": "cc_unit_accRdy_kmh_mint",
-   "type": "segments",
-   "picture": "vfd_cc_kmh_dim",
-   "measure": "accRdy",
-   "toggle": [
-    "!units=us",
-    "vfdColor=mint"
-   ],
-   "own": false,
-   "class": "content",
-   "z": 20,
-   "conn": 2,
-   "x": 1688,
-   "y": 440,
-   "w": 64,
-   "h": 36,
-   "segs": [
-    [
-     0,
-     0,
-     64,
-     36
-    ]
-   ],
-   "steps": [
-    1
-   ]
-  },
-  {
-   "id": "cc_unit_accRdy_kmh_ice",
-   "type": "segments",
-   "picture": "vfd_ice_cc_kmh_dim",
-   "measure": "accRdy",
-   "toggle": [
-    "!units=us",
-    "vfdColor=ice"
-   ],
-   "own": false,
-   "class": "content",
-   "z": 20,
-   "conn": 2,
-   "x": 1688,
-   "y": 440,
-   "w": 64,
-   "h": 36,
-   "segs": [
-    [
-     0,
-     0,
-     64,
-     36
-    ]
-   ],
-   "steps": [
-    1
-   ]
-  },
-  {
-   "id": "cc_unit_accRdy_kmh_blue",
-   "type": "segments",
-   "picture": "vfd_blue_cc_kmh_dim",
-   "measure": "accRdy",
-   "toggle": [
-    "!units=us",
-    "vfdColor=blue"
-   ],
-   "own": false,
-   "class": "content",
-   "z": 20,
-   "conn": 2,
-   "x": 1688,
-   "y": 440,
-   "w": 64,
-   "h": 36,
-   "segs": [
-    [
-     0,
-     0,
-     64,
-     36
-    ]
-   ],
-   "steps": [
-    1
-   ]
-  },
-  {
-   "id": "cc_unit_accRdy_kmh_white",
-   "type": "segments",
-   "picture": "vfd_white_cc_kmh_dim",
-   "measure": "accRdy",
-   "toggle": [
-    "!units=us",
-    "vfdColor=white"
-   ],
-   "own": false,
-   "class": "content",
-   "z": 20,
-   "conn": 2,
-   "x": 1688,
-   "y": 440,
-   "w": 64,
-   "h": 36,
-   "segs": [
-    [
-     0,
-     0,
-     64,
-     36
-    ]
-   ],
-   "steps": [
-    1
-   ]
-  },
-  {
-   "id": "cc_unit_accRdy_kmh_green",
-   "type": "segments",
-   "picture": "vfd_green_cc_kmh_dim",
-   "measure": "accRdy",
-   "toggle": [
-    "!units=us",
-    "vfdColor=green"
-   ],
-   "own": false,
-   "class": "content",
-   "z": 20,
-   "conn": 2,
-   "x": 1688,
-   "y": 440,
-   "w": 64,
-   "h": 36,
-   "segs": [
-    [
-     0,
-     0,
-     64,
-     36
-    ]
-   ],
-   "steps": [
-    1
-   ]
-  },
-  {
-   "id": "cc_unit_ccOn_kmh_mint",
-   "type": "segments",
-   "picture": "vfd_cc_kmh",
-   "measure": "ccOn",
-   "toggle": [
-    "!units=us",
-    "vfdColor=mint"
-   ],
-   "own": false,
-   "class": "content",
-   "z": 20,
-   "conn": 2,
-   "x": 1688,
-   "y": 440,
-   "w": 64,
-   "h": 36,
-   "segs": [
-    [
-     0,
-     0,
-     64,
-     36
-    ]
-   ],
-   "steps": [
-    1
-   ]
-  },
-  {
-   "id": "cc_unit_ccOn_kmh_ice",
-   "type": "segments",
-   "picture": "vfd_ice_cc_kmh",
-   "measure": "ccOn",
-   "toggle": [
-    "!units=us",
-    "vfdColor=ice"
-   ],
-   "own": false,
-   "class": "content",
-   "z": 20,
-   "conn": 2,
-   "x": 1688,
-   "y": 440,
-   "w": 64,
-   "h": 36,
-   "segs": [
-    [
-     0,
-     0,
-     64,
-     36
-    ]
-   ],
-   "steps": [
-    1
-   ]
-  },
-  {
-   "id": "cc_unit_ccOn_kmh_blue",
-   "type": "segments",
-   "picture": "vfd_blue_cc_kmh",
-   "measure": "ccOn",
-   "toggle": [
-    "!units=us",
-    "vfdColor=blue"
-   ],
-   "own": false,
-   "class": "content",
-   "z": 20,
-   "conn": 2,
-   "x": 1688,
-   "y": 440,
-   "w": 64,
-   "h": 36,
-   "segs": [
-    [
-     0,
-     0,
-     64,
-     36
-    ]
-   ],
-   "steps": [
-    1
-   ]
-  },
-  {
-   "id": "cc_unit_ccOn_kmh_white",
-   "type": "segments",
-   "picture": "vfd_white_cc_kmh",
-   "measure": "ccOn",
-   "toggle": [
-    "!units=us",
-    "vfdColor=white"
-   ],
-   "own": false,
-   "class": "content",
-   "z": 20,
-   "conn": 2,
-   "x": 1688,
-   "y": 440,
-   "w": 64,
-   "h": 36,
-   "segs": [
-    [
-     0,
-     0,
-     64,
-     36
-    ]
-   ],
-   "steps": [
-    1
-   ]
-  },
-  {
-   "id": "cc_unit_ccOn_kmh_green",
-   "type": "segments",
-   "picture": "vfd_green_cc_kmh",
-   "measure": "ccOn",
-   "toggle": [
-    "!units=us",
-    "vfdColor=green"
-   ],
-   "own": false,
-   "class": "content",
-   "z": 20,
-   "conn": 2,
-   "x": 1688,
-   "y": 440,
-   "w": 64,
-   "h": 36,
-   "segs": [
-    [
-     0,
-     0,
-     64,
-     36
-    ]
-   ],
-   "steps": [
-    1
-   ]
-  },
-  {
-   "id": "cc_unit_ccRdy_kmh_mint",
-   "type": "segments",
-   "picture": "vfd_cc_kmh_dim",
-   "measure": "ccRdy",
-   "toggle": [
-    "!units=us",
-    "vfdColor=mint"
-   ],
-   "own": false,
-   "class": "content",
-   "z": 20,
-   "conn": 2,
-   "x": 1688,
-   "y": 440,
-   "w": 64,
-   "h": 36,
-   "segs": [
-    [
-     0,
-     0,
-     64,
-     36
-    ]
-   ],
-   "steps": [
-    1
-   ]
-  },
-  {
-   "id": "cc_unit_ccRdy_kmh_ice",
-   "type": "segments",
-   "picture": "vfd_ice_cc_kmh_dim",
-   "measure": "ccRdy",
-   "toggle": [
-    "!units=us",
-    "vfdColor=ice"
-   ],
-   "own": false,
-   "class": "content",
-   "z": 20,
-   "conn": 2,
-   "x": 1688,
-   "y": 440,
-   "w": 64,
-   "h": 36,
-   "segs": [
-    [
-     0,
-     0,
-     64,
-     36
-    ]
-   ],
-   "steps": [
-    1
-   ]
-  },
-  {
-   "id": "cc_unit_ccRdy_kmh_blue",
-   "type": "segments",
-   "picture": "vfd_blue_cc_kmh_dim",
-   "measure": "ccRdy",
-   "toggle": [
-    "!units=us",
-    "vfdColor=blue"
-   ],
-   "own": false,
-   "class": "content",
-   "z": 20,
-   "conn": 2,
-   "x": 1688,
-   "y": 440,
-   "w": 64,
-   "h": 36,
-   "segs": [
-    [
-     0,
-     0,
-     64,
-     36
-    ]
-   ],
-   "steps": [
-    1
-   ]
-  },
-  {
-   "id": "cc_unit_ccRdy_kmh_white",
-   "type": "segments",
-   "picture": "vfd_white_cc_kmh_dim",
-   "measure": "ccRdy",
-   "toggle": [
-    "!units=us",
-    "vfdColor=white"
-   ],
-   "own": false,
-   "class": "content",
-   "z": 20,
-   "conn": 2,
-   "x": 1688,
-   "y": 440,
-   "w": 64,
-   "h": 36,
-   "segs": [
-    [
-     0,
-     0,
-     64,
-     36
-    ]
-   ],
-   "steps": [
-    1
-   ]
-  },
-  {
-   "id": "cc_unit_ccRdy_kmh_green",
-   "type": "segments",
-   "picture": "vfd_green_cc_kmh_dim",
-   "measure": "ccRdy",
-   "toggle": [
-    "!units=us",
-    "vfdColor=green"
-   ],
-   "own": false,
-   "class": "content",
-   "z": 20,
-   "conn": 2,
-   "x": 1688,
-   "y": 440,
-   "w": 64,
-   "h": 36,
-   "segs": [
-    [
-     0,
-     0,
-     64,
-     36
-    ]
-   ],
-   "steps": [
-    1
-   ]
-  },
-  {
-   "id": "cc_unit_accOn_mph_mint",
-   "type": "segments",
-   "picture": "vfd_cc_mph",
+   "picture": "vfd_acc_on_mph",
    "measure": "accOn",
    "toggle": [
     "units=us",
     "vfdColor=mint"
    ],
-   "own": false,
-   "class": "content",
-   "z": 20,
-   "conn": 2,
-   "x": 1688,
-   "y": 440,
-   "w": 64,
-   "h": 36,
+   "z": 27,
    "segs": [
     [
      0,
      0,
+     62,
+     50
+    ],
+    [
+     80,
+     50,
      64,
      36
+    ],
+    [
+     64,
+     30,
+     80,
+     8
+    ],
+    [
+     64,
+     22,
+     80,
+     8
+    ],
+    [
+     64,
+     14,
+     80,
+     8
+    ],
+    [
+     64,
+     6,
+     80,
+     8
     ]
    ],
    "steps": [
-    1
-   ]
+    1,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "own": false,
+   "class": "content",
+   "conn": 2,
+   "x": 1608,
+   "y": 390,
+   "w": 144,
+   "h": 86
   },
   {
-   "id": "cc_unit_accOn_mph_ice",
+   "id": "acc_on_mph_ice",
    "type": "segments",
-   "picture": "vfd_ice_cc_mph",
+   "picture": "vfd_ice_acc_on_mph",
    "measure": "accOn",
    "toggle": [
     "units=us",
     "vfdColor=ice"
    ],
-   "own": false,
-   "class": "content",
-   "z": 20,
-   "conn": 2,
-   "x": 1688,
-   "y": 440,
-   "w": 64,
-   "h": 36,
+   "z": 27,
    "segs": [
     [
      0,
      0,
+     62,
+     50
+    ],
+    [
+     80,
+     50,
      64,
      36
+    ],
+    [
+     64,
+     30,
+     80,
+     8
+    ],
+    [
+     64,
+     22,
+     80,
+     8
+    ],
+    [
+     64,
+     14,
+     80,
+     8
+    ],
+    [
+     64,
+     6,
+     80,
+     8
     ]
    ],
    "steps": [
-    1
-   ]
+    1,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "own": false,
+   "class": "content",
+   "conn": 2,
+   "x": 1608,
+   "y": 390,
+   "w": 144,
+   "h": 86
   },
   {
-   "id": "cc_unit_accOn_mph_blue",
+   "id": "acc_on_mph_blue",
    "type": "segments",
-   "picture": "vfd_blue_cc_mph",
+   "picture": "vfd_blue_acc_on_mph",
    "measure": "accOn",
    "toggle": [
     "units=us",
     "vfdColor=blue"
    ],
-   "own": false,
-   "class": "content",
-   "z": 20,
-   "conn": 2,
-   "x": 1688,
-   "y": 440,
-   "w": 64,
-   "h": 36,
+   "z": 27,
    "segs": [
     [
      0,
      0,
+     62,
+     50
+    ],
+    [
+     80,
+     50,
      64,
      36
+    ],
+    [
+     64,
+     30,
+     80,
+     8
+    ],
+    [
+     64,
+     22,
+     80,
+     8
+    ],
+    [
+     64,
+     14,
+     80,
+     8
+    ],
+    [
+     64,
+     6,
+     80,
+     8
     ]
    ],
    "steps": [
-    1
-   ]
+    1,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "own": false,
+   "class": "content",
+   "conn": 2,
+   "x": 1608,
+   "y": 390,
+   "w": 144,
+   "h": 86
   },
   {
-   "id": "cc_unit_accOn_mph_white",
+   "id": "acc_on_mph_white",
    "type": "segments",
-   "picture": "vfd_white_cc_mph",
+   "picture": "vfd_white_acc_on_mph",
    "measure": "accOn",
    "toggle": [
     "units=us",
     "vfdColor=white"
    ],
-   "own": false,
-   "class": "content",
-   "z": 20,
-   "conn": 2,
-   "x": 1688,
-   "y": 440,
-   "w": 64,
-   "h": 36,
+   "z": 27,
    "segs": [
     [
      0,
      0,
+     62,
+     50
+    ],
+    [
+     80,
+     50,
      64,
      36
+    ],
+    [
+     64,
+     30,
+     80,
+     8
+    ],
+    [
+     64,
+     22,
+     80,
+     8
+    ],
+    [
+     64,
+     14,
+     80,
+     8
+    ],
+    [
+     64,
+     6,
+     80,
+     8
     ]
    ],
    "steps": [
-    1
-   ]
+    1,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "own": false,
+   "class": "content",
+   "conn": 2,
+   "x": 1608,
+   "y": 390,
+   "w": 144,
+   "h": 86
   },
   {
-   "id": "cc_unit_accOn_mph_green",
+   "id": "acc_on_mph_green",
    "type": "segments",
-   "picture": "vfd_green_cc_mph",
+   "picture": "vfd_green_acc_on_mph",
    "measure": "accOn",
    "toggle": [
     "units=us",
     "vfdColor=green"
    ],
-   "own": false,
-   "class": "content",
-   "z": 20,
-   "conn": 2,
-   "x": 1688,
-   "y": 440,
-   "w": 64,
-   "h": 36,
+   "z": 27,
    "segs": [
     [
      0,
      0,
+     62,
+     50
+    ],
+    [
+     80,
+     50,
      64,
      36
+    ],
+    [
+     64,
+     30,
+     80,
+     8
+    ],
+    [
+     64,
+     22,
+     80,
+     8
+    ],
+    [
+     64,
+     14,
+     80,
+     8
+    ],
+    [
+     64,
+     6,
+     80,
+     8
     ]
    ],
    "steps": [
-    1
-   ]
+    1,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "own": false,
+   "class": "content",
+   "conn": 2,
+   "x": 1608,
+   "y": 390,
+   "w": 144,
+   "h": 86
   },
   {
-   "id": "cc_unit_accRdy_mph_mint",
+   "id": "acc_rdy_mph_mint",
    "type": "segments",
-   "picture": "vfd_cc_mph_dim",
+   "picture": "vfd_acc_rdy_mph",
    "measure": "accRdy",
    "toggle": [
     "units=us",
     "vfdColor=mint"
    ],
-   "own": false,
-   "class": "content",
-   "z": 20,
-   "conn": 2,
-   "x": 1688,
-   "y": 440,
-   "w": 64,
-   "h": 36,
+   "z": 27,
    "segs": [
     [
      0,
      0,
+     62,
+     50
+    ],
+    [
+     80,
+     50,
      64,
      36
+    ],
+    [
+     64,
+     30,
+     80,
+     8
+    ],
+    [
+     64,
+     22,
+     80,
+     8
+    ],
+    [
+     64,
+     14,
+     80,
+     8
+    ],
+    [
+     64,
+     6,
+     80,
+     8
     ]
    ],
    "steps": [
-    1
-   ]
+    1,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "own": false,
+   "class": "content",
+   "conn": 2,
+   "x": 1608,
+   "y": 390,
+   "w": 144,
+   "h": 86
   },
   {
-   "id": "cc_unit_accRdy_mph_ice",
+   "id": "acc_rdy_mph_ice",
    "type": "segments",
-   "picture": "vfd_ice_cc_mph_dim",
+   "picture": "vfd_ice_acc_rdy_mph",
    "measure": "accRdy",
    "toggle": [
     "units=us",
     "vfdColor=ice"
    ],
-   "own": false,
-   "class": "content",
-   "z": 20,
-   "conn": 2,
-   "x": 1688,
-   "y": 440,
-   "w": 64,
-   "h": 36,
+   "z": 27,
    "segs": [
     [
      0,
      0,
+     62,
+     50
+    ],
+    [
+     80,
+     50,
      64,
      36
+    ],
+    [
+     64,
+     30,
+     80,
+     8
+    ],
+    [
+     64,
+     22,
+     80,
+     8
+    ],
+    [
+     64,
+     14,
+     80,
+     8
+    ],
+    [
+     64,
+     6,
+     80,
+     8
     ]
    ],
    "steps": [
-    1
-   ]
+    1,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "own": false,
+   "class": "content",
+   "conn": 2,
+   "x": 1608,
+   "y": 390,
+   "w": 144,
+   "h": 86
   },
   {
-   "id": "cc_unit_accRdy_mph_blue",
+   "id": "acc_rdy_mph_blue",
    "type": "segments",
-   "picture": "vfd_blue_cc_mph_dim",
+   "picture": "vfd_blue_acc_rdy_mph",
    "measure": "accRdy",
    "toggle": [
     "units=us",
     "vfdColor=blue"
    ],
-   "own": false,
-   "class": "content",
-   "z": 20,
-   "conn": 2,
-   "x": 1688,
-   "y": 440,
-   "w": 64,
-   "h": 36,
+   "z": 27,
    "segs": [
     [
      0,
      0,
+     62,
+     50
+    ],
+    [
+     80,
+     50,
      64,
      36
+    ],
+    [
+     64,
+     30,
+     80,
+     8
+    ],
+    [
+     64,
+     22,
+     80,
+     8
+    ],
+    [
+     64,
+     14,
+     80,
+     8
+    ],
+    [
+     64,
+     6,
+     80,
+     8
     ]
    ],
    "steps": [
-    1
-   ]
+    1,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "own": false,
+   "class": "content",
+   "conn": 2,
+   "x": 1608,
+   "y": 390,
+   "w": 144,
+   "h": 86
   },
   {
-   "id": "cc_unit_accRdy_mph_white",
+   "id": "acc_rdy_mph_white",
    "type": "segments",
-   "picture": "vfd_white_cc_mph_dim",
+   "picture": "vfd_white_acc_rdy_mph",
    "measure": "accRdy",
    "toggle": [
     "units=us",
     "vfdColor=white"
    ],
-   "own": false,
-   "class": "content",
-   "z": 20,
-   "conn": 2,
-   "x": 1688,
-   "y": 440,
-   "w": 64,
-   "h": 36,
+   "z": 27,
    "segs": [
     [
      0,
      0,
+     62,
+     50
+    ],
+    [
+     80,
+     50,
      64,
      36
+    ],
+    [
+     64,
+     30,
+     80,
+     8
+    ],
+    [
+     64,
+     22,
+     80,
+     8
+    ],
+    [
+     64,
+     14,
+     80,
+     8
+    ],
+    [
+     64,
+     6,
+     80,
+     8
     ]
    ],
    "steps": [
-    1
-   ]
+    1,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "own": false,
+   "class": "content",
+   "conn": 2,
+   "x": 1608,
+   "y": 390,
+   "w": 144,
+   "h": 86
   },
   {
-   "id": "cc_unit_accRdy_mph_green",
+   "id": "acc_rdy_mph_green",
    "type": "segments",
-   "picture": "vfd_green_cc_mph_dim",
+   "picture": "vfd_green_acc_rdy_mph",
    "measure": "accRdy",
    "toggle": [
     "units=us",
     "vfdColor=green"
    ],
-   "own": false,
-   "class": "content",
-   "z": 20,
-   "conn": 2,
-   "x": 1688,
-   "y": 440,
-   "w": 64,
-   "h": 36,
+   "z": 27,
    "segs": [
     [
      0,
      0,
+     62,
+     50
+    ],
+    [
+     80,
+     50,
      64,
      36
+    ],
+    [
+     64,
+     30,
+     80,
+     8
+    ],
+    [
+     64,
+     22,
+     80,
+     8
+    ],
+    [
+     64,
+     14,
+     80,
+     8
+    ],
+    [
+     64,
+     6,
+     80,
+     8
     ]
    ],
    "steps": [
-    1
-   ]
+    1,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "own": false,
+   "class": "content",
+   "conn": 2,
+   "x": 1608,
+   "y": 390,
+   "w": 144,
+   "h": 86
   },
   {
-   "id": "cc_unit_ccOn_mph_mint",
+   "id": "cc_on_mph_mint",
    "type": "segments",
-   "picture": "vfd_cc_mph",
+   "picture": "vfd_cc_on_mph",
    "measure": "ccOn",
    "toggle": [
     "units=us",
     "vfdColor=mint"
    ],
-   "own": false,
-   "class": "content",
-   "z": 20,
-   "conn": 2,
-   "x": 1688,
-   "y": 440,
-   "w": 64,
-   "h": 36,
+   "z": 27,
    "segs": [
     [
      0,
      0,
+     62,
+     50
+    ],
+    [
+     80,
+     50,
      64,
      36
     ]
    ],
    "steps": [
+    1,
     1
-   ]
+   ],
+   "own": false,
+   "class": "content",
+   "conn": 2,
+   "x": 1608,
+   "y": 390,
+   "w": 144,
+   "h": 86
   },
   {
-   "id": "cc_unit_ccOn_mph_ice",
+   "id": "cc_on_mph_ice",
    "type": "segments",
-   "picture": "vfd_ice_cc_mph",
+   "picture": "vfd_ice_cc_on_mph",
    "measure": "ccOn",
    "toggle": [
     "units=us",
     "vfdColor=ice"
    ],
-   "own": false,
-   "class": "content",
-   "z": 20,
-   "conn": 2,
-   "x": 1688,
-   "y": 440,
-   "w": 64,
-   "h": 36,
+   "z": 27,
    "segs": [
     [
      0,
      0,
+     62,
+     50
+    ],
+    [
+     80,
+     50,
      64,
      36
     ]
    ],
    "steps": [
+    1,
     1
-   ]
+   ],
+   "own": false,
+   "class": "content",
+   "conn": 2,
+   "x": 1608,
+   "y": 390,
+   "w": 144,
+   "h": 86
   },
   {
-   "id": "cc_unit_ccOn_mph_blue",
+   "id": "cc_on_mph_blue",
    "type": "segments",
-   "picture": "vfd_blue_cc_mph",
+   "picture": "vfd_blue_cc_on_mph",
    "measure": "ccOn",
    "toggle": [
     "units=us",
     "vfdColor=blue"
    ],
-   "own": false,
-   "class": "content",
-   "z": 20,
-   "conn": 2,
-   "x": 1688,
-   "y": 440,
-   "w": 64,
-   "h": 36,
+   "z": 27,
    "segs": [
     [
      0,
      0,
+     62,
+     50
+    ],
+    [
+     80,
+     50,
      64,
      36
     ]
    ],
    "steps": [
+    1,
     1
-   ]
+   ],
+   "own": false,
+   "class": "content",
+   "conn": 2,
+   "x": 1608,
+   "y": 390,
+   "w": 144,
+   "h": 86
   },
   {
-   "id": "cc_unit_ccOn_mph_white",
+   "id": "cc_on_mph_white",
    "type": "segments",
-   "picture": "vfd_white_cc_mph",
+   "picture": "vfd_white_cc_on_mph",
    "measure": "ccOn",
    "toggle": [
     "units=us",
     "vfdColor=white"
    ],
-   "own": false,
-   "class": "content",
-   "z": 20,
-   "conn": 2,
-   "x": 1688,
-   "y": 440,
-   "w": 64,
-   "h": 36,
+   "z": 27,
    "segs": [
     [
      0,
      0,
+     62,
+     50
+    ],
+    [
+     80,
+     50,
      64,
      36
     ]
    ],
    "steps": [
+    1,
     1
-   ]
+   ],
+   "own": false,
+   "class": "content",
+   "conn": 2,
+   "x": 1608,
+   "y": 390,
+   "w": 144,
+   "h": 86
   },
   {
-   "id": "cc_unit_ccOn_mph_green",
+   "id": "cc_on_mph_green",
    "type": "segments",
-   "picture": "vfd_green_cc_mph",
+   "picture": "vfd_green_cc_on_mph",
    "measure": "ccOn",
    "toggle": [
     "units=us",
     "vfdColor=green"
    ],
-   "own": false,
-   "class": "content",
-   "z": 20,
-   "conn": 2,
-   "x": 1688,
-   "y": 440,
-   "w": 64,
-   "h": 36,
+   "z": 27,
    "segs": [
     [
      0,
      0,
+     62,
+     50
+    ],
+    [
+     80,
+     50,
      64,
      36
     ]
    ],
    "steps": [
+    1,
     1
-   ]
+   ],
+   "own": false,
+   "class": "content",
+   "conn": 2,
+   "x": 1608,
+   "y": 390,
+   "w": 144,
+   "h": 86
   },
   {
-   "id": "cc_unit_ccRdy_mph_mint",
+   "id": "cc_rdy_mph_mint",
    "type": "segments",
-   "picture": "vfd_cc_mph_dim",
+   "picture": "vfd_cc_rdy_mph",
    "measure": "ccRdy",
    "toggle": [
     "units=us",
     "vfdColor=mint"
    ],
-   "own": false,
-   "class": "content",
-   "z": 20,
-   "conn": 2,
-   "x": 1688,
-   "y": 440,
-   "w": 64,
-   "h": 36,
+   "z": 27,
    "segs": [
     [
      0,
      0,
+     62,
+     50
+    ],
+    [
+     80,
+     50,
      64,
      36
     ]
    ],
    "steps": [
+    1,
     1
-   ]
+   ],
+   "own": false,
+   "class": "content",
+   "conn": 2,
+   "x": 1608,
+   "y": 390,
+   "w": 144,
+   "h": 86
   },
   {
-   "id": "cc_unit_ccRdy_mph_ice",
+   "id": "cc_rdy_mph_ice",
    "type": "segments",
-   "picture": "vfd_ice_cc_mph_dim",
+   "picture": "vfd_ice_cc_rdy_mph",
    "measure": "ccRdy",
    "toggle": [
     "units=us",
     "vfdColor=ice"
    ],
-   "own": false,
-   "class": "content",
-   "z": 20,
-   "conn": 2,
-   "x": 1688,
-   "y": 440,
-   "w": 64,
-   "h": 36,
+   "z": 27,
    "segs": [
     [
      0,
      0,
+     62,
+     50
+    ],
+    [
+     80,
+     50,
      64,
      36
     ]
    ],
    "steps": [
+    1,
     1
-   ]
+   ],
+   "own": false,
+   "class": "content",
+   "conn": 2,
+   "x": 1608,
+   "y": 390,
+   "w": 144,
+   "h": 86
   },
   {
-   "id": "cc_unit_ccRdy_mph_blue",
+   "id": "cc_rdy_mph_blue",
    "type": "segments",
-   "picture": "vfd_blue_cc_mph_dim",
+   "picture": "vfd_blue_cc_rdy_mph",
    "measure": "ccRdy",
    "toggle": [
     "units=us",
     "vfdColor=blue"
    ],
-   "own": false,
-   "class": "content",
-   "z": 20,
-   "conn": 2,
-   "x": 1688,
-   "y": 440,
-   "w": 64,
-   "h": 36,
+   "z": 27,
    "segs": [
     [
      0,
      0,
+     62,
+     50
+    ],
+    [
+     80,
+     50,
      64,
      36
     ]
    ],
    "steps": [
+    1,
     1
-   ]
+   ],
+   "own": false,
+   "class": "content",
+   "conn": 2,
+   "x": 1608,
+   "y": 390,
+   "w": 144,
+   "h": 86
   },
   {
-   "id": "cc_unit_ccRdy_mph_white",
+   "id": "cc_rdy_mph_white",
    "type": "segments",
-   "picture": "vfd_white_cc_mph_dim",
+   "picture": "vfd_white_cc_rdy_mph",
    "measure": "ccRdy",
    "toggle": [
     "units=us",
     "vfdColor=white"
    ],
-   "own": false,
-   "class": "content",
-   "z": 20,
-   "conn": 2,
-   "x": 1688,
-   "y": 440,
-   "w": 64,
-   "h": 36,
+   "z": 27,
    "segs": [
     [
      0,
      0,
+     62,
+     50
+    ],
+    [
+     80,
+     50,
      64,
      36
     ]
    ],
    "steps": [
+    1,
     1
-   ]
+   ],
+   "own": false,
+   "class": "content",
+   "conn": 2,
+   "x": 1608,
+   "y": 390,
+   "w": 144,
+   "h": 86
   },
   {
-   "id": "cc_unit_ccRdy_mph_green",
+   "id": "cc_rdy_mph_green",
    "type": "segments",
-   "picture": "vfd_green_cc_mph_dim",
+   "picture": "vfd_green_cc_rdy_mph",
    "measure": "ccRdy",
    "toggle": [
     "units=us",
     "vfdColor=green"
    ],
-   "own": false,
-   "class": "content",
-   "z": 20,
-   "conn": 2,
-   "x": 1688,
-   "y": 440,
-   "w": 64,
-   "h": 36,
+   "z": 27,
    "segs": [
     [
      0,
      0,
+     62,
+     50
+    ],
+    [
+     80,
+     50,
      64,
      36
     ]
    ],
    "steps": [
+    1,
     1
-   ]
+   ],
+   "own": false,
+   "class": "content",
+   "conn": 2,
+   "x": 1608,
+   "y": 390,
+   "w": 144,
+   "h": 86
   },
   {
    "id": "limit_ring",
@@ -19913,7 +19913,7 @@
    "picture": "vfd_limit_ring",
    "measure": "speedLimit",
    "class": "content",
-   "z": 20,
+   "z": 26,
    "conn": 2,
    "x": 664,
    "y": 202,
@@ -20558,7 +20558,7 @@
    "id": "limit",
    "type": "text",
    "class": "content",
-   "z": 24,
+   "z": 26,
    "conn": 1,
    "text": "{{speedLimit}}",
    "test": "888",
