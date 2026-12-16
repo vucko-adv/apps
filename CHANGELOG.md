@@ -4,6 +4,8 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 16 2026
 
+- **Zeiger 0.90.13:** **VFD** (the VFD chat): the coolant icon lined up with the middle tick over it (it sat 2 px right); the ACC car with its distance bars and the plain cruise control icon centred on the three-digit set speed. Layouts, the face with the thermometer, acc_* / cc_* pictures in all 5 colours, previews. Watermark run after the VFD chat's build (an earlier run in the middle of its build had split the diesel pictures; it built again).
+
 - **Zeiger 0.90.12:** **Apex** (the Apex chat, on runtime 0.90.11): one grey rev band for every colour and style (apex_rpm0..4, apex_diesel_rpm0..4, "zoneColors": ["rev.to", orange, red]), so a colour change keeps the band and holds the face: no curtain (bench 8079: Ice -> Java clean and Ice -> Twilight sport, 6 of 63 layers go, the rest stay, held 90-158 ms; 63 layers, 2.9 MiB); the 44 per-colour rev pictures deleted. ACC distance: four leaning dashes right of the set speed, lit up to the distance (acc_on_* in the theme's colour for accOn, acc_rdy grey for accRdy, acc_track their dark track for accBars; connection 2).
   **VFD** (the VFD chat, car test Dec 16 2026): FUEL AVG / FUEL NOW showed L/100 in US units; the unit is now text, L/100 or mpg by the units setting (the BC consumption pictures without the unit, vfd_unit_s font; bench 31.8 mpg / 7.4 L/100). The start self-test lit the ACC car and the plain cruise control icon over each other: intros/vfd.json holds ccOn / ccRdy at 0 while it runs (the real values after 1.3 s); without "Start animation" (the old self-test) both still light. The late ACC picture was fixed in 0.90.7 (runtime and VFD's half steps). Watermark run again.
 
