@@ -2610,12 +2610,13 @@ class HudApp {
             return this.car && this.car.data().demo ? 7.4 : null;
         }
         if (name === 'avgSpeed') return this._avgSpeed();
-        // (0.83.0, VFD's BC window) the average fuel use, l/100 km: ours from the fuel rate once it has 1 km (or since a
-        // long BC press reset it), else the car's trip computer's
+        // (0.83.0, VFD's BC window) the average fuel use, l/100 km; (0.91.1, the user: as the car shows it) the car's trip
+        // computer's first, ours from the fuel rate (once it has 1 km) only while the car sends none
         if (name === 'consTrip') {
-            if (this.car.data().demo) return 7.4;
+            const car = this._raw('consAvg');
+            if (isNum(car)) return car;
             if (this.fuelKm >= 1) return Math.min(99.9, this.tripFuelL / this.fuelKm * 100);
-            return this.fuelOwn ? null : this._raw('consAvg');
+            return null;
         }
         // the consumption now: a number, or the first number in the car's message; 0.1 l/100 km (a guess: KombiIF's
         // average's scale); past 99 l/100 km, or none: the average instead

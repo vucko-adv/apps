@@ -4,6 +4,8 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 16 2026
 
+- **Zeiger 0.91.1:** average fuel use (`{{consTrip}}`: Apex, VFD, Vintage) now reads the car's trip computer first (KombiIF statusBordcomputerAverage, as `{{consAvg}}` already did on Corsa and VFD), the user's wish; Zeiger's own figure from the fuel rate only while the car sends none. A held BC button no longer resets the fuel average (the car's resets in the car); it still resets the average speed.
+
 - **Zeiger 0.91.0:** **Vintage** (the Vintage chat): new layout. Water, oil and fuel lie as bars in one window. The speed window is wider, with the speed limit sign and KM/H inside. A new cruise control / ACC window shows the set speed and ACC distance. The bottom row of dot fields holds outside temperature, clock, a parking brake / Auto Hold lamp, BC pages (the BC button turns them), the drive mode in its colour and P R N D S M. TURBO, ECON and the dot strips are removed. All four colours, petrol and diesel.
   - Runtime: `{{is:<token>:<value>:<shown>}}` shows <shown> instead of the value (a token can't hold '+': SPORT+ as `SPORTp`); measures `parkBrake` (1 while statusParkingBrake or statusContactHandBrake says on, from the fields the Car test already reads; no new reads) and `autoHold` (null until its field is found in the Lab), both lit at once (STATE_RAW).
   - Settings: the BC button's text names Vintage too; "VFD: right window" is now "BC page (VFD, Vintage)".
