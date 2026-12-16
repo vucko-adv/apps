@@ -46039,6 +46039,22 @@
    "toggle": "apexLeft=consumption"
   },
   {
+   "id": "top_consNow_unit",
+   "type": "text",
+   "class": "content",
+   "z": 13,
+   "conn": 1,
+   "text": "{{u:cons}}",
+   "font": "apex_unit",
+   "color": "dim",
+   "align": "right",
+   "x": 585,
+   "y": 317,
+   "w": 49,
+   "h": 26,
+   "toggle": "apexLeft=consumption"
+  },
+  {
    "id": "low_boost_val",
    "type": "text",
    "class": "content",
@@ -46148,6 +46164,22 @@
    "y": 401,
    "w": 99,
    "h": 29,
+   "toggle": "apexLeft=consumption"
+  },
+  {
+   "id": "low_consAvg_unit",
+   "type": "text",
+   "class": "content",
+   "z": 13,
+   "conn": 1,
+   "text": "{{u:cons}}",
+   "font": "apex_unit",
+   "color": "dim",
+   "align": "right",
+   "x": 585,
+   "y": 405,
+   "w": 49,
+   "h": 26,
    "toggle": "apexLeft=consumption"
   },
   {
