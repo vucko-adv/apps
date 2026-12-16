@@ -20604,6 +20604,86 @@
    "toggle": "vfdBc=range"
   },
   {
+   "id": "bc_unit_consAvg_L100",
+   "type": "text",
+   "class": "content",
+   "z": 25,
+   "conn": 1,
+   "text": "L/100",
+   "test": "L/100",
+   "font": "vfd_unit_s",
+   "color": "win",
+   "align": "center",
+   "x": 1785,
+   "y": 640,
+   "w": 93,
+   "h": 28,
+   "toggle": [
+    "vfdBc=consAvg",
+    "!units=us"
+   ]
+  },
+  {
+   "id": "bc_unit_consAvg_mpg",
+   "type": "text",
+   "class": "content",
+   "z": 25,
+   "conn": 1,
+   "text": "mpg",
+   "test": "mpg",
+   "font": "vfd_unit_s",
+   "color": "win",
+   "align": "center",
+   "x": 1785,
+   "y": 640,
+   "w": 93,
+   "h": 28,
+   "toggle": [
+    "vfdBc=consAvg",
+    "units=us"
+   ]
+  },
+  {
+   "id": "bc_unit_consNow_L100",
+   "type": "text",
+   "class": "content",
+   "z": 25,
+   "conn": 1,
+   "text": "L/100",
+   "test": "L/100",
+   "font": "vfd_unit_s",
+   "color": "win",
+   "align": "center",
+   "x": 1785,
+   "y": 640,
+   "w": 93,
+   "h": 28,
+   "toggle": [
+    "vfdBc=consNow",
+    "!units=us"
+   ]
+  },
+  {
+   "id": "bc_unit_consNow_mpg",
+   "type": "text",
+   "class": "content",
+   "z": 25,
+   "conn": 1,
+   "text": "mpg",
+   "test": "mpg",
+   "font": "vfd_unit_s",
+   "color": "win",
+   "align": "center",
+   "x": 1785,
+   "y": 640,
+   "w": 93,
+   "h": 28,
+   "toggle": [
+    "vfdBc=consNow",
+    "units=us"
+   ]
+  },
+  {
    "id": "bc_unit_avgSpeed",
    "type": "text",
    "class": "content",
@@ -20614,9 +20694,9 @@
    "font": "vfd_unit_s",
    "color": "win",
    "align": "center",
-   "x": 1789,
+   "x": 1785,
    "y": 640,
-   "w": 80,
+   "w": 89,
    "h": 28,
    "toggle": "vfdBc=avgSpeed"
   },
