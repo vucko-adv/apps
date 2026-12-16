@@ -435,6 +435,21 @@ const CRUISE_SOURCES = [
 ];
 const CLOCK_RAW = { clockH: true, clockM: true, clockS: true };   // _raw()'s clock measures (Concours's clock)
 const CRUISE_RAW = { accOn: true, accRdy: true, accBars: true, ccOn: true, ccRdy: true };   // _raw()'s cruise names
+// (0.90.7, VFD car test Dec 16 2026) states, not amounts (0 / 1, 1 + ACC's distance): a segments bar on one lights at
+// once. Eased as a bar is, 0 -> 1 crept up on a step of 1 and reached it only after ~10 s (VFD's ACC car)
+const STATE_RAW = { accOn: true, accRdy: true, accBars: true, ccOn: true, ccRdy: true, noPassing: true, noPassEnd: true, nextLimitOn: true, leadOn: true };
+// a segments bar's measure eased toward the car's value (120 ms), states at once; near enough snaps (it never quite gets there)
+function easeBar(x, raw, now, measure) {
+    const dt = x.t ? Math.min(500, now - x.t) : 0;
+    x.t = now;
+    if (!isNum(raw)) x.value = null;
+    else if (!isNum(x.value) || STATE_RAW[measure] === true) x.value = raw;
+    else {
+        const v = x.value + (raw - x.value) * (1 - Math.exp(-dt / 120));
+        x.value = Math.abs(raw - v) <= Math.abs(raw) * 1e-4 + 1e-6 ? raw : v;
+    }
+    return x.value;
+}
 // the "spring" needles and bands: ~30 Hz (0.50.8; 60 Hz in the car outran cluster-render, which writes an image layer at
 // most 30 times a second, and the head unit's CPU, so they trailed the engine), a late tick logged (once a minute at most)
 const NEEDLE_MS = 33, NEEDLE_LATE_MS = 150, NEEDLE_LOG_MS = 60000;
@@ -4871,12 +4886,7 @@ class HudApp {
         if (page) v = !w.toggle || this._toggleOn(w.toggle) ? Number.MAX_VALUE : null;
         else if (w.measure === 'rpm') v = this.rpmF;
         else {
-            const raw = this._needleValue(w.measure);
-            const dt = x.t ? Math.min(500, now - x.t) : 0;
-            x.t = now;
-            if (!isNum(raw)) x.value = null;
-            else x.value = isNum(x.value) ? x.value + (raw - x.value) * (1 - Math.exp(-dt / 120)) : raw;
-            v = x.value;
+            v = easeBar(x, this._needleValue(w.measure), now, w.measure);
         }
         // the power-on self-test lights every segment (but those the start animation moves itself)
         if (!page && this.testUntil > now && !this._introScripted(w.measure)) v = Number.MAX_VALUE;
@@ -4983,10 +4993,7 @@ class HudApp {
         if (!w.zone) {      // a plain bar: its measure eased as _updateSegments does
             if (w.measure === 'rpm') sv = this.rpmF;
             else {
-                const raw = this._needleValue(w.measure), dt = x.t ? Math.min(500, now - x.t) : 0;
-                x.t = now;
-                x.value = !isNum(raw) ? null : isNum(x.value) ? x.value + (raw - x.value) * (1 - Math.exp(-dt / 120)) : raw;
-                sv = x.value;
+                sv = easeBar(x, this._needleValue(w.measure), now, w.measure);
             }
         } else sv = w.spring ? this._move(x, this._needleValue('rpm'), now) : this.rpmF;
         const test = this.testUntil > now && (w.zone || !this._introScripted(w.measure)), BIG = 60000;
