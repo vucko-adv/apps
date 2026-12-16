@@ -19981,6 +19981,7 @@
    "own": false,
    "picture": "vfd_limit_ring",
    "measure": "speedLimit",
+   "toggle": "signs=eu",
    "class": "content",
    "z": 26,
    "conn": 2,
@@ -19994,6 +19995,151 @@
      0,
      84,
      84
+    ]
+   ],
+   "steps": [
+    1
+   ]
+  },
+  {
+   "id": "limit_sign_mint",
+   "type": "segments",
+   "own": false,
+   "picture": "vfd_limit_sign",
+   "measure": "speedLimit",
+   "toggle": [
+    "signs=us",
+    "vfdColor=mint"
+   ],
+   "class": "content",
+   "z": 26,
+   "conn": 2,
+   "x": 665,
+   "y": 193,
+   "w": 82,
+   "h": 98,
+   "segs": [
+    [
+     0,
+     0,
+     82,
+     98
+    ]
+   ],
+   "steps": [
+    1
+   ]
+  },
+  {
+   "id": "limit_sign_ice",
+   "type": "segments",
+   "own": false,
+   "picture": "vfd_ice_limit_sign",
+   "measure": "speedLimit",
+   "toggle": [
+    "signs=us",
+    "vfdColor=ice"
+   ],
+   "class": "content",
+   "z": 26,
+   "conn": 2,
+   "x": 665,
+   "y": 193,
+   "w": 82,
+   "h": 98,
+   "segs": [
+    [
+     0,
+     0,
+     82,
+     98
+    ]
+   ],
+   "steps": [
+    1
+   ]
+  },
+  {
+   "id": "limit_sign_blue",
+   "type": "segments",
+   "own": false,
+   "picture": "vfd_blue_limit_sign",
+   "measure": "speedLimit",
+   "toggle": [
+    "signs=us",
+    "vfdColor=blue"
+   ],
+   "class": "content",
+   "z": 26,
+   "conn": 2,
+   "x": 665,
+   "y": 193,
+   "w": 82,
+   "h": 98,
+   "segs": [
+    [
+     0,
+     0,
+     82,
+     98
+    ]
+   ],
+   "steps": [
+    1
+   ]
+  },
+  {
+   "id": "limit_sign_white",
+   "type": "segments",
+   "own": false,
+   "picture": "vfd_white_limit_sign",
+   "measure": "speedLimit",
+   "toggle": [
+    "signs=us",
+    "vfdColor=white"
+   ],
+   "class": "content",
+   "z": 26,
+   "conn": 2,
+   "x": 665,
+   "y": 193,
+   "w": 82,
+   "h": 98,
+   "segs": [
+    [
+     0,
+     0,
+     82,
+     98
+    ]
+   ],
+   "steps": [
+    1
+   ]
+  },
+  {
+   "id": "limit_sign_green",
+   "type": "segments",
+   "own": false,
+   "picture": "vfd_green_limit_sign",
+   "measure": "speedLimit",
+   "toggle": [
+    "signs=us",
+    "vfdColor=green"
+   ],
+   "class": "content",
+   "z": 26,
+   "conn": 2,
+   "x": 665,
+   "y": 193,
+   "w": 82,
+   "h": 98,
+   "segs": [
+    [
+     0,
+     0,
+     82,
+     98
     ]
    ],
    "steps": [
@@ -20637,7 +20783,25 @@
    "x": 669,
    "y": 229,
    "w": 86,
-   "h": 31
+   "h": 31,
+   "toggle": "signs=eu"
+  },
+  {
+   "id": "limit_us",
+   "type": "text",
+   "class": "content",
+   "z": 26,
+   "conn": 1,
+   "text": "{{speedLimit}}",
+   "test": "88",
+   "font": "vfd_lim",
+   "color": "fg",
+   "align": "center",
+   "x": 677,
+   "y": 245,
+   "w": 70,
+   "h": 31,
+   "toggle": "signs=us"
   },
   {
    "id": "speed_unit",

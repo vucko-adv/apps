@@ -2,8 +2,8 @@
   "id": "zeiger",
   "title": "Zeiger",
   "description": "Zeiger is in beta: custom themes for the BMW instrument cluster, from 80s LCD dashes to photo themes. A hobby project by an enthusiast, made to make every drive a little nicer and to give back to the community that keeps custom iDrive apps going. Not made by or connected with BMW. Improved all the time.",
-  "whatsNew": "Cleanup: Zeiger no longer checks for another HUD app every 2 seconds (it was never there). Lab: the log's first line says how Zeiger's last run ended. Average fuel use comes from the car's trip computer. Vintage redesigned (0.91.0).",
-  "version": "0.91.3",
+  "whatsNew": "New setting Road signs (Units and time): Europe's red ring or the US/Canada SPEED LIMIT sign. VFD: the SPEED LIMIT sign with Road signs set to North America. Lab: the log's first line says how Zeiger's last run ended. Average fuel use comes from the car's trip computer.",
+  "version": "0.92.0",
   "vendor": "custom",
   "loggingId": "OAZG",
   "maxDiskUsage": 67108864,
@@ -381,6 +381,22 @@
         [
           "metric",
           "km/h, °C, bar"
+        ]
+      ]
+    },
+    {
+      "key": "signs",
+      "label": "Road signs: the speed limit as Europe's red ring, or the white SPEED LIMIT sign of the US and Canada (themes that have it)",
+      "type": "choice",
+      "default": "eu",
+      "options": [
+        [
+          "eu",
+          "Europe"
+        ],
+        [
+          "us",
+          "North America"
         ]
       ]
     },

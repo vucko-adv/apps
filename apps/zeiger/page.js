@@ -65,6 +65,7 @@ const GROUPS = [
     ] },
     { name: 'Units and time', about: 'US units: the themes show mph, mi and °F where they can; some dials still have km/h drawn on.', rows: [
         ['units', 'Units', 'speed, temperatures, pressure'],
+        ['signs', 'Road signs', 'speed limit: red ring, or the white US / Canada sign'],
         ['clock', 'Clock', '12 or 24 hours'],
         ['timeZone', 'Time zone', 'the head unit\'s clock runs on UTC'],
         ['tankLitres', 'Fuel tank', 'for the fuel level, where the engine unit doesn\'t give it'],

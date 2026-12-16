@@ -4,6 +4,10 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 17 2026
 
+- **Zeiger 0.92.0:** new setting **Road signs** (`signs`, Settings and the page's Units and time): `eu` (default) shows the speed limit as Europe's red ring, `us` as the upright white SPEED LIMIT sign of the US and Canada, kept apart from Units (the UK has mph and the red ring, Canada km/h and the white sign). Layouts pick with `"toggle": "signs=us"` / `"signs=eu"`; a change rebuilds the theme.
+  - **VFD** (the VFD chat): with Road signs set to North America, the speed limit shows as an upright SPEED LIMIT sign in the theme's colour instead of the red ring (all 5 colours and diesel).
+  - Still open: `{{speedLimit}}` is taken as km/h; a US car's camera may report mph (unitOfMeasurementSpeedLimit), to check from the first US log.
+
 - **Zeiger 0.91.3:** internal cleanup. `shared/screen.js` is gone: it let Zeiger step aside for a separate HUD app on older cluster-render (before 0.5.1, when the cluster and the HUD shared one scene), writing a file in /dev/shm every 2 s and reading the other app's. Zeiger has no such partner, so it did nothing but that work. Code comments, font sources and older entries here no longer name the project Zeiger started from; LICENSE and NOTICE keep its MIT credit. Checked on the bench; not yet on a car.
 
 ## Dec 16 2026
