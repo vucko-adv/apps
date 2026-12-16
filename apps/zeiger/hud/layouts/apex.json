@@ -46330,13 +46330,33 @@
    "class": "content",
    "z": 14,
    "conn": 1,
-   "text": "{{ambient}}",
+   "text": "{{ambientMild}}",
    "font": "apex_val",
    "color": "fg",
    "align": "right",
-   "x": 1485,
+   "x": 1477,
    "y": 520,
-   "w": 84,
+   "w": 92,
+   "h": 29
+  },
+  {
+   "id": "ambient_ice",
+   "type": "text",
+   "class": "content",
+   "z": 14,
+   "conn": 1,
+   "text": "{{isnt:ambientIce:K:}}{{ambientIce}}",
+   "font": "apex_val",
+   "color": [
+    120,
+    190,
+    255,
+    255
+   ],
+   "align": "right",
+   "x": 1462,
+   "y": 520,
+   "w": 107,
    "h": 29
   },
   {
