@@ -288,7 +288,7 @@
  * {{spd:<i>}} (speed scale label i of SPEED_SCALE: 0..200 mph, 0..320 km/h) {{range}} {{u:distLc}} (mi, km) {{u:dist}} (MI, KM) {{ambient}} (outside, signed: +75) {{u:speedLc}} (mph, km/h) {{ampmLc}} (am, pm) {{torque}} {{u:torque}} (lb-ft, Nm) {{torquePct}} {{powerPct}} (% of config.engine's peak) {{boostHi}} {{boostMid}}
  * (gauge labels for 1.4 / 0.7 bar in the display unit) {{stage}} (P R N, D / S / M by the shifter programme) {{gearInD}} (gear number while in D) {{stageOrGear}} (P R N, D / S, the gear number in manual) {{mode}} (COMFORT, SPORT, SPORT PLUS, SPORT INDIVIDUAL, ECO PRO, ...)
  * {{temp:<deg C>}} (that temperature in the display unit, °F rounded to 10, for gauge labels) {{setup:engine|chassis|steering|gearbox}} (what that part is set to in the drive mode now)
- * {{time}} {{ampm}} {{u:temp}} (°F / °C) {{gLat}} {{gLong}} (g, 2 decimals) {{brakeG}} (braking g, 0.00 while not slowing; {{accelG}} the same while speeding up;
+ * {{u:cons}} (mpg, l/100: {{consNow}} {{consTrip}} {{consAvg}} follow it) {{time}} {{ampm}} {{u:temp}} (°F / °C) {{gLat}} {{gLong}} (g, 2 decimals) {{brakeG}} (braking g, 0.00 while not slowing; {{accelG}} the same while speeding up;
  * also a needle's / segments' "measure") {{isnt:<token>:<value>[:<other>...]}} (the value unless the token shows it or
  * one of the others; {{is:...}}'s opposite) {{gSide}} ("0.42 L", "0.42 R")
  * {{gFwd}} ("0.31 ACC", "0.31 BRK") {{gBest}} (the most g this drive) {{gMax}} (the G-meter's range, "1.2") {{signal:<car.data() key>}} (raw, 1 decimal).
@@ -864,7 +864,8 @@ class HudApp {
         this.tripMs = 0;                 // ms moving, for {{avgSpeed}}
         // (0.83.0) fuel burnt (l, from the engine unit's fuel rate) over km driven, for {{consTrip}}; fuelOwn once a
         // long BC press reset it (before that the car's own average shows until ours has 1 km)
-        this.fuelL = 0; this.fuelKm = 0; this.fuelOwn = false;
+        // (0.90.8) its own field: this.fuelL is the tank's level (KombiIF), which made the average 99.9 (Apex car test)
+        this.tripFuelL = 0; this.fuelKm = 0; this.fuelOwn = false;
         this.tripT = 0;
         this.driveMode = null;           // 'comfort' | 'sport' | 'eco', once the car has said
         this.driveRaw = null;            // a drive mode value the car sent that we don't know (shown in the status)
@@ -1196,7 +1197,7 @@ class HudApp {
         if (!key || this.setting('bcButton') === false || !st.item(key)) { this.log.info('BC long press (' + why + ')'); return; }
         const page = st.get(key);
         if (page === 'avgSpeed') { this.tripKm = 0; this.tripMs = 0; }
-        else if (page === 'consAvg' || page === 'consumption') { this.fuelL = 0; this.fuelKm = 0; this.fuelOwn = true; }
+        else if (page === 'consAvg' || page === 'consumption') { this.tripFuelL = 0; this.fuelKm = 0; this.fuelOwn = true; }
         else { this.log.info('BC long press (' + why + '): nothing to reset on ' + page); return; }
         this.log.info('BC long press (' + why + '): ' + page + ' reset');
     }
@@ -2602,7 +2603,7 @@ class HudApp {
         // long BC press reset it), else the car's trip computer's
         if (name === 'consTrip') {
             if (this.car.data().demo) return 7.4;
-            if (this.fuelKm >= 1) return Math.min(99.9, this.fuelL / this.fuelKm * 100);
+            if (this.fuelKm >= 1) return Math.min(99.9, this.tripFuelL / this.fuelKm * 100);
             return this.fuelOwn ? null : this._raw('consAvg');
         }
         // the consumption now: a number, or the first number in the car's message; 0.1 l/100 km (a guess: KombiIF's
@@ -2755,8 +2756,17 @@ class HudApp {
             }
             case 'u:torque': return us ? 'lb-ft' : 'Nm';
             case 'powerHp': { const v = this._raw('powerHp'); return isNum(v) ? String(Math.round(v)) : '--'; }   // (0.73) hp in any units
-            case 'consAvg': { const v = this._raw('consAvg'); return isNum(v) ? v.toFixed(1) : '--'; }   // (0.76) l/100 km, as the car's trip computer
-            case 'consTrip': case 'consNow': { const v = this._raw(tok); return isNum(v) ? v.toFixed(1) : '--'; }   // (0.83.0) l/100 km
+            // (0.76) l/100 km, as the car's trip computer; (0.83.0) ours and now. (0.90.8) mpg (US) in US units, {{u:cons}}
+            // names it; standing still (consNow is l/h then) 0 mpg
+            case 'consAvg': case 'consTrip': case 'consNow': {
+                const v = this._raw(tok);
+                if (!isNum(v)) return '--';
+                if (!us) return v.toFixed(1);
+                const kmh = this._raw('speed');
+                if (tok === 'consNow' && !(isNum(kmh) && kmh >= 5)) return '0.0';
+                return (v > 0.1 ? Math.min(99.9, 235.215 / v) : 99.9).toFixed(1);
+            }
+            case 'u:cons': return us ? 'mpg' : 'l/100';
             case 'power': {          // kW from the crank torque and rpm; hp in US units
                 const d = this.car.data(), rpm = this._raw('rpm');
                 if (!isNum(d.torque) || !isNum(rpm)) return '--';
@@ -2839,7 +2849,11 @@ class HudApp {
                 const c = this._cruiseNow(), on = /On$/.test(tok);
                 if (!c || c.active !== on) return '';
                 if (/^cruiseLabel/.test(tok)) return (c.acc || isNum(c.dist) ? 'ACC' : 'CRUISE') + (on ? '' : '  READY');
-                return isNum(c.set) ? String(c.set) : '';
+                if (!isNum(c.set)) return '';
+                // (0.90.8) the set speed in the car's display unit (a guess from its temperature / tyre units, as the
+                // TPMS values): shown in ours
+                const ct = this.carUnits || {}, carMph = ct.temp ? ct.temp === 'F' : !!ct.psiSeen;
+                return String(Math.round(us && !carMph ? c.set * 0.621371 : !us && carMph ? c.set / 0.621371 : c.set));
             }
             case 'mode': case 'modeShort': {
                 // the demo drive sends no drive mode: COMFORT there, so a theme's mode line shows on the bench (Zeiger)
@@ -3100,9 +3114,17 @@ class HudApp {
         this._status();
     }
 
-    /** Whether the old theme can stay up while the new one is made (HOLD_* above): pixel memory and layer counts. */
-    _canHold(old, plan, oldPx) {
+    /** Whether the old theme can stay up while the new one is made (HOLD_* above): pixel memory and layer counts.
+     *  (0.90.8) stay (ci:ref -> true): the same theme again, the layers kept are in the plan already, so of the old only
+     *  the going count (Apex Clean -> Sport counted its GPU bars twice and put up the curtain, car test Dec 16 2026). */
+    _canHold(old, plan, oldPx, stay) {
         if (this.noHold || this.target !== 'panel' || !old.refs.length || this.curtain) return false;
+        if (stay) {
+            oldPx = 0;
+            old.sheets.forEach((x) => { if (x.ref && !stay[x.ci + ':' + x.ref]) oldPx += x.w * x.h * 8; });
+            old.own.forEach((o) => { if (!stay[o.ci + ':' + o.ref] && IMAGE_TYPES[o.w.type] && !o.tl) oldPx += this._ownPx(o.w); });
+            old = Object.assign({}, old, { refs: old.refs.filter((r) => !stay[r.key]), assets: (old.assets || []).filter((a) => !a.lk || !stay[a.lk]) });
+        }
         let px = 0;
         plan.forEach((e) => {
             if (e.kind === 'sheet') px += e.w * e.h * 8;
@@ -3481,8 +3503,9 @@ class HudApp {
         this.widgets.forEach((x) => {
             if (!x.sheet && x.ref && x.c) old.own.push({ w: x.w, c: x.c, ci: x.ci, ref: x.ref, tl: !!x.tl, tex: x.texRef || 0, seg: x.seg ? { ref: x.seg.ref, tex: x.seg.tex, tab: x.seg.tab } : null });
             // (0.87.2) seg: a GPU bar's own assets, sampled by its layer only (it goes in _dropOld, never kept: _ownKey)
-            if (x.asset && x.c) old.assets.push({ c: x.c, ci: x.ci, ref: x.asset, ak: x.ci + ':' + x.w.picture, patch: !!x.patchAssets, seg: !!x.seg });
-            if (x.patchAssets && x.c) x.patchAssets.forEach((r) => old.assets.push({ c: x.c, ci: x.ci, ref: r, seg: !!x.seg }));
+            const lk = x.ref ? x.ci + ':' + x.ref : null;   // (0.90.8) the layer it goes with (_canHold's stay)
+            if (x.asset && x.c) old.assets.push({ c: x.c, ci: x.ci, ref: x.asset, ak: x.ci + ':' + x.w.picture, patch: !!x.patchAssets, seg: !!x.seg, lk });
+            if (x.patchAssets && x.c) x.patchAssets.forEach((r) => old.assets.push({ c: x.c, ci: x.ci, ref: r, seg: !!x.seg, lk }));
         });
         this.oldPending = old;
         if (!this.retrying) this.retries = 0;
@@ -3687,7 +3710,7 @@ class HudApp {
                     .concat(old.own.filter((o) => !stay[o.ci + ':' + o.ref]).map((o) => o.w.id));
                 // (0.75, the user: a Customise pick loaded everything again) the layers that stay stay; only the ones that
                 // go are held (at their own z: the new ones, made later, go over them) until the new ones show
-                partial = this._canHold(old, plan, oldPx);
+                partial = this._canHold(old, plan, oldPx, stay);
                 // (0.88.2, the user: a change on Apex loaded the whole theme again) when the going can't be held (Apex's
                 // GPU bars twice would take connection 2's 16 assets), the curtain covers only the part that changes:
                 // the layers that stay show through the change
@@ -4603,7 +4626,7 @@ class HudApp {
         this.tripT = now;
         // (0.83.0) the fuel, standing still too (the idle counts in an average, as BMW's), while the rate is fresh
         if (!d.demo && isNum(this.rateLph) && now - this.rateAt < RATE_STALE_MS) {
-            this.fuelL += this.rateLph * dt / 3600000;
+            this.tripFuelL += this.rateLph * dt / 3600000;
             if (isNum(d.speed) && d.speed >= 2) this.fuelKm += d.speed * dt / 3600000;
         }
         if (d.demo || !isNum(d.speed) || d.speed < 2) return;

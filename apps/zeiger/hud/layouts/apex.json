@@ -46384,7 +46384,7 @@
    "font": "apex_limit",
    "color": "fg",
    "align": "left",
-   "x": 342,
+   "x": 360,
    "y": 520,
    "w": 92,
    "h": 29
@@ -46436,7 +46436,7 @@
    "h": 20
   },
   {
-   "id": "mode_comfort",
+   "id": "mode_comfort_clean",
    "type": "text",
    "class": "content",
    "z": 17,
@@ -46448,7 +46448,28 @@
    "x": 780,
    "y": 511,
    "w": 361,
-   "h": 20
+   "h": 20,
+   "toggle": [
+    "apexStyle=clean"
+   ]
+  },
+  {
+   "id": "mode_comfort_sport",
+   "type": "text",
+   "class": "content",
+   "z": 17,
+   "conn": 2,
+   "text": "{{is:mode:COMFORT}}{{is:mode:COMFORT PLUS}}{{is:mode:COMFORT INDIVIDUAL}}",
+   "font": "apex_mode",
+   "color": "fg",
+   "align": "center",
+   "x": 780,
+   "y": 511,
+   "w": 361,
+   "h": 20,
+   "toggle": [
+    "apexStyle=sport"
+   ]
   },
   {
    "id": "mode_eco",
