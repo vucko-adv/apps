@@ -415,8 +415,6 @@ class Page {
         [120, 240, 360, 480, 600, 900, 1300, 1700].forEach((ms) => setTimeout(() => this.kick(), ms));
     }
     use(v) {
-        const scr = this.hud.screen;
-        if (scr) { if (v !== 'off' && scr.otherOn()) scr.claim(); else scr.release(); }
         this.set(this.key(), v);
     }
 

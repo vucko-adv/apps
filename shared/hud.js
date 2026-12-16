@@ -12,10 +12,7 @@
  * config.statusName names it on the status row ("HUD", "Cluster").
  * Which layout: with the "byMode" setting on and the car's drive mode known (FES
  * statusFESVehicleDynamicSwitchHMI), the "inComfort" / "inSport" / "inEco" setting; otherwise "hudLayout".
- * The layout name "off" draws nothing, so BMW's own HUD or cluster shows (and the other app can have the
- * shared scene: cluster-render never shows the HUD and the cluster panel at once). The two apps tell each other
- * what they show (screen.js): when the driver gives the screen to the other one (page.js asks first), this one
- * draws nothing until a theme or layout is picked on its own page again.
+ * The layout name "off" draws nothing, so BMW's own HUD or cluster shows.
  * The colour theme is the layout's own "theme" when it has one (the cluster themes), else the "hudTheme"
  * setting (auto = Night after sunset).
  *
@@ -335,7 +332,6 @@ const shaders = require('./shaders');
 const calibration = require('./calibration');
 const Car = require('./kit/car');
 const Waze = require('./waze');
-const Screen = require('./screen');
 const badges = require('./badges');
 const Runs = require('./runs');
 const tz = require('./tz');
@@ -913,10 +909,6 @@ class HudApp {
         this.hasWithMap = false;         // the chosen layout has a "withMap"
         this.mapVariantT = null;
         this.noSelfTestOnce = false;
-        // the screen shared with the other app (screen.js): stepping aside while the driver gave it to the other one
-        this.screen = new Screen(this.target === 'panel' ? 'cluster' : 'hud', ctx.dataDir, this.log,
-            () => !!(this.started && this.activeName && this.activeName !== 'off'), () => this._guard('screen', () => this._rebuild()),
-            () => this.scenesApart === true);
         // cluster-render 0.5.1+ gives the panel its own scene id, so the cluster and the HUD can show at once; null until
         // its status says (sceneIdsOf), false while they share one (older versions, or a panel fallen back after the guard)
         this.scenesApart = null;
@@ -930,8 +922,6 @@ class HudApp {
         this._setupVehicleData();
         this.layouts.onChange(() => this._rebuild());
         ctx.settings.onChange((key) => {
-            // a theme or layout picked anywhere (the page asks first, the kit's All settings list doesn't): no longer stepping aside
-            if (['hudLayout', 'inComfort', 'inSport', 'inEco', 'byMode'].indexOf(key) >= 0 && this.screen.yielded) this.screen.release();
             if (PLACE_KEYS.indexOf(key) >= 0) this._guard('place', () => this._place());
             else if (LIVE_KEYS.indexOf(key) >= 0) this.widgets.forEach((x) => { x.last = null; });
             else if (QUIET_KEYS.indexOf(key) >= 0) { /* the home-screen widget's, the probe's: not the cluster's */ }
@@ -1603,7 +1593,6 @@ class HudApp {
             this.scenesApart = apart;
             this.log.info(apart ? 'cluster and HUD on their own scenes (panel ' + ids.panel + ', hud ' + ids.hud + '): both apps can show at once'
                 : 'cluster and HUD share scene ' + ids.panel + ': one app at a time');
-            this.screen.beat();
         });
     }
 
@@ -1639,7 +1628,6 @@ class HudApp {
         this._status();
         this._startDme();
         if (this.waze) { this.waze.start(); this._wazeWant(); }
-        this.screen.start();
     }
 
     /** Waze's map on the panel only while the setting is on and the theme shown has a map window. */
@@ -1747,7 +1735,6 @@ class HudApp {
         clearTimeout(this.mapVariantT); this.mapVariantT = null;
         if (this.waze) this._guard('waze stop', () => this.waze.stop());
         if (this.mapFeed) { clearInterval(this.mapFeed.timer); if (this.hosting) this._guard('unhost', () => this.client.unhost('map')); }
-        this._guard('screen stop', () => this.screen.stop());
         this.clients.forEach((c) => c.close());
         this.atlases.clear();
         this.tfonts.clear();
@@ -1904,7 +1891,6 @@ class HudApp {
 
     /** The layout name to show now: per drive mode when that's on and known, else the plain setting. */
     _layoutName() {
-        if (this.screen && this.screen.yielded) return 'off';
         if (this.claimBy) return 'off';
         return this._chosenName();
     }
@@ -2039,7 +2025,6 @@ class HudApp {
             : this.driveMode ? ' (' + MODE_NAME[this.driveMode] + ')' : ' (drive mode not seen yet)') : '';
         const what = this.target === 'panel' ? 'cluster' : 'HUD';
         if (this.activeName === 'off' && this.claimBy) return this.label + ' off: ' + this.claimBy.charAt(0).toUpperCase() + this.claimBy.slice(1) + ' has the HUD; it comes back when that app lets go';
-        if (this.activeName === 'off' && this.screen.yielded) return this.label + ' off: ' + this.screen.otherName + ' has the screen, pick one here to take it back';
         if (this.activeName === 'off') return this.label + ' off' + mode + ": BMW's own " + what + ' shows';
         const name = this._layoutLabel(this.activeName);
         const d = this.car.data();

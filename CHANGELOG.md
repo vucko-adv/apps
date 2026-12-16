@@ -2,6 +2,10 @@
 
 Newest first. Dates are when the build was pushed.
 
+## Dec 17 2026
+
+- **Zeiger 0.91.3:** internal cleanup. `shared/screen.js` is gone: it let Zeiger step aside for a separate HUD app on older cluster-render (before 0.5.1, when the cluster and the HUD shared one scene), writing a file in /dev/shm every 2 s and reading the other app's. Zeiger has no such partner, so it did nothing but that work. Code comments, font sources and older entries here no longer name the project Zeiger started from; LICENSE and NOTICE keep its MIT credit. Checked on the bench; not yet on a car.
+
 ## Dec 16 2026
 
 - **Zeiger 0.91.2:** the app fell out in the car and its log had just rotated (256 KB), so the lines before it were gone from the Lab. Now: at start the runtime reads how the previous run ended (its last FATAL line, a clean exit, a SIGTERM/SIGINT/SIGHUP now logged, or no last word: stopped from outside) with its last line and memory, logs it as "previous run ended ..." and the Lab shows it first (`ctx.lastRun`); the Lab log also reads the rotated file's end; the 10 s display line carries the memory (MB). The car's log confirmed the trip computer's average: consumptionAverage1BC1 72-74 is 7.2-7.4 l/100 km, and the engine unit gives no fuel rate, so the car's figure is the only one.
