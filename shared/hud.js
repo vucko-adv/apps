@@ -2459,13 +2459,19 @@ class HudApp {
             if (col === null && val === null) return;
             c = { state: col === 1 || col === 2 || col === 4 ? 'on' : col === 3 || col === 5 ? 'rdy' : 'off',
                 set: val !== null && val >= 1 && val < 1000 ? Math.round(val) : null };
-            const sa = acc && get(acc, 'symbolACC'), bars = acc && get(acc, 'bars');
+            const sa = acc && get(acc, 'symbolACC'), bars0 = acc && get(acc, 'bars'), bars = bars0 !== undefined && bars0 !== null ? bars0 : get(v, 'accBarsHUD');   // (0.90.6) the car's log names accBarsHUD (no ?? on the car's Node 8)
             const symAcc = typeof sa === 'string' && !/^\d+$/.test(sa) ? (/OFF$/i.test(sa) ? 0 : 1) : en(sa, ['LDM_CAR_OFF']);
             const nb = typeof bars === 'string' ? (/(\d)\D*$/.exec(bars) || [])[1] : bars;
             c.acc = (symAcc !== null && symAcc !== 0) || (typeof sym === 'string' && /ACC|DCC/i.test(sym));
             if (isNum(+nb) && +nb >= 1 && +nb <= 6) c.dist = Math.min(4, Math.round(+nb));
             c.sym = sym;
         }
+        // (0.90.6, car log Dec 16 2026) after the brake the car says standby with cruiseCtrlSpeedHUD 65535: the set speed
+        // is kept (BMW shows it grey); off forgets it
+        if (!this.cruiseSet) this.cruiseSet = {};
+        if (c.state === 'off') this.cruiseSet[key] = null;
+        else if (isNum(c.set)) this.cruiseSet[key] = c.set;
+        else if (c.state === 'rdy' && isNum(this.cruiseSet[key])) c.set = this.cruiseSet[key];
         if (!this.cruiseSrc) this.cruiseSrc = {};
         this.cruiseSrc[key] = { c, at: Date.now() };
         const text = key + ' ' + c.state + ' set ' + c.set + (key === 'dds' ? ' sym ' + c.sym + ' acc ' + c.acc + ' bars ' + c.dist : '');
@@ -2480,7 +2486,7 @@ class HudApp {
         // DisplayDataServer2 while it answers (10 s), else the older one; on: a set speed and not off
         const src = this.cruiseSrc || {}, fresh = (k) => src[k] && Date.now() - src[k].at < 10000 ? src[k].c : null;
         const c = fresh('dds2') || fresh('dds'), old = fresh('dds');
-        if (c && c.state !== 'off' && isNum(c.set))
+        if (c && c.state !== 'off' && (isNum(c.set) || c.state === 'rdy'))   // ready: with no set speed known too
             return { on: true, active: c.state === 'on', set: c.set, acc: !!(old && old.acc), dist: old && isNum(old.dist) ? old.dist : null };
         if (!c && this.car.data().demo) return { on: true, active: true, set: 130, acc: true, dist: 3 };
         return null;
@@ -2818,7 +2824,7 @@ class HudApp {
                 const c = this._cruiseNow(), on = /On$/.test(tok);
                 if (!c || c.active !== on) return '';
                 if (/^cruiseLabel/.test(tok)) return (c.acc || isNum(c.dist) ? 'ACC' : 'CRUISE') + (on ? '' : '  READY');
-                return String(c.set);
+                return isNum(c.set) ? String(c.set) : '';
             }
             case 'mode': case 'modeShort': {
                 // the demo drive sends no drive mode: COMFORT there, so a theme's mode line shows on the bench (Zeiger)
