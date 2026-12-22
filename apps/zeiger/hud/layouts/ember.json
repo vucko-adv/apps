@@ -15,7 +15,7 @@
    "road": "road"
   }
  },
- "_about": "Ember (Zeiger 0.42.0; Customise 0.45.0): a photo of an old BMW saloon at night in a field, its cabin lit red (cluster-design/ember/build.html). The car big in the lower middle; above it the speed with km/h and a hairline rev line, the selector letter, the gear and the drive mode on the left, range and the clock with the outside temperature on the right, warm white and a warm grey. Customise: the big readouts in one of four fonts (emberFont: barlow, clean, retro, motor), the M badge under the car (emberMid). The speed limit the front camera reads (Zeiger 0.50.0, {{speedLimit}}) in a small black and white round sign right of the speed, only while there is one. The rev line amber then the cabin red from the rev range (zoneSteps / zoneColors), faint ahead of the rpm. Barlow, Barlow Semi Condensed, Inter Tight, Jost and Saira Condensed (OFL). Widget reference: shared/hud.js header.",
+ "_about": "Ember (Zeiger 0.42.0; Customise 0.45.0): a photo of an old BMW saloon at night in a field, its cabin lit red (cluster-design/ember/build.html). The car big in the lower middle; above it the speed with km/h and a hairline rev line, the selector letter, the gear and the drive mode on the left, range and the clock with the outside temperature on the right, warm white and a warm grey. Customise: the big readouts in one of four fonts (emberFont: barlow, clean, retro, motor), the M badge under the car (emberMid). The speed limit the front camera reads (Zeiger 0.50.0, {{speedLimit}}) in a small round sign right of the speed, only while there is one; with Road signs = North America (signs=us, Zeiger 0.92) an upright SPEED LIMIT sign there instead, the next limit a smaller one above it. The rev line amber then the cabin red from the rev range (zoneSteps / zoneColors), faint ahead of the rpm. Barlow, Barlow Semi Condensed, Inter Tight, Jost and Saira Condensed (OFL). Widget reference: shared/hud.js header.",
  "widgets": [
   {
    "id": "bg",
@@ -1212,6 +1212,7 @@
    "own": false,
    "picture": "ember_next",
    "measure": "nextLimitOn",
+   "toggle": "signs=eu",
    "segs": [
     [
      0,
@@ -1243,7 +1244,49 @@
    "x": 1129,
    "y": 114,
    "w": 42,
-   "h": 19
+   "h": 19,
+   "toggle": "signs=eu"
+  },
+  {
+   "id": "next_ring_us",
+   "type": "segments",
+   "own": false,
+   "picture": "ember_next_us",
+   "measure": "nextLimitOn",
+   "toggle": "signs=us",
+   "segs": [
+    [
+     0,
+     0,
+     44,
+     50
+    ]
+   ],
+   "steps": [
+    1
+   ],
+   "class": "content",
+   "z": 3,
+   "x": 1128,
+   "y": 101,
+   "w": 44,
+   "h": 50
+  },
+  {
+   "id": "next_us",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "{{nextLimit}}",
+   "font": "p_next",
+   "color": "fg",
+   "align": "center",
+   "x": 1131,
+   "y": 112,
+   "w": 38,
+   "h": 19,
+   "toggle": "signs=us"
   },
   {
    "id": "nopass_ring",
@@ -1275,6 +1318,7 @@
    "own": false,
    "picture": "ember_limit",
    "measure": "speedLimit",
+   "toggle": "signs=eu",
    "segs": [
     [
      0,
@@ -1306,7 +1350,49 @@
    "x": 1120,
    "y": 158,
    "w": 60,
-   "h": 26
+   "h": 26,
+   "toggle": "signs=eu"
+  },
+  {
+   "id": "limit_sign",
+   "type": "segments",
+   "own": false,
+   "picture": "ember_limit_sign",
+   "measure": "speedLimit",
+   "toggle": "signs=us",
+   "segs": [
+    [
+     0,
+     0,
+     60,
+     74
+    ]
+   ],
+   "steps": [
+    1
+   ],
+   "class": "content",
+   "z": 3,
+   "x": 1120,
+   "y": 133,
+   "w": 60,
+   "h": 74
+  },
+  {
+   "id": "limit_us",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "{{speedLimit}}",
+   "font": "p_lim",
+   "color": "fg",
+   "align": "center",
+   "x": 1123,
+   "y": 172,
+   "w": 54,
+   "h": 26,
+   "toggle": "signs=us"
   },
   {
    "id": "speed",

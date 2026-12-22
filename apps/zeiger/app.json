@@ -2,8 +2,8 @@
   "id": "zeiger",
   "title": "Zeiger",
   "description": "Zeiger is in beta: custom themes for the BMW instrument cluster, from 80s LCD dashes to photo themes. A hobby project by an enthusiast, made to make every drive a little nicer and to give back to the community that keeps custom iDrive apps going. Not made by or connected with BMW. Improved all the time.",
-  "whatsNew": "Customise: every drive mode can have its own colour and look of a theme (with Change with the drive mode on), colours as swatches, full names, a Default button, and Vintage's BC page. Also a smaller download and less memory.",
-  "version": "0.94.0",
+  "whatsNew": "Apex: a brighter, cleaner rev bar. VFD: hot coolant and ice warnings, AM / PM, shift flash, tidier coolant scale. Ember: the US/Canada SPEED LIMIT sign (Road signs: North America).",
+  "version": "0.95.0",
   "vendor": "custom",
   "loggingId": "OAZG",
   "maxDiskUsage": 67108864,
@@ -666,7 +666,7 @@
     },
     {
       "key": "shiftFlash",
-      "label": "Shift flash (Apex): the rev band flashes 500 rpm before the shift point, brighter 250 before, red at it",
+      "label": "Shift flash (Apex, VFD): the rev band flashes 500 rpm before the shift point, brighter 250 before, red at it",
       "type": "bool",
       "default": true
     },

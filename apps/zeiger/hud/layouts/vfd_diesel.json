@@ -189,9 +189,9 @@
    "z": 3,
    "conn": 0,
    "x": 1340,
-   "y": 241,
+   "y": 248,
    "w": 488,
-   "h": 96,
+   "h": 88,
    "toggle": [
     "vfdColor=mint"
    ]
@@ -204,9 +204,9 @@
    "z": 3,
    "conn": 0,
    "x": 1340,
-   "y": 241,
+   "y": 248,
    "w": 488,
-   "h": 96,
+   "h": 88,
    "toggle": [
     "vfdColor=ice"
    ]
@@ -219,9 +219,9 @@
    "z": 3,
    "conn": 0,
    "x": 1340,
-   "y": 241,
+   "y": 248,
    "w": 488,
-   "h": 96,
+   "h": 88,
    "toggle": [
     "vfdColor=blue"
    ]
@@ -234,9 +234,9 @@
    "z": 3,
    "conn": 0,
    "x": 1340,
-   "y": 241,
+   "y": 248,
    "w": 488,
-   "h": 96,
+   "h": 88,
    "toggle": [
     "vfdColor=white"
    ]
@@ -249,9 +249,9 @@
    "z": 3,
    "conn": 0,
    "x": 1340,
-   "y": 241,
+   "y": 248,
    "w": 488,
-   "h": 96,
+   "h": 88,
    "toggle": [
     "vfdColor=green"
    ]
@@ -17662,6 +17662,76 @@
    ]
   },
   {
+   "id": "water_hot",
+   "type": "segments",
+   "own": false,
+   "picture": "vfd_water_hot",
+   "measure": "coolant",
+   "class": "content",
+   "z": 28,
+   "conn": 2,
+   "x": 1558,
+   "y": 274,
+   "w": 52,
+   "h": 52,
+   "segs": [
+    [
+     0,
+     0,
+     52,
+     52
+    ]
+   ],
+   "steps": [
+    115.5
+   ]
+  },
+  {
+   "id": "shiftflash",
+   "type": "bandflash",
+   "toggle": "shiftFlash",
+   "class": "content",
+   "conn": 2,
+   "z": 22,
+   "x": 430,
+   "y": 370,
+   "w": 1084,
+   "h": 84,
+   "geo": [
+    460,
+    4,
+    256,
+    1
+   ],
+   "top": [
+    400,
+    400,
+    560,
+    10
+   ],
+   "bandH": 24,
+   "stages": [
+    [
+     -500,
+     "fg"
+    ],
+    [
+     -250,
+     [
+      255,
+      196,
+      40,
+      255
+     ]
+    ],
+    [
+     0,
+     "arc"
+    ]
+   ],
+   "hz": 5
+  },
+  {
    "id": "acc_bars_mint",
    "type": "segments",
    "picture": "vfd_acc_bars",
@@ -20311,20 +20381,305 @@
    "h": 31
   },
   {
-   "id": "ambient",
+   "id": "ambient_C",
    "type": "text",
    "class": "content",
    "z": 22,
    "conn": 1,
-   "text": "{{ambientN}}{{u:temp}}",
-   "test": "-88°C",
+   "text": "{{ambientMild}}{{isnt:ambientMild:DC:}}",
+   "test": "-88DC",
    "font": "vfd_dots",
    "color": "win",
    "align": "right",
    "x": 1177,
    "y": 621,
    "w": 108,
-   "h": 31
+   "h": 31,
+   "toggle": "!units=us"
+  },
+  {
+   "id": "ambient_ice_C_mint",
+   "type": "text",
+   "class": "content",
+   "z": 22,
+   "conn": 1,
+   "text": "{{isnt:ambientIce:W:}}{{ambientIce}}{{isnt:ambientIce:DC:}}",
+   "test": " ",
+   "font": "vfd_dots",
+   "color": [
+    185,
+    225,
+    255,
+    255
+   ],
+   "align": "right",
+   "x": 1166,
+   "y": 621,
+   "w": 126,
+   "h": 31,
+   "toggle": [
+    "!units=us",
+    "vfdColor=mint"
+   ]
+  },
+  {
+   "id": "ambient_ice_C_ice",
+   "type": "text",
+   "class": "content",
+   "z": 22,
+   "conn": 1,
+   "text": "{{isnt:ambientIce:W:}}{{ambientIce}}{{isnt:ambientIce:DC:}}",
+   "test": " ",
+   "font": "vfd_dots",
+   "color": [
+    120,
+    190,
+    255,
+    255
+   ],
+   "align": "right",
+   "x": 1166,
+   "y": 621,
+   "w": 126,
+   "h": 31,
+   "toggle": [
+    "!units=us",
+    "vfdColor=ice"
+   ]
+  },
+  {
+   "id": "ambient_ice_C_blue",
+   "type": "text",
+   "class": "content",
+   "z": 22,
+   "conn": 1,
+   "text": "{{isnt:ambientIce:W:}}{{ambientIce}}{{isnt:ambientIce:DC:}}",
+   "test": " ",
+   "font": "vfd_dots",
+   "color": [
+    120,
+    190,
+    255,
+    255
+   ],
+   "align": "right",
+   "x": 1166,
+   "y": 621,
+   "w": 126,
+   "h": 31,
+   "toggle": [
+    "!units=us",
+    "vfdColor=blue"
+   ]
+  },
+  {
+   "id": "ambient_ice_C_white",
+   "type": "text",
+   "class": "content",
+   "z": 22,
+   "conn": 1,
+   "text": "{{isnt:ambientIce:W:}}{{ambientIce}}{{isnt:ambientIce:DC:}}",
+   "test": " ",
+   "font": "vfd_dots",
+   "color": [
+    120,
+    190,
+    255,
+    255
+   ],
+   "align": "right",
+   "x": 1166,
+   "y": 621,
+   "w": 126,
+   "h": 31,
+   "toggle": [
+    "!units=us",
+    "vfdColor=white"
+   ]
+  },
+  {
+   "id": "ambient_ice_C_green",
+   "type": "text",
+   "class": "content",
+   "z": 22,
+   "conn": 1,
+   "text": "{{isnt:ambientIce:W:}}{{ambientIce}}{{isnt:ambientIce:DC:}}",
+   "test": " ",
+   "font": "vfd_dots",
+   "color": [
+    185,
+    225,
+    255,
+    255
+   ],
+   "align": "right",
+   "x": 1166,
+   "y": 621,
+   "w": 126,
+   "h": 31,
+   "toggle": [
+    "!units=us",
+    "vfdColor=green"
+   ]
+  },
+  {
+   "id": "ambient_F",
+   "type": "text",
+   "class": "content",
+   "z": 22,
+   "conn": 1,
+   "text": "{{ambientMild}}{{isnt:ambientMild:DF:}}",
+   "test": "-88DF",
+   "font": "vfd_dots",
+   "color": "win",
+   "align": "right",
+   "x": 1177,
+   "y": 621,
+   "w": 108,
+   "h": 31,
+   "toggle": "units=us"
+  },
+  {
+   "id": "ambient_ice_F_mint",
+   "type": "text",
+   "class": "content",
+   "z": 22,
+   "conn": 1,
+   "text": "{{isnt:ambientIce:W:}}{{ambientIce}}{{isnt:ambientIce:DF:}}",
+   "test": " ",
+   "font": "vfd_dots",
+   "color": [
+    185,
+    225,
+    255,
+    255
+   ],
+   "align": "right",
+   "x": 1166,
+   "y": 621,
+   "w": 126,
+   "h": 31,
+   "toggle": [
+    "units=us",
+    "vfdColor=mint"
+   ]
+  },
+  {
+   "id": "ambient_ice_F_ice",
+   "type": "text",
+   "class": "content",
+   "z": 22,
+   "conn": 1,
+   "text": "{{isnt:ambientIce:W:}}{{ambientIce}}{{isnt:ambientIce:DF:}}",
+   "test": " ",
+   "font": "vfd_dots",
+   "color": [
+    120,
+    190,
+    255,
+    255
+   ],
+   "align": "right",
+   "x": 1166,
+   "y": 621,
+   "w": 126,
+   "h": 31,
+   "toggle": [
+    "units=us",
+    "vfdColor=ice"
+   ]
+  },
+  {
+   "id": "ambient_ice_F_blue",
+   "type": "text",
+   "class": "content",
+   "z": 22,
+   "conn": 1,
+   "text": "{{isnt:ambientIce:W:}}{{ambientIce}}{{isnt:ambientIce:DF:}}",
+   "test": " ",
+   "font": "vfd_dots",
+   "color": [
+    120,
+    190,
+    255,
+    255
+   ],
+   "align": "right",
+   "x": 1166,
+   "y": 621,
+   "w": 126,
+   "h": 31,
+   "toggle": [
+    "units=us",
+    "vfdColor=blue"
+   ]
+  },
+  {
+   "id": "ambient_ice_F_white",
+   "type": "text",
+   "class": "content",
+   "z": 22,
+   "conn": 1,
+   "text": "{{isnt:ambientIce:W:}}{{ambientIce}}{{isnt:ambientIce:DF:}}",
+   "test": " ",
+   "font": "vfd_dots",
+   "color": [
+    120,
+    190,
+    255,
+    255
+   ],
+   "align": "right",
+   "x": 1166,
+   "y": 621,
+   "w": 126,
+   "h": 31,
+   "toggle": [
+    "units=us",
+    "vfdColor=white"
+   ]
+  },
+  {
+   "id": "ambient_ice_F_green",
+   "type": "text",
+   "class": "content",
+   "z": 22,
+   "conn": 1,
+   "text": "{{isnt:ambientIce:W:}}{{ambientIce}}{{isnt:ambientIce:DF:}}",
+   "test": " ",
+   "font": "vfd_dots",
+   "color": [
+    185,
+    225,
+    255,
+    255
+   ],
+   "align": "right",
+   "x": 1166,
+   "y": 621,
+   "w": 126,
+   "h": 31,
+   "toggle": [
+    "units=us",
+    "vfdColor=green"
+   ]
+  },
+  {
+   "id": "ampm",
+   "type": "text",
+   "class": "content",
+   "z": 22,
+   "conn": 1,
+   "text": "{{ampm}}",
+   "test": "AM",
+   "font": "vfd_dots",
+   "color": "win",
+   "align": "center",
+   "x": 1064,
+   "y": 636,
+   "w": 54,
+   "h": 31,
+   "toggle": "clock=12h"
   },
   {
    "id": "range",

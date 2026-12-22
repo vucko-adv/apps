@@ -4,6 +4,12 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 22 2026
 
+- **Zeiger 0.95.0:** three themes (their chats).
+  - **Apex:** the rev bar fills with clean, full-colour blocks from 0 rpm, with black gaps, dark unlit blocks and a shorter white tip (all 5 colours, Clean and Sport, petrol and diesel).
+  - **VFD:** the coolant icon is symmetric and centred under its tick and turns red over 115 °C; the red dashes at H are gone. The outside temperature turns ice blue with a snowflake at 3 °C and under. AM / PM by the 12-hour clock. The rev band flashes toward the shift point (setting Shift flash, whose text now names VFD too). All 5 colours and diesel.
+  - **Ember:** with Road signs set to North America, the speed limit shows as an upright SPEED LIMIT sign in Ember's warm white instead of the round red sign, the next limit as a smaller sign behind it (all photos and fonts).
+  - Checked on the bench; not yet on a car.
+
 - **Zeiger 0.94.0:** **Customise** reworked (page.js), and a look per drive mode.
   - **Per drive mode:** with "Change with the drive mode" on, Customise edits the mode picked in the gallery ("Apex in Sport"), and its picks are kept for that mode only (setting `modeLooks`, `{ inSport: { apexColour: "mblue" } }`; a pick a mode hasn't is the setting's own value). hud.js `LOOKS` lists the settings that can differ; a change of mode rebuilds the theme only when its picks differ (`_lookSig`). Picks the BC button steps (Apex's left block, Corsa's ring 2, the BC page) stay one for every mode and say so. The gallery's pictures follow the mode.
   - **The panel:** one shape for every theme: the name over its options, which take the panel's whole width (names were cut off); colours as swatches (Apex, VFD, Vintage); the colour, photo or face first; Reset while something is changed, else Default (the theme's own picks, shown on the preview until Apply).

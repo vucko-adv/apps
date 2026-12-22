@@ -1463,7 +1463,7 @@
     "f": 10,
     "z": 0.8
    },
-   "head": 300,
+   "head": 180,
    "toggle": [
     "apexStyle=clean",
     "apexColour=ice"
@@ -1879,7 +1879,7 @@
     "f": 10,
     "z": 0.8
    },
-   "head": 300,
+   "head": 180,
    "toggle": [
     "apexStyle=clean",
     "apexColour=mblue"
@@ -2295,7 +2295,7 @@
     "f": 10,
     "z": 0.8
    },
-   "head": 300,
+   "head": 180,
    "toggle": [
     "apexStyle=clean",
     "apexColour=java|titan"
@@ -2711,7 +2711,7 @@
     "f": 10,
     "z": 0.8
    },
-   "head": 300,
+   "head": 180,
    "toggle": [
     "apexStyle=clean",
     "apexColour=twilight"
@@ -3127,7 +3127,7 @@
     "f": 10,
     "z": 0.8
    },
-   "head": 300,
+   "head": 180,
    "toggle": [
     "apexStyle=sport",
     "apexColour=ice"
@@ -3543,7 +3543,7 @@
     "f": 10,
     "z": 0.8
    },
-   "head": 300,
+   "head": 180,
    "toggle": [
     "apexStyle=sport",
     "apexColour=mblue"
@@ -3959,7 +3959,7 @@
     "f": 10,
     "z": 0.8
    },
-   "head": 300,
+   "head": 180,
    "toggle": [
     "apexStyle=sport",
     "apexColour=java"
@@ -4375,7 +4375,7 @@
     "f": 10,
     "z": 0.8
    },
-   "head": 300,
+   "head": 180,
    "toggle": [
     "apexStyle=sport",
     "apexColour=twilight"
@@ -4791,7 +4791,7 @@
     "f": 10,
     "z": 0.8
    },
-   "head": 300,
+   "head": 180,
    "toggle": [
     "apexStyle=sport",
     "apexColour=titan"
@@ -5207,7 +5207,7 @@
     "f": 10,
     "z": 0.8
    },
-   "head": 300,
+   "head": 180,
    "toggle": [
     "apexStyle=clean",
     "apexColour=ice"
@@ -5623,7 +5623,7 @@
     "f": 10,
     "z": 0.8
    },
-   "head": 300,
+   "head": 180,
    "toggle": [
     "apexStyle=clean",
     "apexColour=mblue"
@@ -6039,7 +6039,7 @@
     "f": 10,
     "z": 0.8
    },
-   "head": 300,
+   "head": 180,
    "toggle": [
     "apexStyle=clean",
     "apexColour=java|titan"
@@ -6455,7 +6455,7 @@
     "f": 10,
     "z": 0.8
    },
-   "head": 300,
+   "head": 180,
    "toggle": [
     "apexStyle=clean",
     "apexColour=twilight"
@@ -6871,7 +6871,7 @@
     "f": 10,
     "z": 0.8
    },
-   "head": 300,
+   "head": 180,
    "toggle": [
     "apexStyle=sport",
     "apexColour=ice"
@@ -7287,7 +7287,7 @@
     "f": 10,
     "z": 0.8
    },
-   "head": 300,
+   "head": 180,
    "toggle": [
     "apexStyle=sport",
     "apexColour=mblue"
@@ -7703,7 +7703,7 @@
     "f": 10,
     "z": 0.8
    },
-   "head": 300,
+   "head": 180,
    "toggle": [
     "apexStyle=sport",
     "apexColour=java"
@@ -8119,7 +8119,7 @@
     "f": 10,
     "z": 0.8
    },
-   "head": 300,
+   "head": 180,
    "toggle": [
     "apexStyle=sport",
     "apexColour=twilight"
@@ -8535,7 +8535,7 @@
     "f": 10,
     "z": 0.8
    },
-   "head": 300,
+   "head": 180,
    "toggle": [
     "apexStyle=sport",
     "apexColour=titan"
@@ -10043,7 +10043,7 @@
     "f": 10,
     "z": 0.8
    },
-   "head": 300,
+   "head": 180,
    "toggle": [
     "apexStyle=clean",
     "apexColour=ice"
@@ -11551,7 +11551,7 @@
     "f": 10,
     "z": 0.8
    },
-   "head": 300,
+   "head": 180,
    "toggle": [
     "apexStyle=clean",
     "apexColour=mblue"
@@ -13059,7 +13059,7 @@
     "f": 10,
     "z": 0.8
    },
-   "head": 300,
+   "head": 180,
    "toggle": [
     "apexStyle=clean",
     "apexColour=java|titan"
@@ -14567,7 +14567,7 @@
     "f": 10,
     "z": 0.8
    },
-   "head": 300,
+   "head": 180,
    "toggle": [
     "apexStyle=clean",
     "apexColour=twilight"
@@ -16075,7 +16075,7 @@
     "f": 10,
     "z": 0.8
    },
-   "head": 300,
+   "head": 180,
    "toggle": [
     "apexStyle=sport",
     "apexColour=ice"
@@ -17583,7 +17583,7 @@
     "f": 10,
     "z": 0.8
    },
-   "head": 300,
+   "head": 180,
    "toggle": [
     "apexStyle=sport",
     "apexColour=mblue"
@@ -19091,7 +19091,7 @@
     "f": 10,
     "z": 0.8
    },
-   "head": 300,
+   "head": 180,
    "toggle": [
     "apexStyle=sport",
     "apexColour=java"
@@ -20599,7 +20599,7 @@
     "f": 10,
     "z": 0.8
    },
-   "head": 300,
+   "head": 180,
    "toggle": [
     "apexStyle=sport",
     "apexColour=twilight"
@@ -22107,7 +22107,7 @@
     "f": 10,
     "z": 0.8
    },
-   "head": 300,
+   "head": 180,
    "toggle": [
     "apexStyle=sport",
     "apexColour=titan"
@@ -22523,7 +22523,7 @@
     "f": 10,
     "z": 0.8
    },
-   "head": 300,
+   "head": 180,
    "toggle": [
     "apexStyle=clean",
     "apexColour=ice"
@@ -22939,7 +22939,7 @@
     "f": 10,
     "z": 0.8
    },
-   "head": 300,
+   "head": 180,
    "toggle": [
     "apexStyle=clean",
     "apexColour=mblue"
@@ -23355,7 +23355,7 @@
     "f": 10,
     "z": 0.8
    },
-   "head": 300,
+   "head": 180,
    "toggle": [
     "apexStyle=clean",
     "apexColour=java|titan"
@@ -23771,7 +23771,7 @@
     "f": 10,
     "z": 0.8
    },
-   "head": 300,
+   "head": 180,
    "toggle": [
     "apexStyle=clean",
     "apexColour=twilight"
@@ -24187,7 +24187,7 @@
     "f": 10,
     "z": 0.8
    },
-   "head": 300,
+   "head": 180,
    "toggle": [
     "apexStyle=sport",
     "apexColour=ice"
@@ -24603,7 +24603,7 @@
     "f": 10,
     "z": 0.8
    },
-   "head": 300,
+   "head": 180,
    "toggle": [
     "apexStyle=sport",
     "apexColour=mblue"
@@ -25019,7 +25019,7 @@
     "f": 10,
     "z": 0.8
    },
-   "head": 300,
+   "head": 180,
    "toggle": [
     "apexStyle=sport",
     "apexColour=java"
@@ -25435,7 +25435,7 @@
     "f": 10,
     "z": 0.8
    },
-   "head": 300,
+   "head": 180,
    "toggle": [
     "apexStyle=sport",
     "apexColour=twilight"
@@ -25851,7 +25851,7 @@
     "f": 10,
     "z": 0.8
    },
-   "head": 300,
+   "head": 180,
    "toggle": [
     "apexStyle=sport",
     "apexColour=titan"
@@ -26267,7 +26267,7 @@
     "f": 10,
     "z": 0.8
    },
-   "head": 300,
+   "head": 180,
    "toggle": [
     "apexStyle=clean",
     "apexColour=ice"
@@ -26683,7 +26683,7 @@
     "f": 10,
     "z": 0.8
    },
-   "head": 300,
+   "head": 180,
    "toggle": [
     "apexStyle=clean",
     "apexColour=mblue"
@@ -27099,7 +27099,7 @@
     "f": 10,
     "z": 0.8
    },
-   "head": 300,
+   "head": 180,
    "toggle": [
     "apexStyle=clean",
     "apexColour=java|titan"
@@ -27515,7 +27515,7 @@
     "f": 10,
     "z": 0.8
    },
-   "head": 300,
+   "head": 180,
    "toggle": [
     "apexStyle=clean",
     "apexColour=twilight"
@@ -27931,7 +27931,7 @@
     "f": 10,
     "z": 0.8
    },
-   "head": 300,
+   "head": 180,
    "toggle": [
     "apexStyle=sport",
     "apexColour=ice"
@@ -28347,7 +28347,7 @@
     "f": 10,
     "z": 0.8
    },
-   "head": 300,
+   "head": 180,
    "toggle": [
     "apexStyle=sport",
     "apexColour=mblue"
@@ -28763,7 +28763,7 @@
     "f": 10,
     "z": 0.8
    },
-   "head": 300,
+   "head": 180,
    "toggle": [
     "apexStyle=sport",
     "apexColour=java"
@@ -29179,7 +29179,7 @@
     "f": 10,
     "z": 0.8
    },
-   "head": 300,
+   "head": 180,
    "toggle": [
     "apexStyle=sport",
     "apexColour=twilight"
@@ -29595,7 +29595,7 @@
     "f": 10,
     "z": 0.8
    },
-   "head": 300,
+   "head": 180,
    "toggle": [
     "apexStyle=sport",
     "apexColour=titan"
