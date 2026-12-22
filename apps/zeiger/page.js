@@ -96,24 +96,33 @@ const GROUPS = [
 ];
 // Customise (Zeiger 0.34.0): the themes whose places can show other things, the setting prefix and the rows (the
 // setting key's ending, label, the line under it); the layouts show a widget for its pick ("toggle": "<key>=<value>")
+// (0.94.0) The colour, photo or face first, then the smaller things. An ending that starts with "=" is a whole setting
+// key (Vintage's BC pages are VFD's setting). Concours' small speed numbers went (the user): always shown.
 const CUSTOM = {
-    // 0.50.4: Apex and Apex Sport in one theme, the style a switch (the same picks for both)
-    apex: { key: 'apex', rows: [['Big', 'Big number', 'in the middle'], ['Left', 'Left block', 'two bars, the tyres, or empty'], ['Mid', 'Bottom middle', 'where the clock is'], ['Style', 'Style', 'clean, or sport with the glow in the middle'], ['Colour', 'Colour', 'ice, M blue, Java green, Twilight purple or Titan champagne']], switch: 'Style', switchLabel: 'Style' },
+    // 0.50.4: Apex and Apex Sport in one theme, the style a pick
+    apex: { key: 'apex', rows: [['Colour', 'Colour'], ['Style', 'Style'], ['Big', 'Big number'], ['Left', 'Left block'], ['Mid', 'Bottom middle']] },
     // 0.45.0, a beta: the photo themes' Customise starts here (the readouts' font, the M badge under the car)
-    ember: { key: 'ember', beta: true, rows: [['Font', 'Font', 'the readouts\' lettering'], ['Mid', 'Bottom middle', 'under the car'], ['Photo', 'Photo', 'Ember, Sunrise, Peaks or Road']], switch: 'Photo', switchLabel: 'Photo' },
-    // 0.51.0: Dark Moon, Mist and Underpass in one theme, the photo a switch; the font and the bottom middle as Ember's
-    dark_moon: { key: 'darkMoon', rows: [['Font', 'Font', 'the speed and the selector letter'], ['Mid', 'Bottom middle', 'the clock or the M badge'], ['Photo', 'Photo', 'Dark Moon, Mist or Underpass']], switch: 'Photo', switchLabel: 'Photo' },
-    // 0.66.0: Horizon's background: the night peaks, bordeaux from the sides, or plain black
-    horizon: { key: 'horizon', rows: [['Photo', 'Background', 'mountains at night, bordeaux, or black'], ['Tach', 'Rev counter', 'white, black or red']] },
-    // 0.73.0: Corsa (the sport group, from Horizon): the same two picks
-    corsa: { key: 'corsa', rows: [['Photo', 'Background', 'mountains at night, bordeaux, or black'], ['Tach', 'Rev counter', 'white, black or red'], ['Ring1', 'Left ring 1', 'power, torque, average speed, fuel, G-force, tyres, boost, clock or outside'], ['Ring2', 'Left ring 2', 'power, torque, average speed, fuel, G-force, tyres, boost, clock or outside']] },   // (0.76: the user)   // (0.79: the rings left, a clock and the outside temperature; the speedometer the speed only)
-    // 0.49.0: the rev counter's face, pearl or black (lit as the side dials)
-    concours: { key: 'concours', rows: [['Face', 'Middle dial', 'pearl, or dark green as the others'], ['Mids', 'Small speed numbers', '30, 90, 150 .. on the speedometer'], ['Left', 'Left dial', 'turbo, oil and fuel, or an analog clock']] },   // (0.50.13: no night look, no Lighting)
-    // 0.50.4: Vintage Green and Vintage Cyan in one theme, the colour a switch
-    vintage: { key: 'vintage', rows: [['Color', 'Colour', 'cream on green, or cyan on teal']], switch: 'Color', switchLabel: 'Colour' },
-    // 0.83.0: VFD's right window, a trip computer (the BC button on the stalk steps it, held resets an average)
-    vfd: { key: 'vfd', rows: [['Color', 'Colour', 'mint, ice, blue, white or green'], ['Bc', 'Right window', 'range, fuel average or now, average speed, boost or power']], switch: 'Color', switchLabel: 'Colour' },
+    ember: { key: 'ember', beta: true, rows: [['Photo', 'Photo'], ['Font', 'Font'], ['Mid', 'Bottom middle']] },
+    // 0.51.0: Dark Moon, Mist and Underpass in one theme
+    dark_moon: { key: 'darkMoon', rows: [['Photo', 'Photo'], ['Font', 'Font'], ['Mid', 'Bottom middle']] },
+    horizon: { key: 'horizon', rows: [['Photo', 'Background'], ['Tach', 'Rev counter']] },
+    corsa: { key: 'corsa', rows: [['Photo', 'Background'], ['Tach', 'Rev counter'], ['Ring1', 'Left ring 1'], ['Ring2', 'Left ring 2']] },
+    concours: { key: 'concours', rows: [['Face', 'Middle dial'], ['Left', 'Left dial']] },
+    // 0.50.4: Vintage Green and Vintage Cyan in one theme; the trip computer's page (the BC button steps it)
+    vintage: { key: 'vintage', rows: [['Color', 'Colour'], ['=vfdBc', 'BC page']] },
+    vfd: { key: 'vfd', rows: [['Color', 'Colour'], ['Bc', 'BC page']] },
 };
+const rowKey = (c, end) => (end.charAt(0) === '=' ? end.slice(1) : c.key + end);
+// (0.94.0) colours shown as round swatches (the themes' own lit colour, hud_themes.js)
+const SWATCH = {
+    apexColour: { ice: '#eceff3', mblue: '#3f8ef0', java: '#a4e63a', twilight: '#a47cff', titan: '#e2c384' },
+    vintageColor: { green: '#e8f0bf', cyan: '#4ff7e6', ice: '#c4ecff', white: '#f1f3ea' },
+    vfdColor: { mint: '#b4f5cb', ice: '#c3dcff', blue: '#5fd8f5', white: '#f1f3ea', green: '#5af07e' },
+};
+// ... where two of them look alike on the page, the panel's ground under it (Vintage's green and white)
+const SWATCH_GROUND = { vintageColor: { green: '#1f7a52', cyan: '#12706c', ice: '#1f4f86', white: '#4a4f4c' } };
+// a shorter name where the panel has no room for the setting's
+const SHORT = { concoursLeft: { gauges: 'Gauges' } };
 // a theme whose gallery picture follows a setting: previews/<theme>-<value>.json when there is one (Vintage's colour)
 const PREVIEW_BY = { vintage: 'vintageColor', vfd: 'vfdColor', apex: 'apexColour', ember: 'emberPhoto', dark_moon: 'darkMoonPhoto' };
 // ... and its big card goes through them by itself: each held this long, then faded into the next (ms)
@@ -324,12 +333,25 @@ class Page {
         const c = CUSTOM[v];
         if (!c) return;
         this.custom = v; this.draft = {}; this.applied = null;
-        c.rows.forEach(([end]) => { this.draft[c.key + end] = this.get(c.key + end); });
+        // (0.94.0) with "change with the drive mode" on, the picks are the mode's the gallery is on (kept while it is open)
+        this.cMode = this.get('byMode') === true ? this.key() : null;
+        c.rows.forEach(([end]) => { const k = rowKey(c, end); this.draft[k] = this.lookOf(k, this.cMode); });
         this.cAnim = {};
         this.kick();
     }
     /** the draft's keys whose pick differs from what is set */
-    draftChanges() { return Object.keys(this.draft || {}).filter((k) => this.draft[k] !== this.get(k)); }
+    draftChanges() { return Object.keys(this.draft || {}).filter((k) => this.draft[k] !== this.lookOf(k, this.cMode)); }
+    /** (0.94.0) a Customise setting as it is in a drive mode (a MODES key), null: for every mode */
+    lookOf(k, mode) { return mode && this.hud.isLook(k) ? this.hud.lookSetting(k, mode) : this.get(k); }
+    /** (0.94.0) every pick of the draft to the theme's own (shown on the preview; Apply sends them) */
+    draftDefaults() {
+        Object.keys(this.draft).forEach((k) => {
+            const to = this.item(k).default;
+            if (to === undefined || this.draft[k] === to) return;
+            this.cAnim[k] = { from: this.draft[k], d: 1, t: Date.now() }; this.draft[k] = to;
+        });
+        this.kick();
+    }
     stepDraft(k, d) {
         const list = this.steps(k);
         if (!list.length) return;
@@ -343,7 +365,9 @@ class Page {
     applyDraft() {
         const ch = this.draftChanges();
         if (!ch.length) return;
-        ch.forEach((k) => this.set(k, this.draft[k]));
+        const own = {};
+        ch.forEach((k) => { if (this.cMode && this.hud.isLook(k)) own[k] = this.draft[k]; else this.set(k, this.draft[k]); });
+        if (Object.keys(own).length) this.hud.setLooks(this.cMode, own);
         this.applied = Date.now();
         [150, 400, 800, 1300, 1700].forEach((ms) => setTimeout(() => this.kick(), ms));
     }
@@ -431,6 +455,8 @@ class Page {
     carMode() { const m = MODES.find((x) => x[2] === this.hud.driveMode); return m ? m[0] : null; }
     /** the setting the gallery's "Use" sets: a drive mode's own while the theme changes with it, else hudLayout */
     key() { return this.get('byMode') === true ? this.mode || this.carMode() || 'inComfort' : 'hudLayout'; }
+    /** (0.94.0) the drive mode the gallery edits, null while one theme is for all */
+    modeKey() { const k = this.key(); return k === 'hudLayout' ? null : k; }
     /** the corner shortcut: BMW's own cluster on (the theme remembered), or the theme from before it back */
     bmw() {
         const k = this.key(), cur = this.get(k);
@@ -608,7 +634,7 @@ class Page {
         x += tw + 14;
         const cell = (k, label, now, sel, w) => {
             glass(cv, x, y, w, h, sel);
-            this.picture(cv, this.get(k), 'small', x + 8, y + 8, 100, 38, 6);
+            this.picture(cv, this.get(k), 'small', x + 8, y + 8, 100, 38, 6, undefined, k);
             cv.text(label + (now ? ' · NOW' : ''), x + 122, y + 22, 14, sel ? C.acc : C.dim, { font: B, spacing: 2, literal: true });
             cv.text(this.name(this.get(k)), x + 122, y + 45, 21, C.text, { font: B, literal: true });
             const at = x;
@@ -907,91 +933,72 @@ class Page {
         cv.roundRect(cx, gy - 2, cw, ph + 4, 18, A(C.panel, 0.92));
         cv.strokeRoundRect(cx, gy - 2, cw, ph + 4, 18, 1, C.faint);
         const bw = cw - 44, bx = cx + 22;
-        // (0.72) every part: its name, then its options side by side, one tap picks one (the switch's look, 0.50.4);
-        // more than three (Ember's photos): the pick's name between back and next, a dot per option under it
-        // (too many parts for a name over each, Apex's four: the name left of its options on one line; 0.77, Corsa's five
-        // (the user: Ring 2 and the speedometer missing): "tight", slimmer rows, the title and the theme's name on one
-        // line, and Apply, Reset and Back on one row)
-        // tight: the rows share the room left (no dots under a long list: its pick's name is between the arrows)
-        const room2 = (gy + ph - 2 - 22 - 46) - 4 - (gy + 58), PH2 = Math.max(26, Math.min(36, Math.floor(room2 / c.rows.length) - 6));
-        const needOf = (end, mode) => { const many = this.steps(c.key + end).length > 3; return mode === 2 ? PH2 + 6 : mode === 1 ? 46 + (many ? 16 : 0) + 10 : 24 + 46 + (many ? 16 : 0) + 12; };
-        const total = (m) => c.rows.reduce((a, [end]) => a + needOf(end, m), 0);
-        const by0 = gy + ph - 2 - 22 - 50 - 12 - 58, room0 = by0 - 4 - (gy + 92);   // (0.50.5: Reset and Back on one row)
-        const mode = total(0) <= room0 ? 0 : total(1) <= room0 ? 1 : 2, tight = mode === 2;
-        const by = tight ? gy + ph - 2 - 22 - 46 : by0;
-        let py = tight ? gy + 58 : gy + 92;
-        if (tight) {
-            cv.text('Customise', cx + 22, gy + 36, 24, C.text, { font: B, literal: true });
-            cv.text(this.name(v), cx + cw - 22, gy + 36, 18, C.dim, { font: B, align: 'right', literal: true });
-        } else {
-            cv.text('Customise', cx + 22, gy + 38, 30, C.text, { font: B, literal: true });
-            cv.text(this.name(v), cx + 22, gy + 66, 20, C.dim, { font: B, literal: true });
-        }
-        const compact = mode > 0, lw = compact ? 104 : 0, PH = tight ? PH2 : 46, DY = 54;
-        c.rows.forEach(([end, label]) => {
-            const key = c.key + end, opts = this.steps(key), many = opts.length > 3, need = needOf(end, mode);
-            if (!opts.length || py + need > by - 4) return;
-            const changed = this.draft[key] !== this.get(key);
-            if (compact) cv.text(fit(cv, label, 16, lw - 8, M), bx, py + Math.round(PH / 2) + 6, 16, changed ? C.accSoft : C.dim, { font: M, literal: true });
-            else cv.text(label, bx, py + 16, 16, changed ? C.accSoft : C.dim, { font: M, literal: true });
-            const sy = compact ? py : py + 24, at = Math.max(0, opts.indexOf(this.draft[key])), n = opts.length, qx = cx + 22 + lw, qw = cw - 44 - lw;
+        // (0.94.0) one shape for every theme: a part's name, under it its options over the panel's whole width (they were
+        // cut off beside the name): colours as swatches with the pick's name on the right, up to three choices side by
+        // side, more with the pick between back and next. The rows share the room, PH high.
+        const md = this.cMode && MODES.find((m) => m[0] === this.cMode), mode = md ? md[1].charAt(0) + md[1].slice(1).toLowerCase().replace(' pro', ' Pro') : '';
+        const by = gy + ph - 2 - 20 - 46, top = gy + 88;
+        const each = Math.min(92, Math.floor((by - 8 - top) / c.rows.length)), PH = Math.min(46, each - 24 - 6);
+        cv.text('Customise', bx, gy + 36, 28, C.text, { font: B, literal: true });
+        cv.text(fit(cv, this.name(v) + (mode ? ' in ' + mode : ''), 18, bw, B), bx, gy + 62, 18, mode ? C.accSoft : C.dim, { font: B, literal: true });
+        c.rows.forEach(([end, label], ri) => {
+            const key = rowKey(c, end), opts = this.steps(key);
+            if (!opts.length) return;
+            const py = top + ri * each, sy = py + 22, qx = bx, qw = bw, n = opts.length, at = Math.max(0, opts.indexOf(this.draft[key]));
+            const changed = this.draft[key] !== this.lookOf(key, this.cMode), sw = SWATCH[key], many = !sw && n > 3;
+            const name = (o) => (SHORT[key] && SHORT[key][o]) || String(this.optLabel(key, o)).replace(/ \(.*\)$/, '');
             const pick = (i) => () => { const d = i > at ? 1 : -1; if (i !== at) { this.cAnim = this.cAnim || {}; this.cAnim[key] = { from: this.draft[key], d, t: Date.now() }; this.draft[key] = opts[i]; } this.kick(); };
-            const name = (o) => String(this.optLabel(key, o)).replace(/ \(.*\)$/, '');
+            cv.text(label + (mode && !this.hud.isLook(key) ? ' (every mode)' : ''), qx, py + 14, 16, changed ? C.accSoft : C.dim, { font: M, literal: true });
+            if (sw) {
+                cv.text(name(opts[at]), qx + qw, py + 14, 16, changed ? C.acc : '#ffffff', { font: B, align: 'right', literal: true });
+                const d = PH - 8, step = qw / n, gr = SWATCH_GROUND[key];
+                opts.forEach((o, i) => {
+                    const ox = qx + (i + 0.5) * step, oy = sy + PH / 2, on = i === at;
+                    if (on) cv.strokeRoundRect(ox - PH / 2, sy, PH, PH, PH / 2, 3, changed ? C.acc : '#ffffff');
+                    const q = on ? d - 4 : d - 2;
+                    if (gr) { cv.roundRect(ox - q / 2, oy - q / 2, q, q, q / 2, gr[o]); const e = q * 0.56; cv.roundRect(ox - e / 2, oy - e / 2, e, e, e / 2, sw[o]); }
+                    else cv.roundRect(ox - q / 2, oy - q / 2, q, q, q / 2, sw[o] || '#888888');
+                    cv.target(ox - step / 2, sy - 4, step, PH + 8, pick(i), 'cpick:' + key + '=' + o, 20);
+                });
+                return;
+            }
             cv.roundRect(qx, sy, qw, PH, PH / 2, A('#ffffff', 0.08));
             if (many) {
-                [[-1, qx + 5], [1, qx + qw - PH + 5]].forEach(([d, ax]) => {
-                    cv.roundRect(ax, sy + 5, PH - 10, PH - 10, (PH - 10) / 2, A('#ffffff', 0.10));
-                    cv.text(d < 0 ? '‹' : '›', ax + (PH - 10) / 2, sy + PH / 2 + 9, 26, C.soft, { font: B, align: 'center', literal: true });
-                    cv.target(ax - 5, sy, PH, PH, pick((at + d + n) % n), 'cpick' + (d < 0 ? 'Prev:' : 'Next:') + key, 20);
+                [[-1, qx + 4], [1, qx + qw - PH + 4]].forEach(([d, ax]) => {
+                    cv.roundRect(ax, sy + 4, PH - 8, PH - 8, (PH - 8) / 2, A('#ffffff', 0.10));
+                    cv.text(d < 0 ? '‹' : '›', ax + (PH - 8) / 2, sy + PH / 2 + 9, 26, C.soft, { font: B, align: 'center', literal: true });
+                    cv.target(ax - 4, sy - 4, PH + 16, PH + 8, pick((at + d + n) % n), 'cpick' + (d < 0 ? 'Prev:' : 'Next:') + key, 20);
                 });
-                cv.text(fit(cv, name(opts[at]), 19, qw - 100, B), qx + qw / 2, sy + PH / 2 + 7, 19, changed ? C.acc : '#ffffff', { font: B, align: 'center', literal: true });
-                cv.target(qx + PH, sy, qw - 2 * PH, PH, pick((at + 1) % n), 'cpickName:' + key, 20);
-                const dw = opts.reduce((a, o, i) => a + (i === at ? 18 : 6) + 6, -6);
-                let dx = qx + (qw - dw) / 2;
-                if (!tight) opts.forEach((o, i) => { const w = i === at ? 18 : 6; cv.roundRect(dx, sy + DY, w, 6, 3, i === at ? C.acc : A('#ffffff', 0.25)); dx += w + 6; });
+                cv.text(fit(cv, name(opts[at]), 19, qw - 2 * PH - 12, B), qx + qw / 2, sy + PH / 2 + 7, 19, changed ? C.acc : '#ffffff', { font: B, align: 'center', literal: true });
+                cv.text((at + 1) + ' / ' + n, qx + qw, py + 14, 14, C.dim, { font: M, align: 'right', literal: true });
+                cv.target(qx + PH + 12, sy - 4, qw - 2 * PH - 24, PH + 8, pick((at + 1) % n), 'cpickName:' + key, 20);
             } else {
-                const sw = qw / n;
+                const w1 = qw / n;
                 opts.forEach((o, i) => {
-                    const on = i === at, ox = qx + i * sw;
-                    if (on) cv.roundRect(ox + 3, sy + 3, sw - 6, PH - 6, (PH - 6) / 2, changed ? C.acc : A('#ffffff', 0.22));
-                    cv.text(fit(cv, name(o), 18, sw - 14, B), ox + sw / 2, sy + PH / 2 + 7, 18, on ? '#ffffff' : C.soft, { font: B, align: 'center', literal: true });
-                    cv.target(ox, sy, sw, PH, pick(i), 'cpick:' + key + '=' + o, 20);
+                    const on = i === at, ox = qx + i * w1;
+                    if (on) cv.roundRect(ox + 3, sy + 3, w1 - 6, PH - 6, (PH - 6) / 2, changed ? C.acc : A('#ffffff', 0.22));
+                    cv.text(fit(cv, name(o), 18, w1 - 10, B), ox + w1 / 2, sy + PH / 2 + 7, 18, on ? '#ffffff' : C.soft, { font: B, align: 'center', literal: true });
+                    cv.target(ox, sy - 4, w1, PH + 8, pick(i), 'cpick:' + key + '=' + o, 20);
                 });
             }
-            py += need;
         });
-        if (tight) {   // Apply, Reset and Back on one row, 46 high
-            const rw = 74, aw = bw - 2 * (rw + 8), back = () => { this.custom = null; this.draft = null; this.kick(); };
-            if (ch.length) {
-                cv.roundRect(bx, by, aw, 46, 23, C.acc);
-                cv.text('Apply', bx + aw / 2, by + 31, 21, '#ffffff', { font: B, align: 'center', literal: true });
-                cv.target(bx, by, aw, 46, () => this.applyDraft(), 'capply', 23);
-            } else {
-                cv.roundRect(bx, by, aw, 46, 23, ap < 1600 ? A(C.ok, 0.22) : A('#ffffff', 0.06));
-                cv.text(fit(cv, ap < 1600 ? 'Applied' : 'Nothing to apply', 17, aw - 16, B), bx + aw / 2, by + 30, 17, ap < 1600 ? C.ok : C.dim, { font: B, align: 'center', literal: true });
-            }
-            [['Reset', bx + aw + 8, () => this.openCustom(v), 'creset', ch.length ? C.soft : C.dim], ['Back', bx + aw + rw + 16, back, 'customBack', C.soft]].forEach(([t, x, fn, id, col]) => {
-                cv.roundRect(x, by, rw, 46, 23, A('#ffffff', 0.10));
-                cv.text(t, x + rw / 2, by + 30, 18, col, { font: B, align: 'center', literal: true });
-                cv.target(x, by, rw, 46, fn, id, 23);
-            });
-            return;
-        }
+        // Apply; Reset while something is changed (back to what is set), else Default (the theme's own picks); Back
+        const rw = 78, aw = bw - 2 * (rw + 8), plain = Object.keys(this.draft).every((k) => this.draft[k] === this.item(k).default);
         if (ch.length) {
-            cv.roundRect(bx, by, bw, 58, 29, C.acc);
-            cv.text('Apply', bx + bw / 2, by + 38, 25, '#ffffff', { font: B, align: 'center', literal: true });
-            cv.target(bx, by, bw, 58, () => this.applyDraft(), 'capply', 29);
+            cv.roundRect(bx, by, aw, 46, 23, C.acc);
+            cv.text('Apply', bx + aw / 2, by + 31, 21, '#ffffff', { font: B, align: 'center', literal: true });
+            cv.target(bx, by, aw, 46, () => this.applyDraft(), 'capply', 23);
         } else {
-            cv.roundRect(bx, by, bw, 58, 29, ap < 1600 ? A(C.ok, 0.22) : A('#ffffff', 0.06));
-            cv.text(ap < 1600 ? 'Applied' : 'Nothing to apply', bx + bw / 2, by + 37, 21, ap < 1600 ? C.ok : C.dim, { font: B, align: 'center', literal: true });
+            cv.roundRect(bx, by, aw, 46, 23, ap < 1600 ? A(C.ok, 0.22) : A('#ffffff', 0.06));
+            cv.text(ap < 1600 ? 'Applied' : 'Apply', bx + aw / 2, by + 31, 19, ap < 1600 ? C.ok : C.dim, { font: B, align: 'center', literal: true });
         }
-        const ry = by + 58 + 12, hw = (bw - 12) / 2;
-        cv.roundRect(bx, ry, hw, 50, 25, A('#ffffff', 0.10));
-        cv.text('Reset', bx + hw / 2, ry + 33, 20, ch.length ? C.soft : C.dim, { font: B, align: 'center', literal: true });
-        cv.target(bx, ry, hw, 50, () => this.openCustom(v), 'creset', 25);
-        cv.roundRect(bx + hw + 12, ry, hw, 50, 25, A('#ffffff', 0.10));
-        cv.text('Back', bx + hw + 12 + hw / 2, ry + 33, 20, C.soft, { font: B, align: 'center', literal: true });
-        cv.target(bx + hw + 12, ry, hw, 50, () => { this.custom = null; this.draft = null; this.kick(); }, 'customBack', 25);
+        [ch.length ? ['Reset', () => this.openCustom(v), 'creset', C.soft] : ['Default', plain ? null : () => this.draftDefaults(), 'cdefault', plain ? C.dim : C.soft],
+            ['Back', () => { this.custom = null; this.draft = null; this.kick(); }, 'customBack', C.soft]].forEach(([t, fn, id, col], i) => {
+            const x = bx + aw + 8 + i * (rw + 8);
+            cv.roundRect(x, by, rw, 46, 23, A('#ffffff', 0.10));
+            cv.text(t, x + rw / 2, by + 30, 18, col, { font: B, align: 'center', literal: true });
+            if (fn) cv.target(x, by, rw, 46, fn, id, 23);
+        });
     }
 
     /** one setting: label and line under it on the left, a switch or - value + on the right */
@@ -1052,7 +1059,7 @@ class Page {
             return;
         }
         // ("auto", Apex's style by the drive mode, has no picture of its own)
-        const by = PREVIEW_BY[v], vals = this.steps(by).filter((q) => q !== 'auto'), n = vals.length || 1, i0 = Math.max(0, vals.indexOf(this.get(by)));
+        const by = PREVIEW_BY[v], vals = this.steps(by).filter((q) => q !== 'auto'), n = vals.length || 1, i0 = Math.max(0, vals.indexOf(this.lookOf(by, this.modeKey())));
         const per = CYCLE_HOLD + CYCLE_FADE, t = Math.max(0, Date.now() - (this.atSince || 0)), k = Math.floor(t / per), ph = t - k * per;
         const a = vals[(i0 + k) % n], b = vals[(i0 + k + 1) % n];
         this.picture(cv, v, 'hero', x, y, w, h, 18, a);
@@ -1065,9 +1072,9 @@ class Page {
     }
 
     /** a theme's picture in a rounded box; BMW's own (or a missing picture): words on black */
-    picture(cv, v, size, x, y, w, h, r, pick) {
+    picture(cv, v, size, x, y, w, h, r, pick, mode) {
         r = r || 18;
-        const by = PREVIEW_BY[v], alt = by ? v + '-' + (pick || this.get(by)) : null;
+        const by = PREVIEW_BY[v], alt = by ? v + '-' + (pick || this.lookOf(by, mode && mode !== 'hudLayout' ? mode : this.modeKey())) : null;
         const p = (alt && (size === 'hero' ? hero(alt) : pic(alt, size))) || (size === 'hero' ? hero(v) : pic(v, size));
         cv.roundRect(x, y, w, h, r, '#000000');
         if (p) cv.image(p.id, x, y, w, h);

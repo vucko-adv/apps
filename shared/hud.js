@@ -586,6 +586,16 @@ const EMBER_PHOTO = { sunrise_hills: 'sunrise', peaks: 'peaks' };
 const DARK_MOON_PHOTO = { mist: 'mist', underpass: 'underpass', map: 'mist', map_mist: 'mist', map_underpass: 'underpass' };
 // a style setting that can follow the drive mode ("auto"): [its pick in SPORT, otherwise] (Apex, Zeiger 0.50.4)
 const BY_MODE = { apexStyle: ['sport', 'clean'] };
+// (0.94.0) Customise per drive mode: with "byMode" on a mode has its own theme and its own picks in it, kept in the
+// setting "modeLooks" ({ inSport: { apexColour: "mblue" } }); a pick a mode hasn't is the setting's own value. By
+// layout, the settings that can be a mode's: not one a layout's BC button steps ("bcCycle"), that is one for all.
+const LOOKS = {
+    apex: ['apexStyle', 'apexColour', 'apexBig', 'apexMid'], ember: ['emberPhoto', 'emberFont', 'emberMid'],
+    dark_moon: ['darkMoonPhoto', 'darkMoonFont', 'darkMoonMid'], horizon: ['horizonPhoto', 'horizonTach'],
+    corsa: ['corsaPhoto', 'corsaTach', 'corsaRing1'], concours: ['concoursFace', 'concoursLeft'],
+    vintage: ['vintageColor'], vfd: ['vfdColor'],
+};
+const LOOK_KEYS = new Set([].concat(...Object.keys(LOOKS).map((k) => LOOKS[k])));
 // a "withMap" layout stays this long after the phone's map stops (a map pausing for a moment doesn't switch back and forth)
 const MAP_VARIANT_OFF_MS = 8000;
 
@@ -926,6 +936,7 @@ class HudApp {
             else if (LIVE_KEYS.indexOf(key) >= 0) this.widgets.forEach((x) => { x.last = null; });
             else if (QUIET_KEYS.indexOf(key) >= 0) { /* the home-screen widget's, the probe's: not the cluster's */ }
             else if (key === this.bcCycle && this.bcLive) this._guard('bc page', () => this._bcShow());
+            else if (key === 'modeLooks') { if (this._lookSig() !== this.lookSig) this._rebuildSoon(); }      // another mode's: nothing to show now
             else if (key !== 'demo') this._rebuildSoon(); else this._status();
         });
     }
@@ -1085,8 +1096,28 @@ class HudApp {
         }
         // "mapUp": not saved, the Waze map is showing inside the theme now (the setting on, waze.js says so)
         if (key === 'mapUp') return !!(this.waze && this.waze.up && (this.mapAlways || this.ctx.settings.get('mapInTheme') === true));
+        if (LOOK_KEYS.has(key) && this.driveMode && this.ctx.settings.get('byMode') === true) return this.lookSetting(key, MODE_KEY[this.driveMode]);
+        return this._saved(key, this.ctx.settings.get(key));
+    }
+    /** (0.94.0) Whether a drive mode can have its own pick of setting `key` (LOOKS). */
+    isLook(key) { return LOOK_KEYS.has(key); }
+    /** (0.94.0) A Customise setting in drive mode `mk` ("inSport" ..): the mode's own pick, else the setting's value. */
+    lookSetting(key, mk) {
+        const all = this.ctx.settings.get('modeLooks'), own = all && all[mk] ? all[mk][key] : undefined, s = this.ctx.settings.item(key);
+        if (own !== undefined && LOOK_KEYS.has(key) && s && (s.options || []).some((o) => o[0] === own)) return own;
+        return this._saved(key, this.ctx.settings.get(key));
+    }
+    /** (0.94.0) Picks ({ setting: value }) kept for drive mode `mk` only. */
+    setLooks(mk, picks) {
+        const all = Object.assign({}, this.ctx.settings.get('modeLooks'));
+        all[mk] = Object.assign({}, all[mk], picks);
+        this.ctx.settings.set('modeLooks', all);
+    }
+    /** (0.94.0) The shown theme's picks now, as text: what a change of mode is compared with. */
+    _lookSig() { return (LOOKS[this.activeName] || []).map((k) => this.setting(k)).join(); }
+    /** A saved value of setting `key`, or its default when it isn't one the setting has. */
+    _saved(key, v) {
         const s = this.ctx.settings.item(key);
-        const v = this.ctx.settings.get(key);
         if (!s) return v;
         const has = (x) => (s.options || []).some((o) => o[0] === x);
         const ok = s.type === 'bool' ? typeof v === 'boolean'
@@ -1450,7 +1481,7 @@ class HudApp {
                     this.log.info('drive mode ' + MODE_NAME[m] + (variant ? ' ' + variant : '') + ' (' + raw + ')');
                     this.driveMode = m; this.driveVariant = variant;
                     const lk = this.modeLook ? Object.keys(BY_MODE).find((k) => this.setting(k) === 'auto') : null;
-                    if (this._layoutName() !== this.activeName || (lk && this._look(lk) !== this.modeLook)) this._rebuild();
+                    if (this._layoutName() !== this.activeName || (lk && this._look(lk) !== this.modeLook) || this._lookSig() !== this.lookSig) this._rebuild();
                     else { this._guard('drive mode widgets', () => this._modeLiveCheck(false)); this._status(); }
                 },
             },
@@ -3533,6 +3564,7 @@ class HudApp {
         // a change to "off" or to a layout that can't be made: the curtain as before (made or not below)
         if (change && name === 'off') this._guard('curtain', () => this._curtainUp());
         this.activeName = name;
+        this.lookSig = this._lookSig();
         this.changedAt = Date.now();     // (0.90.10) a rebuild (another theme or a setting): the drops' log line says how long ago
         this.mapLayout = false;
         this.mapAlways = false;

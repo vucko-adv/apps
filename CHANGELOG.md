@@ -4,6 +4,12 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 22 2026
 
+- **Zeiger 0.94.0:** **Customise** reworked (page.js), and a look per drive mode.
+  - **Per drive mode:** with "Change with the drive mode" on, Customise edits the mode picked in the gallery ("Apex in Sport"), and its picks are kept for that mode only (setting `modeLooks`, `{ inSport: { apexColour: "mblue" } }`; a pick a mode hasn't is the setting's own value). hud.js `LOOKS` lists the settings that can differ; a change of mode rebuilds the theme only when its picks differ (`_lookSig`). Picks the BC button steps (Apex's left block, Corsa's ring 2, the BC page) stay one for every mode and say so. The gallery's pictures follow the mode.
+  - **The panel:** one shape for every theme: the name over its options, which take the panel's whole width (names were cut off); colours as swatches (Apex, VFD, Vintage); the colour, photo or face first; Reset while something is changed, else Default (the theme's own picks, shown on the preview until Apply).
+  - Vintage: the BC page (`vfdBc`, shared with VFD) is in its Customise. Concours: "Small speed numbers" is gone, always shown (`concoursMids` back to on once).
+  - Checked on the bench (Sport / Comfort / Eco Pro switched there); not yet on a car.
+
 - **Zeiger 0.93.0:** smaller package and less memory for the page.
   - **Previews made smaller at build time** (app.json `shrink`, `tools/shrink_previews.js`, read by `shared/preview_pixels.js`): the files in the repo stay as they are. The gallery's pictures are stored with PNG's row filters and without alpha where opaque, every pixel kept (they carry the watermark); Customise's pieces also keep 6 bits a channel. Every piece is decoded again and compared; the results are cached in `dist/.smaller`. Package 28.5 -> 20.5 MB.
   - **The page lets pictures go** (page.js `Picture`): pixels are made when a picture is drawn, at most 48 pictures or about 20 MB, the one not drawn for longest goes first; all of them 20 s after the page is closed. Before, every picture stayed for good. Bench, after the gallery, every theme's Customise and Apex's looks: 131 -> 87 MB. It also keeps the page under the 64 pictures the renderer takes from an app (Apex's Customise alone has 123).
