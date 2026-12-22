@@ -29,7 +29,8 @@ def dump(o):
     return json.dumps(o, ensure_ascii=False, separators=(',', ':'), sort_keys=True).encode('utf-8')
 
 
-def pack(folder, out):
+def pack(folder, out, instead=None):
+    """instead: { path in the folder: another file to read for it } (build.py: pictures made smaller)"""
     ignore = ['.packignore']
     pi = os.path.join(folder, '.packignore')
     if os.path.isfile(pi):
@@ -41,7 +42,7 @@ def pack(folder, out):
             rel = os.path.relpath(os.path.join(root, f), folder).replace(os.sep, '/')
             if any(fnmatch.fnmatch(rel, g) for g in ignore):
                 continue
-            data = open(os.path.join(root, f), 'rb').read()
+            data = open((instead or {}).get(rel) or os.path.join(root, f), 'rb').read()
             raw_total += len(data)
             obj = None
             if rel.endswith('.json') and len(data) > SPLIT:

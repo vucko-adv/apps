@@ -13,7 +13,7 @@ The RHMI layout (application.xml + uiDescription.json) is GENERATED from the
 "screens" + "settings" in app.json, using only widget templates that BMW's own
 apps use on this firmware (see reference/rhmi-widget-cells.md).
 """
-import gzip, json, os, re, shutil, sys, tarfile, tempfile, uuid
+import gzip, json, os, re, shutil, subprocess, sys, tarfile, tempfile, uuid
 from xml.sax.saxutils import escape
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pack_data  # noqa: E402
@@ -396,6 +396,22 @@ def build_start_widget(spec, app_id, icon_src, out, pkg_out=None):
     return {'component': comp, 'layout': ui['containers']['500']['components'][str(WIDGET_COMPONENT_ID)]['cells']['Widget']['value']}
 
 
+def smaller(adir, folder, spec):
+    """app.json "shrink": { "<folder>/<sub>": "<tool in tools/>" }: files of a data folder made smaller for the package.
+    The tool gets the folder and a cache and prints { file: its smaller form }; the repo's files stay as they are."""
+    out = {}
+    for sub, tool in spec.get('shrink', {}).items():
+        if sub.split('/')[0] != folder:
+            continue
+        r = subprocess.run(['node', os.path.join(ROOT, 'tools', tool), os.path.join(adir, *sub.split('/')),
+                            os.path.join(ROOT, 'dist', '.smaller')], stdout=subprocess.PIPE)
+        if r.returncode:
+            raise SystemExit('%s: tools/%s failed on %s' % (spec['id'], tool, sub))
+        for name, path in json.loads(r.stdout.decode('utf-8')).items():
+            out['/'.join(sub.split('/')[1:] + [name])] = path
+    return out
+
+
 def build(app_id, language='en'):
     spec = json.load(open(os.path.join(APPS, app_id, 'app.json'), encoding='utf-8'))
     spec = localize_spec(spec, language)
@@ -464,7 +480,7 @@ def build(app_id, language='en'):
         elif os.path.isdir(os.path.join(adir, f)):
             # data folders go along as one compressed file, read with kit/runtime/pack.js
             # (e.g. dtc_scanner/dtc_db, the fault text database -> dtc_db.pack)
-            raw, size, _ = pack_data.pack(os.path.join(adir, f), os.path.join(src, 'javascript', f + '.pack'))
+            raw, size, _ = pack_data.pack(os.path.join(adir, f), os.path.join(src, 'javascript', f + '.pack'), smaller(adir, f, spec))
             print('  %s/: %.1f MB packed to %.2f MB' % (f, raw / 1e6, size / 1e6))
         elif f.endswith('.pack') and not os.path.isdir(os.path.join(adir, f[:-5])):
             # a committed pack (e.g. dtc_scanner/dtc_db.pack); a local folder of the same name replaces it

@@ -370,6 +370,11 @@ class RenderClient extends EventEmitter {
         this._write(msg(X_PIXELS, Buffer.concat([words(head), px])));
         this.sent.image.set(id, { ver: im.ver, w: im.w, h: im.h, format });
     }
+    /** A pixel image the app let go (record.js dropImage): the renderer's copy cut to 1 x 1 (the protocol has no drop for
+     *  it), and forgotten here, so the same id is sent whole again when it is next drawn. */
+    dropImage(id) {
+        if (this.sent.image.delete(id) && this.ready && this.native) this._write(this._u32msg(X_PIXMAP, [id, 1, 1, PIX_OPAQUE, 1]));
+    }
     _ensureLayer(id) {
         if (this.sent.layer.has(id)) return;
         const L = rec.layerById.get(id);

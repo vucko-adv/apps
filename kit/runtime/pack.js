@@ -6,7 +6,7 @@
  *   const db = require('./kit/pack').open(path.join(__dirname, 'dtc_db'));
  *   db.json('sgbd_index.json')            // a whole (small) file, {} when missing
  *   db.json('pictures/big.json', true)    // read, not kept among the 48 parsed parts (the caller keeps what it needs)
- *   db.get('tables/codes.json', '21F026')   // one key: only the part holding it is read
+ *   db.get('tables/codes.json', '21F026')   // one key: only the part holding it is read (a third argument true: not kept)
  *
  * Each file is stored deflated on its own; a big JSON object is split into parts by the first two
  * characters of its keys, so a lookup inflates a few KB instead of the whole table. Nothing is read
@@ -58,12 +58,12 @@ function openPack(file) {
             // a split file asked for whole: put its parts back together (avoid for big tables)
             const out = {};
             Object.keys(index.files).filter((n) => n.indexOf(rel + '#') === 0)
-                .forEach((n) => Object.assign(out, part(n)));
+                .forEach((n) => Object.assign(out, part(n, once)));
             return out;
         },
-        get(rel, key) {
+        get(rel, key, once) {
             const k = String(key);
-            return (index.split[rel] ? part(rel + '#' + k.slice(0, 2).toUpperCase()) : part(rel))[k];
+            return (index.split[rel] ? part(rel + '#' + k.slice(0, 2).toUpperCase(), once) : part(rel, once))[k];
         },
     };
 }
@@ -81,7 +81,7 @@ function openFolder(dir) {
         packed: false,
         has: (rel) => fs.existsSync(path.join(dir, rel)),
         json,
-        get: (rel, key) => json(rel)[String(key)],
+        get: (rel, key, once) => json(rel, once)[String(key)],
     };
 }
 

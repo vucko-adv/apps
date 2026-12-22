@@ -22,6 +22,7 @@
 const zlib = require('zlib');
 const G = require('./kit/gauges');
 const rec = require('./kit/record');
+const pixels = require('./preview_pixels');
 const data = require('./hud_data');
 const tz = require('./tz');
 const probe = require('./probe');
@@ -147,23 +148,63 @@ const AUTHOR = { handle: '@vucko.adv', link: 'instagram.com/vucko.adv' };
 /* ---------- theme pictures (hud/previews/<layout>.json: big, small, hero) ---------- */
 const IMG = 0x5a500000;              // our image ids ('ZP' + n), clear of the kit's own
 const pics = Object.create(null);
-let nextImg = 1;
 function decode(name, size) {
     try {
-        const p = (data.json('previews/' + name + '.json') || {})[size];
+        // (0.93.0) read once, not kept in the pack's cache too; the piece's form: shared/preview_pixels.js
+        const p = data.get('previews/' + name + '.json', size, true);
         if (!p || !p.z) return null;
-        const px = zlib.inflateSync(Buffer.from(p.z, 'base64'));
-        return px.length === p.w * p.h * 4 ? { w: p.w, h: p.h, px } : null;
+        const px = pixels.rgbaOf(p);
+        return px ? { w: p.w, h: p.h, px } : null;
     } catch (e) { return null; }
+}
+/**
+ * (0.93.0) The page's pictures: pixels are made when a picture is drawn (its `id` read) and let go again, the one not
+ * drawn for longest first, past LIVE_MAX pictures or LIVE_BYTES. They were all kept for good: looking through every
+ * theme's Customise added 60 MB, and passed the 64 pictures the renderer takes from an app (it draws no more then).
+ * The ids are used again for the same reason: what the renderer was told to let go still counts, as 1 x 1.
+ * read(): the pixels again, or null.
+ */
+const LIVE_MAX = 48, LIVE_BYTES = 20 * 1048576, DRAWN_MS = 1000;
+const live = [], freeIds = [];
+let nextImg = 1;
+let gpuDrop = null;                  // the renderer's own copy let go too (Page.start)
+class Picture {
+    constructor(w, h, read) { this.w = w; this.h = h; this.read = read; this.at = 0; this.used = 0; }
+    get id() {
+        const now = Date.now();
+        if (!this.at) {
+            const px = this.read() || Buffer.alloc(this.w * this.h * 4);
+            let bytes = live.reduce((n, p) => n + p.w * p.h * 4, px.length);
+            while (live.length >= LIVE_MAX || bytes > LIVE_BYTES) {
+                const old = live.reduce((a, p) => (!a || p.used < a.used ? p : a), null);
+                if (!old || now - old.used < DRAWN_MS) break;          // on the page now
+                bytes -= old.w * old.h * 4; old.drop();
+            }
+            this.at = freeIds.pop() || IMG + nextImg++;
+            rec.setImage(this.at, this.w, this.h, px);
+            live.push(this);
+        }
+        this.used = now;
+        return this.at;
+    }
+    drop() {
+        if (!this.at) return;
+        rec.dropImage(this.at); if (gpuDrop) gpuDrop(this.at);
+        freeIds.push(this.at); this.at = 0;
+        live.splice(live.indexOf(this), 1);
+    }
+}
+/** A theme's picture of a size, or null; its pixels just read are the first it shows */
+function picture(name, size) {
+    let d = decode(name, size);
+    if (!d) return null;
+    return new Picture(d.w, d.h, () => { const q = d || decode(name, size); d = null; return q && q.px; });
 }
 /** { id, w, h } of a theme's 'big' or 'small' picture, or null */
 function pic(name, size) {
     const k = name + ':' + size;
     if (pics[k] !== undefined) return pics[k];
-    const d = name === 'off' ? null : decode(name, size);
-    pics[k] = d ? { id: IMG + nextImg++, w: d.w, h: d.h } : null;
-    if (d) rec.setImage(pics[k].id, d.w, d.h, d.px);
-    return pics[k];
+    return (pics[k] = name === 'off' ? null : picture(name, size));
 }
 let authorPic;
 /** the author's photo as an image { id, w, h }, or null */
@@ -177,10 +218,8 @@ function authorPhoto() {
     } catch (e) { authorPic = null; }
     return authorPic;
 }
-// the big card's picture: 'hero' (1152 x 432) where there is one, else 'big'. Since 0.30.0 HERO_SLOTS of them are kept
-// (each its own image, so the renderer keeps its copy too) and the neighbours are sent ahead (gallery()): a swipe shows
-// a picture already there, without decoding and sending 2 MB first. The one used longest ago gives up its slot.
-const HERO_IDS = 0x5a5f0000, HERO_SLOTS = 4;
+// the big card's picture: 'hero' (1152 x 432) where there is one, else 'big'; the neighbours are sent ahead (gallery()):
+// a swipe shows a picture already there, without decoding and sending 2 MB first.
 // a swipe (or a tap beside the card) turns the carousel one card that way (0.50.5; a slide and fade from 0.37.0), so the finger
 // sees at once that it did something; its neighbours' pictures are sent ahead PRELOAD_MS after it lands, and the one
 // after next in the swipe's direction too
@@ -188,27 +227,19 @@ const SLIDE_MS = 420, PRELOAD_MS = 300;
 // Customise's preview (0.41.0): hud/previews/<theme>_custom.json (cluster-design/apex/build.html "Customise previews"):
 // the theme with its defaults, and for each Customise setting its rect drawn once per pick; the page lays the picks being
 // tried over the base, so the theme shows as it will on the cluster before Apply sends them. Each its own image.
-const CUSTOM_IDS = 0x5a5e0000;
 // a part changing on the preview: the new pick fades in over the old one, sliding PART_SLIDE px from the side it came
 // from, in PART_MS (no name over it: the preview shows what it is)
 const PART_MS = 240, PART_SLIDE = 26;
 // which way a part changes: up and down for the left block and the big number, sideways for the bottom middle
 const partAxis = (key) => (/Mid$/.test(key) ? 'x' : 'y');
-const customPics = Object.create(null);
+let customOf = null, customPic = null;       // one theme's at a time (its pieces packed; the pixels: Picture)
 function customPreview(theme) {
-    if (customPics[theme] !== undefined) return customPics[theme];
+    if (customOf === theme) return customPic;
     let out = null;
     try {
-        const j = data.json('previews/' + theme + '_custom.json');
+        const j = data.json('previews/' + theme + '_custom.json', true);
         if (j && j.base && j.keys) {
-            let id = CUSTOM_IDS + Object.keys(customPics).length * 0x100;
-            const img = (o) => {
-                const px = zlib.inflateSync(Buffer.from(o.z, 'base64'));
-                if (px.length !== o.w * o.h * 4) throw new Error('bad piece');
-                const me = id++;
-                rec.setImage(me, o.w, o.h, px);
-                return { id: me, w: o.w, h: o.h };
-            };
+            const img = (o) => new Picture(o.w, o.h, () => { try { return pixels.rgbaOf(o); } catch (e) { return null; } });
             const parts = (src) => {
                 const keys = {};
                 Object.keys(src).forEach((k) => {
@@ -223,34 +254,26 @@ function customPreview(theme) {
             // ("night": its Lighting on Night), Vintage in cyan ("alt": { key, sets: { value: { base, keys } } })
             const alt = j.alt || (j.night ? { key: j.night.key, sets: { night: j.night } } : null);
             if (alt && alt.sets) {
-                // (0.84.0) a set made into images the first time it shows (Apex's ten looks would hold 20 MB from the start)
-                out.alt = { key: alt.key, sets: {}, get: (v) => {
-                    const s = out.alt.sets[v];
-                    if (s && s.src) { const src = s.src; s.src = null; s.base = img(src.base); s.keys = parts(src.keys || {}); }
-                    return s || null;
-                } };
-                Object.keys(alt.sets).forEach((v) => { const s = alt.sets[v]; if (s && s.base) out.alt.sets[v] = { src: s }; });
+                out.alt = { key: alt.key, sets: {}, get: (v) => out.alt.sets[v] || null };
+                Object.keys(alt.sets).forEach((v) => { const s = alt.sets[v]; if (s && s.base) out.alt.sets[v] = { base: img(s.base), keys: parts(s.keys || {}) }; });
             }
         }
     } catch (e) { out = null; }
-    customPics[theme] = out;
+    customOf = theme; customPic = out;
     return out;
 }
-const heroes = [], noHero = new Set();
+const heroes = Object.create(null);
+/** Every picture let go: the page is closed (made again when it opens) */
+function dropAll() {
+    live.slice().forEach((p) => p.drop());
+    customOf = customPic = null;
+}
+// how long after the page is closed its pictures stay (back at once: nothing to make again)
+const HIDDEN_KEEP_MS = 20000;
 function hero(name) {
-    if (name === 'off' || noHero.has(name)) return null;
-    let h = heroes.find((q) => q && q.name === name);
-    if (!h) {
-        const d = decode(name, 'hero') || decode(name, 'big');
-        if (!d) { noHero.add(name); return null; }
-        let slot = heroes.length;
-        if (slot >= HERO_SLOTS) { slot = 0; heroes.forEach((q, i) => { if (q.used < heroes[slot].used) slot = i; }); }
-        h = { name, id: HERO_IDS + slot, w: d.w, h: d.h, used: 0 };
-        heroes[slot] = h;
-        rec.setImage(h.id, d.w, d.h, d.px);
-    }
-    h.used = Date.now();
-    return h;
+    if (name === 'off') return null;
+    if (heroes[name] === undefined) heroes[name] = picture(name, 'hero') || picture(name, 'big');
+    return heroes[name];
 }
 
 class Page {
@@ -283,6 +306,12 @@ class Page {
             if (this.goBy) this.goBy(d);
         });
         this.loop = ctx.loop('MAIN', 10, () => this.render());
+        gpuDrop = (id) => { const g = ctx.display && ctx.display.gpu; if (g && g.dropImage) g.dropImage(id); };
+        if (ctx.ui.onVisible) ctx.ui.onVisible((name, on) => {
+            if (name !== 'MAIN') return;
+            clearTimeout(this.hideT);
+            if (!on) this.hideT = setTimeout(dropAll, HIDDEN_KEEP_MS);
+        });
         ctx.settings.onChange(() => this.kick());
         ctx.onLayout(() => this.kick());
         this.hud.onStatus(() => this.kick());

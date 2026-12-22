@@ -60,14 +60,19 @@ function atlasId(f, family) {
 function atlasById(id) { const a = atlasList.find((x) => x.id === id); return a ? a.f : null; }
 
 // pixel images (e.g. a game's frame): id -> { w, h, data (RGBA bytes), ver }. setImage() bumps ver;
-// a frame records id + ver, so a changed picture is a changed frame, and the transport uploads it
+// a frame records id + ver, so a changed picture is a changed frame, and the transport uploads it (one count for
+// all, so an id let go and used again never comes back with a version it had)
 const imageById = new Map();
+let imageVer = 0;
 function setImage(id, w, h, data) {
     const im = imageById.get(id) || { ver: 0 };
-    im.w = w | 0; im.h = h | 0; im.data = data; im.ver = (im.ver + 1) >>> 0;
+    im.w = w | 0; im.h = h | 0; im.data = data; im.ver = imageVer = (imageVer + 1) >>> 0;
     imageById.set(id, im);
     return im;
 }
+
+/** Pixel image `id` let go (its pixels are its w * h * 4 bytes); renderd.js dropImage frees the renderer's copy. */
+function dropImage(id) { imageById.delete(id); }
 
 // cached layers (static parts of widgets): drawn once, used by id
 let layerSeq = 0;
@@ -366,4 +371,4 @@ function play(words, real) {
     return real;
 }
 
-module.exports = { Recorder, OP, pack, unpack, rampId, rampList, atlasId, atlasList, atlasById, makeLayer, dropLayer, layerById, play, softLayer, setImage, imageById };
+module.exports = { Recorder, OP, pack, unpack, rampId, rampList, atlasId, atlasList, atlasById, makeLayer, dropLayer, layerById, play, softLayer, setImage, dropImage, imageById };

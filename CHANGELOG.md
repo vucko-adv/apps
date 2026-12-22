@@ -2,6 +2,14 @@
 
 Newest first. Dates are when the build was pushed.
 
+## Dec 22 2026
+
+- **Zeiger 0.93.0:** smaller package and less memory for the page.
+  - **Previews made smaller at build time** (app.json `shrink`, `tools/shrink_previews.js`, read by `shared/preview_pixels.js`): the files in the repo stay as they are. The gallery's pictures are stored with PNG's row filters and without alpha where opaque, every pixel kept (they carry the watermark); Customise's pieces also keep 6 bits a channel. Every piece is decoded again and compared; the results are cached in `dist/.smaller`. Package 28.5 -> 20.5 MB.
+  - **The page lets pictures go** (page.js `Picture`): pixels are made when a picture is drawn, at most 48 pictures or about 20 MB, the one not drawn for longest goes first; all of them 20 s after the page is closed. Before, every picture stayed for good. Bench, after the gallery, every theme's Customise and Apex's looks: 131 -> 87 MB. It also keeps the page under the 64 pictures the renderer takes from an app (Apex's Customise alone has 123).
+  - Kit: `record.dropImage`, `RenderClient.dropImage`; image versions come from one count, so an id used again is always sent again; `pack.get(rel, key, once)`.
+  - Checked on the bench (Node 8); not yet on a car.
+
 ## Dec 17 2026
 
 - **Zeiger 0.92.2:** **Vintage** (the Vintage chat): every unit now follows the Units setting. US units: MPH in the speed window and the cruise control / ACC window (16 new `_us` pictures), °F for the outside temperature, water and oil, and the BC pages in MPG, MPH, PSI, HP and MI (tyres in psi). All four colours, petrol and diesel; checked on the bench in both units.

@@ -2,8 +2,8 @@
   "id": "zeiger",
   "title": "Zeiger",
   "description": "Zeiger is in beta: custom themes for the BMW instrument cluster, from 80s LCD dashes to photo themes. A hobby project by an enthusiast, made to make every drive a little nicer and to give back to the community that keeps custom iDrive apps going. Not made by or connected with BMW. Improved all the time.",
-  "whatsNew": "Vintage: every unit follows the Units setting (mph, °F, MPG, psi, hp, mi), the speed limit in the bottom row, a tidier BC window. New setting Road signs (Units and time): Europe's red ring or the US/Canada SPEED LIMIT sign; VFD has the SPEED LIMIT sign.",
-  "version": "0.92.2",
+  "whatsNew": "Smaller download: about 20 MB instead of 28. The page uses less memory: it lets go of theme pictures it no longer shows, so looking through all themes and their Customise options stays light.",
+  "version": "0.93.0",
   "vendor": "custom",
   "loggingId": "OAZG",
   "maxDiskUsage": 67108864,
@@ -27,9 +27,11 @@
     "runs.js",
     "tz.js",
     "pictures.js",
+    "preview_pixels.js",
     "weather.js",
     "etc2.js"
   ],
+  "shrink": { "hud/previews": "shrink_previews.js" },
   "internet": true,
   "signals": {
     "de.bmw.dass.TrafficSignRecognition": {
