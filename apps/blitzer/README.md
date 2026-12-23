@@ -46,11 +46,11 @@ Counts on Dec 3 2026: Serbia has 479 cameras (441 with a limit, 144 with a direc
 
 ## The position
 
-`position.js`, `tools/store_build.py`.
+`position.js`, `blitzer-kit/build.py`.
 
-Which SOME/IP field carries the car's own position on iDrive 7 is not documented and may differ between firmware versions. An app may only subscribe to interfaces listed in its app.json "signals", so the list must be right when the app is built. The Store builds the repo's apps on the head unit itself (mgu-repo.json "build": `tools/store_build.py <id>`), where the unit's catalog (`/etc/oap/someip/someip-interfaces.json`) can be read:
+Which SOME/IP field carries the car's own position on iDrive 7 is not documented and may differ between firmware versions. An app may only subscribe to interfaces listed in its app.json "signals", so the list must be right when the app is built. The Store builds the repo's apps on the head unit itself (mgu-repo.json "build": `blitzer-kit/build.py <id>`), where the unit's catalog (`/etc/oap/someip/someip-interfaces.json`) can be read:
 
-- For Blitzer, `store_build.py` finds every field and event whose data type holds a latitude and a longitude member. It ranks them: names that say the car's place (position, current, GNSS, WGS84, CCP, matched) up; destinations, POIs, routes, lists down. The best 6 go into `app.json` "signals" (each `_optional`, read-only) and `config.position`: `{ "iface", "inst", "name", "event", "poll", "lat": "path.to.latitude", "lon": "path.to.longitude" }`. Then the App Kit's build runs as for every app. Off the car nothing is added. `python3 tools/store_build.py --scan <catalog.json>` prints what it finds.
+- `build.py` finds every field and event whose data type holds a latitude and a longitude member. It ranks them: names that say the car's place (position, current, GNSS, WGS84, CCP, matched) up; destinations, POIs, routes, lists down. The best 6 go into `app.json` "signals" (each `_optional`, read-only) and `config.position`: `{ "iface", "inst", "name", "event", "poll", "lat": "path.to.latitude", "lon": "path.to.longitude" }`. Then the App Kit's build runs, from Blitzer's own copy of the kit (`blitzer-kit/`, see docs/DEVELOPING.md). Off the car nothing is added. `python3 blitzer-kit/build.py --scan <catalog.json>` prints what it finds.
 - The app watches all of them. It uses the one with a fix in the last 3 s that moved most (a destination never moves). When the path misses, the pair is found by its key names.
 - Raw numbers get the scaling that puts them in the Balkans, else Europe, else anywhere: degrees, 1e-7, 1e-6, 2^31 per 180°, ms of arc (1e-7 and 2^31 per 180° differ by only 1.19, so the region decides).
 - The heading comes from the way the car moved (8 m or more). The speed is the car's own (`Vehicle2.statusCarSpeed2`) while it is fresh.

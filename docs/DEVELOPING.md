@@ -10,6 +10,10 @@ shared/           the cluster-render drawing engine; app.json "shared" lists the
 kit/              cauliflowermossgrape's MGU App Kit (MIT, kit/LICENSE): runtime/ ships inside each app,
                   tools/ builds it. One change from upstream: kit/tools/build.py copies the app.json
                   "shared" files
+blitzer-kit/      what Blitzer is built from: its build.py and its own copy of kit/ and of the shared file it needs.
+                  The Store offers an app again when anything it is built from changes, so with a copy of its own
+                  Blitzer shows no update when only Zeiger changed. Never edit the copy: change kit/ or shared/,
+                  then, for a Blitzer release with a new version, run tools/blitzer/sync_kit.py
 bench/            test bench (fake cluster-render + the kit's stub head unit), see bench/README.md
 tools/            fonts-src (the free fonts the theme builds use), bake_fonts.py (needs Pillow)
 scripts/          deploy.sh pushes layout files to the car over SSH
@@ -19,7 +23,7 @@ mgu-repo.json     tells the Store how to build each app (one entry per app, with
 
 ## Build
 
-`python3 kit/tools/build.py zeiger` builds the app into `dist/`. It needs an `oap-sdk/` folder. On the car the Store makes the real one from a BMW app. The bench writes a stub, which is gitignored and must never ship.
+`python3 kit/tools/build.py zeiger` builds the app into `dist/`; Blitzer is built by `python3 blitzer-kit/build.py`. It needs an `oap-sdk/` folder. On the car the Store makes the real one from a BMW app. The bench writes a stub, which is gitignored and must never ship.
 
 ## Test on the bench
 

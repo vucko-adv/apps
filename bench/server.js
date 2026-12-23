@@ -605,7 +605,8 @@ function build() {
         fs.writeFileSync(path.join(sdk, 'package.json'), JSON.stringify({ name: 'oap-sdk', version: '0.0.0-bench-stub', main: 'index.js' }) + '\n');
     }
     try {
-        const out = execFileSync('python3', [path.join(ROOT, 'kit', 'tools', 'build.py'), APP_ID], { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] });
+        const own = path.join(ROOT, APP_ID + '-kit', 'build.py');       // an app with its own copy of the kit (Blitzer)
+        const out = execFileSync('python3', [fs.existsSync(own) ? own : path.join(ROOT, 'kit', 'tools', 'build.py'), APP_ID], { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] });
         String(out).split('\n').filter(Boolean).forEach((ln) => log('info', 'build: ' + ln.trim()));
         return true;
     } catch (e) {

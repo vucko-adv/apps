@@ -4,6 +4,8 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 23 2026
 
+- **Blitzer 0.9.1:** no more updates in the Store that are none (the user: they confuse people). The Store offers an app again, its version unchanged, when anything it is built from changes, and Blitzer was built from the `kit/` it shared with Zeiger: Zeiger 0.88.4, 0.89.1, 0.91.2, 0.93.0 and 0.95.1 each showed as a Blitzer update. It is now built by `blitzer-kit/build.py` from its own copy (`blitzer-kit/`: the kit without its emulator, and `cluster_render_client.js`); `tools/blitzer/sync_kit.py` refreshes the copy, only for a Blitzer release. This one brings the kit's changes since 0.9.0. Checked on the PC; not yet on a car.
+
 - **Zeiger 0.98.0:** Concours (its chat).
   - The needles, the clock's hands and the M badge no longer break up in the car (the user's photo): pictures of odd widths came up sheared; all are now a multiple of 8 px wide.
   - Lighter: the dash and dials are three opaque tiles instead of see-through layers over a full-screen picture, 43 % less to send (2497 -> 1427 KB), 25 layers instead of 30.
