@@ -4,6 +4,8 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 23 2026
 
+- **Zeiger 0.97.0:** VFD (its chat): smaller fuel and coolant scales (240 px wide, were 420), their letters in line with SPEED, all 5 colours, petrol and diesel; new gallery and Customise pictures. Checked on the bench; not yet on a car.
+
 - **Zeiger 0.96.0:** VFD's warnings and a calmer Apex rev bar (their chats), with what they need from the runtime.
   - **VFD:** the speed limit's number turns red when the car is over it by more than the new setting "Speed limit warning" (off, 0, 5 or 10 km/h; 5 by default; European signs only, as the unit a US car's camera sends isn't known yet); it goes out 2 km/h lower. A low tyre lights a lamp with the tyre's place (FL, FR, RL, RR) in the shift window on every BC page (setting Tyre pressure warning). The red coolant icon follows the setting Coolant temperature warning. In the self-test the plain cruise control no longer lights over ACC's car.
   - **Apex:** the rev bar is one colour up to its edge (no white tip, which flickered on light throttle), and the edge moves in finer steps.
