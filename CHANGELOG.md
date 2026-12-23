@@ -4,6 +4,12 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 23 2026
 
+- **Zeiger 0.96.0:** VFD's warnings and a calmer Apex rev bar (their chats), with what they need from the runtime.
+  - **VFD:** the speed limit's number turns red when the car is over it by more than the new setting "Speed limit warning" (off, 0, 5 or 10 km/h; 5 by default; European signs only, as the unit a US car's camera sends isn't known yet); it goes out 2 km/h lower. A low tyre lights a lamp with the tyre's place (FL, FR, RL, RR) in the shift window on every BC page (setting Tyre pressure warning). The red coolant icon follows the setting Coolant temperature warning. In the self-test the plain cruise control no longer lights over ACC's car.
+  - **Apex:** the rev bar is one colour up to its edge (no white tip, which flickered on light throttle), and the edge moves in finer steps.
+  - **For themes** (hud.js): text `limitOver` / `limitOverColor`, measures `tyreLowAny` and `coolantHot`, token `{{tyreLowAt}}`, `noTest` on a text or segments.
+  - Checked on the bench; not yet on a car.
+
 - **Zeiger 0.95.1:** installs from the Store again. 0.93.0 to 0.95.0 failed there ("the build failed (exit 1)"): the Store builds the app on the head unit, and the step that makes the previews smaller needs `worker_threads`, which its Node 8 hasn't. The smaller previews are now made on the PC and committed (`apps/zeiger/previews_small/`, with `made.json`: what each was made from); the head unit only packs them, and a preview without a fresh one goes in as it is. The themes are as in 0.95.0.
 
 ## Dec 22 2026

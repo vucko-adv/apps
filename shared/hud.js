@@ -256,6 +256,9 @@
  * "off" the alpha of an unlit light (0.14).
  * Text "warnFlash": false: no flash over the warning limit (a tile that turns red itself).
  * Text "tyreLow": "FL" (FR, RL, RR): the text in "tyreLowColor" (default "accent") while that tyre is under "warnTyre" bar.
+ * Text "limitOver": true (Zeiger 0.96.0): the text in "limitOverColor" (default "hot"), steady, while the car is over the
+ *   limit the camera reads by more than "limitOverBy" km/h (-1: off); European signs only (_limitOver).
+ * "noTest": true on a text or segments (Zeiger 0.96.0): it keeps its own value during the self-test.
  * "toggle": "key=a|b": shown while the setting is any of those values.
  * Layout "hostMap": { x, y, w, h, src_x, src_y, src_w, src_h } (Zeiger 0.60.0, Horizon): while the phone's Waze map
  * streams (waze-on-cluster's status file, state showing or frozen), the map is hosted there (cluster-render 0.8.2
@@ -280,6 +283,8 @@
  * {{speedLimit}} (Zeiger 0.50.0: the limit the front camera reads, km/h, '' with no sign; also a needle's / segments' "measure")
  * measures "noPassing" (Zeiger 0.50.6: 1 while the camera reads no overtaking), "noPassEnd" (1 a moment after it ends),
  * "nextLimitOn" (1 while a next limit differs from the present one), "signPlate" (the supplementary plate's code);
+ * "tyreLowAny" (Zeiger 0.96.0: 1 while a tyre is under "warnTyre"), "coolantHot" (1 while the coolant is over
+ * "warnCoolant"), {{tyreLowAt}} (FL, FR, RL or RR: the lowest of the low tyres, '' with none);
  * {{nextLimit}} (the next limit ahead, km/h, '' with none or the same); the cruise control (0.50.6, a first try):
  * measures "accOn" / "accRdy" (1 + the distance, ACC holding / ready), "accBars", "ccOn" / "ccRdy" (a plain cruise
  * control), tokens {{cruiseOn}} {{cruiseRdy}} (the set speed) {{cruiseLabelOn}} {{cruiseLabelRdy}} (ACC, CRUISE .. READY)
@@ -434,7 +439,7 @@ const CLOCK_RAW = { clockH: true, clockM: true, clockS: true };   // _raw()'s cl
 const CRUISE_RAW = { accOn: true, accRdy: true, accBars: true, ccOn: true, ccRdy: true };   // _raw()'s cruise names
 // (0.90.7, VFD car test Dec 16 2026) states, not amounts (0 / 1, 1 + ACC's distance): a segments bar on one lights at
 // once. Eased as a bar is, 0 -> 1 crept up on a step of 1 and reached it only after ~10 s (VFD's ACC car)
-const STATE_RAW = { accOn: true, accRdy: true, accBars: true, ccOn: true, ccRdy: true, noPassing: true, noPassEnd: true, nextLimitOn: true, leadOn: true, parkBrake: true, autoHold: true };
+const STATE_RAW = { accOn: true, accRdy: true, accBars: true, ccOn: true, ccRdy: true, noPassing: true, noPassEnd: true, nextLimitOn: true, leadOn: true, parkBrake: true, autoHold: true, tyreLowAny: true, coolantHot: true };
 // a segments bar's measure eased toward the car's value (120 ms), states at once; near enough snaps (it never quite gets there)
 function easeBar(x, raw, now, measure) {
     const dt = x.t ? Math.min(500, now - x.t) : 0;
@@ -537,6 +542,7 @@ function cdShort(raw) {
 const TEXT_MS = 200;             // text re-draws at most 5 times a second (what BMW's own readouts do)
 const TARGET_SIZES = { hud: [800, 480], panel: [1920, 720] };
 const MODE_KEY = { comfort: 'inComfort', sport: 'inSport', eco: 'inEco' };
+const LIMIT_OVER_BACK = 2;        // km/h the speed must fall back before "limitOver" goes out (no flicker at the edge)
 const TYRE_CORNERS = ['FL', 'FR', 'RL', 'RR'];
 // the Roadster's speed dial: 0..160 mph or 0..240 km/h in 8 steps (labels {{dial:speed:<i>}})
 const DIAL_SPEED = { us: { max: 160, ticks: 8 }, metric: { max: 240, ticks: 8 } };
@@ -617,7 +623,7 @@ function shiftPixels(rgba, w, h, dx) {
     return out;
 }
 // settings that only change what a text shows (the next tick paints it), no rebuild
-const LIVE_KEYS = ['slotWatch', 'warnOil', 'warnCoolant', 'warnBoost', 'warnTyre', 'badge', 'badgeBMW', 'gFlipLat', 'gFlipLong', 'gRange', 'gTrail'];
+const LIVE_KEYS = ['slotWatch', 'warnOil', 'warnCoolant', 'warnBoost', 'warnTyre', 'limitOverBy', 'badge', 'badgeBMW', 'gFlipLat', 'gFlipLong', 'gRange', 'gTrail'];
 // g (after cauliflowermossgrape's G-Force, MIT, idea only): a sample over G_BAD is a bad reading, not a corner;
 // the rest are averaged over G_AVG_MS so kerbs and potholes don't throw the dot about
 const G_BAD = 3;
@@ -2347,6 +2353,24 @@ class HudApp {
         const lim = this.setting('warnTyre'), v = this._tyre('p', corner);
         return !this.intro && isNum(lim) && lim > 0 && isNum(v) && v < lim;
     }
+    /** The lowest of the tyres under "warnTyre" (FL FR RL RR), '' with none. */
+    _tyreLowAt() {
+        let at = '', low = Infinity;
+        TYRE_CORNERS.forEach((k) => { if (this._tyreLow(k) && this._tyre('p', k) < low) { at = k; low = this._tyre('p', k); } });
+        return at;
+    }
+
+    /** (0.96.0) The car is over the limit the camera reads by more than the setting "limitOverBy" (km/h; under 0: never),
+     *  until it is LIMIT_OVER_BACK slower. Not with no limit, nor during the start animation or the self-test. Not with
+     *  "signs" on North America: the limit is read as km/h, and which unit a US car's camera sends isn't known yet. */
+    _limitOver() {
+        const by = this.setting('limitOverBy'), lim = this._raw('speedLimit'), v = this.car.data().speed;
+        if (this.intro || this.testUntil > Date.now() || !isNum(by) || by < 0 || !isNum(lim) || !isNum(v) || this.setting('signs') === 'us') {
+            this.limitIsOver = false;
+        } else this.limitIsOver = v > lim + by - (this.limitIsOver ? LIMIT_OVER_BACK : 0);
+        return this.limitIsOver;
+    }
+
     _tyre(kind, corner) {
         const v = this.tyres[kind][corner];
         if (isNum(v)) return v;
@@ -2551,6 +2575,9 @@ class HudApp {
         // already makes (statusParkingBrake, statusContactHandBrake), and Auto Hold: null until its field is known
         if (name === 'parkBrake') { const e = this._cdRead('epb'), h = this._cdRead('hb'); return e.on === true || h.on === true ? 1 : e.on === false || h.on === false ? 0 : null; }
         if (name === 'autoHold') return null;
+        // (0.96.0) a warning on now (1, else 0): a tyre under "warnTyre", the coolant over "warnCoolant"; not in the start animation
+        if (name === 'tyreLowAny') return this._tyreLowAt() ? 1 : 0;
+        if (name === 'coolantHot') return !this.intro && this._overLimit('coolant') ? 1 : 0;
         // the next limit (km/h) while it differs from the present one (100 in demo), and 1 while it shows
         if (name === 'nextLimit') {
             const d = this.car.data().demo, now = isNum(this.speedLimit) ? this.speedLimit : d ? 80 : null;
@@ -2750,6 +2777,7 @@ class HudApp {
             if (kind === 'slotSuffix') return sn && sn.suffix ? sn.suffix : '';
         }
         if (tok.indexOf('wx') === 0) return this._wxToken(tok);
+        if (tok === 'tyreLowAt') return this._tyreLowAt();
         if (tok.indexOf('tyreP:') === 0) { const v = this._tyre('p', tok.slice(6)); return isNum(v) ? (us ? fix(v * 14.5038, 0) : fix(v, 1)) : '--'; }
         if (tok.indexOf('tyreT:') === 0) { const v = this._tyre('t', tok.slice(6)); return isNum(v) ? String(Math.round(us ? v * 9 / 5 + 32 : v)) : '--'; }
         if (tok.indexOf('dial:speed:') === 0) {     // a speed dial's label i ({{dial:speed:<i>}}): DIAL_SPEED's steps
@@ -4950,7 +4978,7 @@ class HudApp {
             v = easeBar(x, this._needleValue(w.measure), now, w.measure);
         }
         // the power-on self-test lights every segment (but those the start animation moves itself)
-        if (!page && this.testUntil > now && !this._introScripted(w.measure)) v = Number.MAX_VALUE;
+        if (!page && !w.noTest && this.testUntil > now && !this._introScripted(w.measure)) v = Number.MAX_VALUE;
         let n = 0;
         if (isNum(v)) while (n < segs.length && n < steps.length && v >= steps[n]) n++;
         if (!force && n === x.lit) return;
@@ -5057,7 +5085,7 @@ class HudApp {
                 sv = easeBar(x, this._needleValue(w.measure), now, w.measure);
             }
         } else sv = w.spring ? this._move(x, this._needleValue('rpm'), now) : this.rpmF;
-        const test = this.testUntil > now && (w.zone || !this._introScripted(w.measure)), BIG = 60000;
+        const test = !w.noTest && this.testUntil > now && (w.zone || !this._introScripted(w.measure)), BIG = 60000;
         const v = test ? BIG : isNum(sv) ? sv : -1;
         const hd = w.zone && !test && isNum(w.head) && w.head > 0 && isNum(sv) ? w.head : 0;
         let n = 0;
@@ -5141,7 +5169,7 @@ class HudApp {
         // "spring" (Apex, Zeiger 0.50.4): the band follows the rpm as the car sends it on a spring, 30 times a second
         // (_needleTick), not the tach's 120 ms filter at the tick's 20
         const sv = w.spring ? this._move(x, this._needleValue('rpm'), now) : this.rpmF;
-        const test = this.testUntil > now, v = test ? Number.MAX_VALUE : sv;
+        const test = !w.noTest && this.testUntil > now, v = test ? Number.MAX_VALUE : sv;
         let n = 0;
         if (isNum(v)) while (n < segs.length && n < steps.length && v >= steps[n]) n++;
         const zoneOf = (i) => (i >= steps.length ? z.own[i] : steps[i] >= zn.red ? 2 : steps[i] >= zn.yellow ? 1 : 0);
@@ -5250,7 +5278,7 @@ class HudApp {
             // animation's "test"): the text's "test" string ("888") instead of its value
             const intro = this.intro ? this._introText(w) : undefined;
             if (intro !== undefined) s = intro;
-            else if (this.testUntil > now && typeof w.test === 'string') s = w.test;
+            else if (!w.noTest && this.testUntil > now && typeof w.test === 'string') s = w.test;
             if (this._bcWidget(x) && !this._toggleOn(w.toggle)) s = '';      // (0.83.2) another BC page's
             let role = w.color || 'fg';
             if (w.colorBy === 'verdict' && this.score.last) role = VERDICT[this.score.last.verdict] || role;
@@ -5267,6 +5295,7 @@ class HudApp {
             if (w.warnFlash !== false && this._warning(w) && Math.floor(now / WARN_FLASH_MS) % 2 === 0) role = 'hot';
             // a tyre under "warnTyre" (bar; 0 = off): its pressure in the theme's accent, steady (Zeiger 0.36.0)
             if (w.tyreLow && this._tyreLow(w.tyreLow)) role = w.tyreLowColor || 'accent';
+            if (w.limitOver && this._limitOver()) role = w.limitOverColor || 'hot';      // over the speed limit (0.96.0)
             const key = s + '|' + role;
             if (!force && key === x.last) return;
             x.last = key; x.lastPaint = now;

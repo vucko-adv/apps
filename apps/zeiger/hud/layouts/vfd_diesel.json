@@ -17666,7 +17666,7 @@
    "type": "segments",
    "own": false,
    "picture": "vfd_water_hot",
-   "measure": "coolant",
+   "measure": "coolantHot",
    "class": "content",
    "z": 28,
    "conn": 2,
@@ -17683,7 +17683,32 @@
     ]
    ],
    "steps": [
-    115.5
+    0.5
+   ]
+  },
+  {
+   "id": "tyre_low",
+   "type": "segments",
+   "own": false,
+   "picture": "vfd_tyre_low",
+   "measure": "tyreLowAny",
+   "class": "content",
+   "z": 29,
+   "conn": 2,
+   "x": 383,
+   "y": 610,
+   "w": 52,
+   "h": 52,
+   "segs": [
+    [
+     0,
+     0,
+     52,
+     52
+    ]
+   ],
+   "steps": [
+    0.5
    ]
   },
   {
@@ -18650,7 +18675,8 @@
    "x": 1582,
    "y": 390,
    "w": 170,
-   "h": 86
+   "h": 86,
+   "noTest": true
   },
   {
    "id": "cc_on_kmh_ice",
@@ -18686,7 +18712,8 @@
    "x": 1582,
    "y": 390,
    "w": 170,
-   "h": 86
+   "h": 86,
+   "noTest": true
   },
   {
    "id": "cc_on_kmh_blue",
@@ -18722,7 +18749,8 @@
    "x": 1582,
    "y": 390,
    "w": 170,
-   "h": 86
+   "h": 86,
+   "noTest": true
   },
   {
    "id": "cc_on_kmh_white",
@@ -18758,7 +18786,8 @@
    "x": 1582,
    "y": 390,
    "w": 170,
-   "h": 86
+   "h": 86,
+   "noTest": true
   },
   {
    "id": "cc_on_kmh_green",
@@ -18794,7 +18823,8 @@
    "x": 1582,
    "y": 390,
    "w": 170,
-   "h": 86
+   "h": 86,
+   "noTest": true
   },
   {
    "id": "cc_rdy_kmh_mint",
@@ -18830,7 +18860,8 @@
    "x": 1582,
    "y": 390,
    "w": 170,
-   "h": 86
+   "h": 86,
+   "noTest": true
   },
   {
    "id": "cc_rdy_kmh_ice",
@@ -18866,7 +18897,8 @@
    "x": 1582,
    "y": 390,
    "w": 170,
-   "h": 86
+   "h": 86,
+   "noTest": true
   },
   {
    "id": "cc_rdy_kmh_blue",
@@ -18902,7 +18934,8 @@
    "x": 1582,
    "y": 390,
    "w": 170,
-   "h": 86
+   "h": 86,
+   "noTest": true
   },
   {
    "id": "cc_rdy_kmh_white",
@@ -18938,7 +18971,8 @@
    "x": 1582,
    "y": 390,
    "w": 170,
-   "h": 86
+   "h": 86,
+   "noTest": true
   },
   {
    "id": "cc_rdy_kmh_green",
@@ -18974,7 +19008,8 @@
    "x": 1582,
    "y": 390,
    "w": 170,
-   "h": 86
+   "h": 86,
+   "noTest": true
   },
   {
    "id": "acc_on_mph_mint",
@@ -19650,7 +19685,8 @@
    "x": 1582,
    "y": 390,
    "w": 170,
-   "h": 86
+   "h": 86,
+   "noTest": true
   },
   {
    "id": "cc_on_mph_ice",
@@ -19686,7 +19722,8 @@
    "x": 1582,
    "y": 390,
    "w": 170,
-   "h": 86
+   "h": 86,
+   "noTest": true
   },
   {
    "id": "cc_on_mph_blue",
@@ -19722,7 +19759,8 @@
    "x": 1582,
    "y": 390,
    "w": 170,
-   "h": 86
+   "h": 86,
+   "noTest": true
   },
   {
    "id": "cc_on_mph_white",
@@ -19758,7 +19796,8 @@
    "x": 1582,
    "y": 390,
    "w": 170,
-   "h": 86
+   "h": 86,
+   "noTest": true
   },
   {
    "id": "cc_on_mph_green",
@@ -19794,7 +19833,8 @@
    "x": 1582,
    "y": 390,
    "w": 170,
-   "h": 86
+   "h": 86,
+   "noTest": true
   },
   {
    "id": "cc_rdy_mph_mint",
@@ -19830,7 +19870,8 @@
    "x": 1582,
    "y": 390,
    "w": 170,
-   "h": 86
+   "h": 86,
+   "noTest": true
   },
   {
    "id": "cc_rdy_mph_ice",
@@ -19866,7 +19907,8 @@
    "x": 1582,
    "y": 390,
    "w": 170,
-   "h": 86
+   "h": 86,
+   "noTest": true
   },
   {
    "id": "cc_rdy_mph_blue",
@@ -19902,7 +19944,8 @@
    "x": 1582,
    "y": 390,
    "w": 170,
-   "h": 86
+   "h": 86,
+   "noTest": true
   },
   {
    "id": "cc_rdy_mph_white",
@@ -19938,7 +19981,8 @@
    "x": 1582,
    "y": 390,
    "w": 170,
-   "h": 86
+   "h": 86,
+   "noTest": true
   },
   {
    "id": "cc_rdy_mph_green",
@@ -19974,7 +20018,8 @@
    "x": 1582,
    "y": 390,
    "w": 170,
-   "h": 86
+   "h": 86,
+   "noTest": true
   },
   {
    "id": "limit_ring",
@@ -20816,6 +20861,22 @@
    "h": 68
   },
   {
+   "id": "tyre_at",
+   "type": "text",
+   "class": "content",
+   "z": 22,
+   "conn": 1,
+   "text": "{{tyreLowAt}}",
+   "test": "FR",
+   "font": "vfd_dots",
+   "color": "accent",
+   "align": "center",
+   "x": 425,
+   "y": 621,
+   "w": 54,
+   "h": 31
+  },
+  {
    "id": "mode",
    "type": "text",
    "class": "content",
@@ -21057,6 +21118,8 @@
   },
   {
    "id": "limit",
+   "limitOver": true,
+   "limitOverColor": "arc",
    "type": "text",
    "class": "content",
    "z": 26,
@@ -21074,6 +21137,8 @@
   },
   {
    "id": "limit_us",
+   "limitOver": true,
+   "limitOverColor": "arc",
    "type": "text",
    "class": "content",
    "z": 26,

@@ -54,7 +54,8 @@ const GROUPS = [
         ['warnOil', 'Oil temperature', 'flashes from', 'OIL', '#ffb23e'],
         ['warnCoolant', 'Coolant temperature', 'flashes from', 'H₂O', '#59c7ff'],
         ['warnBoost', 'Boost', 'Apex, Vintage · flashes from', 'BAR', '#c58cff'],
-        ['warnTyre', 'Tyre pressure', 'Apex tyres · orange under', 'TPMS', '#7ee08a'],
+        ['warnTyre', 'Tyre pressure', 'Apex, VFD · orange under', 'TPMS', '#7ee08a'],
+        ['limitOverBy', 'Speed limit', 'VFD · the limit turns red when over it by', 'LIM', '#ff6b5e'],
     ] },
     { name: 'Rev range', about: 'The rev bars\' yellow and red zones, and the shift point.', rows: [
         ['engine', 'Engine', 'petrol: scale to 8000 · diesel: scale to 6000'],
@@ -431,6 +432,7 @@ class Page {
         if (g.name === 'BC button') return 'BC button ' + (this.get('bcButton') === false ? 'off' : 'on');
         if (g.name === 'Warnings') {
             const s = [['warnOil', 'oil'], ['warnCoolant', 'coolant'], ['warnBoost', 'boost'], ['warnTyre', 'tyres']].filter((x) => this.get(x[0])).map((x) => x[1] + ' ' + this.valueText(x[0]));
+            if (this.get('limitOverBy') >= 0) s.push('limit +' + this.valueText('limitOverBy'));
             return s.length ? s.join(' · ') : 'all off';
         }
         if (g.name === 'Rev range') return this.valueText('engine') + ' · yellow ' + num(this.hud.setting('yellowLine')) + ' · red ' + num(this.hud.setting('redline'));
