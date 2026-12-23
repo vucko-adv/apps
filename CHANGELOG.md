@@ -4,6 +4,12 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 23 2026
 
+- **Zeiger 0.98.0:** Concours (its chat).
+  - The needles, the clock's hands and the M badge no longer break up in the car (the user's photo): pictures of odd widths came up sheared; all are now a multiple of 8 px wide.
+  - Lighter: the dash and dials are three opaque tiles instead of see-through layers over a full-screen picture, 43 % less to send (2497 -> 1427 KB), 25 layers instead of 30.
+  - The drive mode and "x1000 r/min" are larger and in green.
+  - Checked on the bench; not yet on a car.
+
 - **Zeiger 0.97.0:** VFD (its chat): smaller fuel and coolant scales (240 px wide, were 420), their letters in line with SPEED, all 5 colours, petrol and diesel; new gallery and Customise pictures. Checked on the bench; not yet on a car.
 
 - **Zeiger 0.96.0:** VFD's warnings and a calmer Apex rev bar (their chats), with what they need from the runtime.
