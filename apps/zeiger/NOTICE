@@ -36,7 +36,7 @@ The app also ships with:
    Mozilla Public License 2.0, Copyright (C) 2026 Robert Nisipeanu.
 
 7. The Michroma typeface (hud.pack, fonts/apex_clock, apex_gear, apex_sel_off, apex_sel_on, apex_speed, apex_val,
-   vfd_sel, hz_speed, hz_gear, hz_avg, hz_set, hz_val, hz_clock, the numbers in pictures/horizon_*; the page's kit/fonts/zmi): pre-rendered glyphs of Michroma, Copyright 2011 The Michroma Project Authors
+   vfd_sel; the page's kit/fonts/zmi): pre-rendered glyphs of Michroma, Copyright 2011 The Michroma Project Authors
    (https://github.com/googlefonts/Michroma-font), under the SIL Open Font License 1.1, reproduced below.
 
 8. Ember's fonts (hud.pack, fonts/emc_*, emr_*, ems_*), pre-rendered glyphs under the SIL Open Font License 1.1,

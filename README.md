@@ -3,7 +3,7 @@
 <p align="center"><b>Custom instrument cluster themes for BMW iDrive 7 (MGU) with the 12.3" Live Cockpit Professional digital cluster.</b><br>
 Hand-drawn gauges, speedometer and rev counter skins that replace the stock cluster graphics, installed from the community MGU Store. No coding, no cables, nothing flashed: an app on the head unit.</p>
 
-<p align="center"><img src="docs/images/zeiger-horizon.png" width="900" alt="Zeiger's Horizon theme on a BMW digital instrument cluster: the speedometer left, the rev counter right, a road between red rails in the middle with the gear and the speed limit above it"></p>
+<p align="center"><img src="docs/images/zeiger-horizon.png" width="900" alt="Zeiger's Horizon theme on a BMW digital instrument cluster: the speedometer left, the rev counter right, the speed in the middle above a road between red rails"></p>
 
 <p align="center">
 <a href="#install">Install</a> · <a href="#themes">Themes</a> · <a href="#which-cars">Which cars</a> · <a href="apps/zeiger/README.md">Settings and details</a> · <a href="CHANGELOG.md">Changelog</a>
@@ -13,7 +13,7 @@ Eight themes, most also in a diesel version (the rev scale to 6000, set by **Eng
 
 ## Themes
 
-**Horizon**: two big dials with notched white scales and red pointers going into silver, the speedometer left with the speed under it and the rev counter right with the M. Between them a road runs to the horizon and shows the distance set for the adaptive cruise control; above it are the gear, the cruise control's set speed and the camera's speed limit. The yellow and red zones start lower while the oil is cold and move up as it warms. Fuel and coolant scales follow the dials in the bottom corners, with the range, the clock, the average fuel use and the outside temperature along the bottom.
+**Horizon**: two big dials with notched white scales and red pointers going into silver, the speedometer left with the camera's speed limit under it and the rev counter right with the gear and the drive mode under it. Between them, under the M, are the speed in big figures and the cruise control's set speed, and a road running to the horizon that shows the distance set for the adaptive cruise control. The yellow and red zones start lower while the oil is cold and move up as it warms. Fuel and coolant scales follow the dials in the bottom corners, with the range, the clock, the average fuel use and the outside temperature along the bottom.
 
 **Corsa**: Horizon's sporty sibling. The M rev counter in the middle with a polished hub, the speedometer to 300 on the right with the speed and the camera's speed limit in it, and on the left oil and water bars over two small rings. Customise picks what the rings show (power, torque, average speed, fuel use, g-force, tyre pressures, boost or a clock), the rev counter's colour (white, black or red) and the background.
 
