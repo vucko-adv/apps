@@ -2,6 +2,10 @@
 
 Newest first. Dates are when the build was pushed.
 
+## Dec 23 2026
+
+- **Zeiger 0.95.1:** installs from the Store again. 0.93.0 to 0.95.0 failed there ("the build failed (exit 1)"): the Store builds the app on the head unit, and the step that makes the previews smaller needs `worker_threads`, which its Node 8 hasn't. The smaller previews are now made on the PC and committed (`apps/zeiger/previews_small/`, with `made.json`: what each was made from); the head unit only packs them, and a preview without a fresh one goes in as it is. The themes are as in 0.95.0.
+
 ## Dec 22 2026
 
 - **Zeiger 0.95.0:** three themes (their chats).

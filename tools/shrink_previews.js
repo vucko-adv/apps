@@ -1,14 +1,17 @@
 'use strict';
 /**
- * shrink_previews.js <previews folder> <cache folder> - the preview pictures made smaller for the package (shared/
- * preview_pixels.js has the format and reads them). kit/tools/build.py runs it before it packs hud/ (app.json "shrink");
- * the files in the repo stay as they are, so the theme tools and the watermark never see this form.
+ * shrink_previews.js <previews folder> <small folder> - the preview pictures made smaller for the package (shared/
+ * preview_pixels.js has the format and reads them). kit/tools/build.py runs it on the PC before it packs hud/ (app.json
+ * "shrink") and the small folder is committed: the MGU Store builds the app on the head unit, whose Node 8 has no
+ * worker_threads and whose CPU would need minutes. The previews themselves stay as they are, so the theme tools and the
+ * watermark never see this form.
  *
  * The gallery's pictures (big, small, hero) keep every pixel: they carry the watermark in their low bits. Customise's
  * pieces (<theme>_custom.json), which don't, keep 6 bits a channel.
  *
- * Prints one JSON line, { "<file>.json": "<path of its smaller form>" }. A form is kept in the cache under the hash of
- * the file and of this code, so only changed files are made again. Every piece is decoded again and compared.
+ * made.json in the small folder: { code: the sha1 of this code, files: { "<file>.json": the sha1 of what it was made
+ * from } }; only changed files are made again. Every piece is decoded again and compared. Hashes leave out CRs: git
+ * may check the files out with either line ending.
  */
 const fs = require('fs'), path = require('path'), zlib = require('zlib'), os = require('os'), crypto = require('crypto');
 const wt = require('worker_threads');
@@ -71,21 +74,24 @@ function shrinkFile(from, to) {
 if (!wt.isMainThread) {
     wt.parentPort.on('message', (j) => { shrinkFile(j.from, j.to); wt.parentPort.postMessage(1); });
 } else {
-    const [dir, cache] = process.argv.slice(2).map((p) => path.resolve(p));
-    if (!cache) { console.error('usage: shrink_previews.js <previews folder> <cache folder>'); process.exit(2); }
-    fs.mkdirSync(cache, { recursive: true });
-    const code = fs.readFileSync(__filename, 'utf8') + fs.readFileSync(reader, 'utf8'), map = {}, jobs = [], used = new Set();
-    fs.readdirSync(dir).filter((f) => f.endsWith('.json')).forEach((f) => {
-        const from = path.join(dir, f), h = crypto.createHash('sha1').update(code).update(f).update(fs.readFileSync(from)).digest('hex');
-        const name = path.basename(f, '.json') + '.' + h.slice(0, 16) + '.json', to = path.join(cache, name);
-        map[f] = to; used.add(name);
-        if (!fs.existsSync(to)) jobs.push({ from, to, size: fs.statSync(from).size });
+    const [dir, small] = process.argv.slice(2).map((p) => path.resolve(p));
+    if (!small) { console.error('usage: shrink_previews.js <previews folder> <small folder>'); process.exit(2); }
+    if (!fs.existsSync(small)) fs.mkdirSync(small);
+    const sha = (b) => crypto.createHash('sha1').update(b.toString('latin1').replace(/\r\n/g, '\n'), 'latin1').digest('hex');
+    const index = path.join(small, 'made.json'), code = sha(Buffer.concat([fs.readFileSync(__filename), fs.readFileSync(reader)]));
+    let old = {};
+    try { old = JSON.parse(fs.readFileSync(index, 'utf8')); } catch (e) { /* none yet */ }
+    const files = {}, jobs = [];
+    fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort().forEach((f) => {
+        const from = path.join(dir, f), to = path.join(small, f);
+        files[f] = sha(fs.readFileSync(from));
+        if (old.code !== code || !old.files || old.files[f] !== files[f] || !fs.existsSync(to)) jobs.push({ from, to, size: fs.statSync(from).size });
     });
     jobs.sort((a, b) => b.size - a.size);
     const done = () => {
-        // forms no file has had for a week go
-        fs.readdirSync(cache).forEach((f) => { const p = path.join(cache, f); try { if (!used.has(f) && Date.now() - fs.statSync(p).mtimeMs > 7 * 864e5) fs.unlinkSync(p); } catch (e) { /* another build's */ } });
-        console.log(JSON.stringify(map));
+        fs.readdirSync(small).forEach((f) => { if (f !== 'made.json' && !files[f]) fs.unlinkSync(path.join(small, f)); });
+        const text = JSON.stringify({ code, files }, null, 1) + '\n';
+        if (JSON.stringify(old) !== JSON.stringify({ code, files })) fs.writeFileSync(index, text);
     };
     let left = jobs.length;
     if (!left) done();

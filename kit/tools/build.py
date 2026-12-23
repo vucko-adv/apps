@@ -398,17 +398,30 @@ def build_start_widget(spec, app_id, icon_src, out, pkg_out=None):
 
 def smaller(adir, folder, spec):
     """app.json "shrink": { "<folder>/<sub>": "<tool in tools/>" }: files of a data folder made smaller for the package.
-    The tool gets the folder and a cache and prints { file: its smaller form }; the repo's files stay as they are."""
+    The tool makes them on the PC, into apps/<id>/<sub>_small/ (committed), with made.json: { file: the sha1 of what it
+    was made from }. On the head unit (the Store builds there: MGU_OUT) they are only read: its Node 8 can't run the tool
+    and its CPU would take minutes. A file whose smaller form is missing or old goes into the package as it is."""
+    import hashlib
     out = {}
     for sub, tool in spec.get('shrink', {}).items():
         if sub.split('/')[0] != folder:
             continue
-        r = subprocess.run(['node', os.path.join(ROOT, 'tools', tool), os.path.join(adir, *sub.split('/')),
-                            os.path.join(ROOT, 'dist', '.smaller')], stdout=subprocess.PIPE)
-        if r.returncode:
-            raise SystemExit('%s: tools/%s failed on %s' % (spec['id'], tool, sub))
-        for name, path in json.loads(r.stdout.decode('utf-8')).items():
-            out['/'.join(sub.split('/')[1:] + [name])] = path
+        frm, to = os.path.join(adir, *sub.split('/')), os.path.join(adir, sub.split('/')[-1] + '_small')
+        if 'MGU_OUT' not in os.environ:
+            r = subprocess.run(['node', os.path.join(ROOT, 'tools', tool), frm, to])
+            if r.returncode:
+                raise SystemExit('%s: tools/%s failed on %s' % (spec['id'], tool, sub))
+        made = {}
+        if os.path.isfile(os.path.join(to, 'made.json')):
+            made = json.load(open(os.path.join(to, 'made.json'), encoding='utf-8'))
+        for name in sorted(os.listdir(frm)):
+            if not name.endswith('.json'):
+                continue
+            sha = hashlib.sha1(open(os.path.join(frm, name), 'rb').read().replace(b'\r\n', b'\n')).hexdigest()
+            if made.get('files', {}).get(name) == sha and os.path.isfile(os.path.join(to, name)):
+                out['/'.join(sub.split('/')[1:] + [name])] = os.path.join(to, name)
+            else:
+                print('  %s/%s: no smaller form, packed as it is' % (sub, name))
     return out
 
 
@@ -472,6 +485,8 @@ def build(app_id, language='en'):
         if not os.path.exists(os.path.join(adir, f)):
             shutil.copy(sp, os.path.join(src, 'javascript', f))
     for f in os.listdir(adir):
+        if f.endswith('_small') and any(k.split('/')[-1] + '_small' == f for k in spec.get('shrink', {})):
+            continue            # the smaller forms smaller() reads, not a folder of the app's own
         if f.endswith('.js'):
             shutil.copy(os.path.join(adir, f), os.path.join(src, 'javascript', 'app.js' if f == 'main.js' else f))
         elif f.endswith(('.wasm', '.wad')) or f in ('LICENSE', 'NOTICE'):
