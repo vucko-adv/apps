@@ -19,7 +19,7 @@ The app also ships with:
    The MPL text: https://mozilla.org/MPL/2.0/
 
 3. The Barlow typeface (hud.pack, fonts/head, unit, m_*, s_mid, s_small, apex_kmh, apex_temp, apex_unit,
-   vfd_mode, p_*, hz_cap, hz_unit, hz_unit2, hz_limit; the page's kit/fonts/zsb and zsm): pre-rendered glyphs of Barlow, Barlow Semi Condensed and
+   vfd_mode, p_*, hz_cap, hz_unit, hz_limit; the page's kit/fonts/zsb and zsm): pre-rendered glyphs of Barlow, Barlow Semi Condensed and
    Barlow Condensed, Copyright 2017 The Barlow Project Authors, under the SIL Open Font License 1.1, reproduced below.
 
 4. The Vintage Green and Vintage Cyan themes (hud.pack, fonts/v2_*, pictures/vintage_*): drawn by vucko-adv.
