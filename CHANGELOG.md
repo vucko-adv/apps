@@ -4,6 +4,8 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 23 2026
 
+- **Zeiger 0.99.4:** **Horizon** (its chat): a car seen from behind, our own drawing, on the road above ACC's distance bars while the car reports one ahead (`leadOn`, from GapVehicleAhead), with ACC or without. No car has confirmed that signal yet, so it may never show. ACC's bars run parallel to the road's edges, a little wider and further apart. Checked on the bench; not yet on a car.
+
 - **Zeiger 0.99.3:** **Horizon** (its chat), small corrections: the digital speed's figures closer together (no gap around a 1), ACC's distance bars nearer each other, the cruise control's set speed without km/h, the average fuel use as a figure under the bar (the mark stays above it), 0 and 30 under the scale's ends. Checked on the bench; not yet on a car.
 
 - **Zeiger 0.99.2:** **Horizon** (its chat): in the bottom middle the average's figure gives way to a fuel use bar, 0 to 30 l/100 km (under 5 km/h litres an hour), with a mark, AVG under it, at the trip computer's average. The theme now asks the engine unit for the fuel rate, the read Corsa and Apex already use; no timer changed. Checked on the bench, which has no real fuel use; not yet on a car.
