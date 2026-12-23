@@ -4,6 +4,8 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 23 2026
 
+- **Zeiger 0.99.3:** **Horizon** (its chat), small corrections: the digital speed's figures closer together (no gap around a 1), ACC's distance bars nearer each other, the cruise control's set speed without km/h, the average fuel use as a figure under the bar (the mark stays above it), 0 and 30 under the scale's ends. Checked on the bench; not yet on a car.
+
 - **Zeiger 0.99.2:** **Horizon** (its chat): in the bottom middle the average's figure gives way to a fuel use bar, 0 to 30 l/100 km (under 5 km/h litres an hour), with a mark, AVG under it, at the trip computer's average. The theme now asks the engine unit for the fuel rate, the read Corsa and Apex already use; no timer changed. Checked on the bench, which has no real fuel use; not yet on a car.
 
 - **Zeiger 0.99.1:** **Horizon** (its chat), after the first car test of 0.99.0. The dials' lines and numbers came out ragged in the car: the face was one 1920 px wide picture, too wide for the car's texture precision (worked out, not measured); it is eight tiles of at most 512 px now. New places: the M on top, the speed big in the middle, the gear and the drive mode under the rev counter, a bigger speed limit sign (80 px) under the speedometer. The figures and the gear's letters in a typeface of our own; thin yellow and red zones with a soft glow, only the 500 marks between the rev counter's numbers, a fuller pointer, the fuel and coolant scales further out. Still no diesel scale. Known: the rev counter's pointer can fall in small steps (every theme's needle motion, not Horizon's drawing). Checked on the bench; not yet on a car.
