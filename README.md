@@ -3,19 +3,17 @@
 <p align="center"><b>Custom instrument cluster themes for BMW iDrive 7 (MGU) with the 12.3" Live Cockpit Professional digital cluster.</b><br>
 Hand-drawn gauges, speedometer and rev counter skins that replace the stock cluster graphics, installed from the community MGU Store. No coding, no cables, nothing flashed: an app on the head unit.</p>
 
-<p align="center"><img src="docs/images/zeiger-horizon.png" width="900" alt="Zeiger's Horizon theme on a BMW digital instrument cluster, bordeaux background: a big white rev counter in the middle, a black speedometer left, fuel and coolant right, carbon middles"></p>
+<p align="center"><img src="docs/images/zeiger-horizon.png" width="900" alt="Zeiger's Horizon theme on a BMW digital instrument cluster: the speedometer left, the rev counter right, a road between red rails in the middle with the gear and the speed limit above it"></p>
 
 <p align="center">
 <a href="#install">Install</a> · <a href="#themes">Themes</a> · <a href="#which-cars">Which cars</a> · <a href="apps/zeiger/README.md">Settings and details</a> · <a href="CHANGELOG.md">Changelog</a>
 </p>
 
-Eight themes, each also in a diesel version (the rev scale to 6000, set by **Engine** in the settings), in metric or imperial units. Every theme has its own Customise picks: colours, photos and what the side readouts show.
+Eight themes, most also in a diesel version (the rev scale to 6000, set by **Engine** in the settings), in metric or imperial units. Most themes have their own Customise picks: colours, photos and what the side readouts show.
 
 ## Themes
 
-**Horizon**: a big rev counter in the middle with long ticks and the M at its bottom, the speed big inside it; a black speedometer to 300 on the left with the gear, the drive mode and the camera's speed limit; on the right a ring with fuel and coolant pointers, the range, the clock and the outside temperature. The yellow and red zones start lower while the oil is cold and move up as it warms, and the rev counter's band turns yellow, orange and red toward the redline like shift lights, flashing past it. The rings' middles are a dark carbon weave, shaded like a shallow bowl. It loads in well under a second: its pictures go to the cluster compressed and the bordeaux background is drawn by the cluster itself. Customise picks the rev counter (white, black, or red with white numbers) and the background (black, mountains at night or a soft bordeaux glow from the sides).
-
-<p align="center"><img src="docs/images/zeiger-horizon-red.png" width="900" alt="Horizon with the red rev counter: white numbers and a white pointer"></p>
+**Horizon**: two big dials with notched white scales and red pointers going into silver, the speedometer left with the speed under it and the rev counter right with the M. Between them a road runs to the horizon and shows the distance set for the adaptive cruise control; above it are the gear, the cruise control's set speed and the camera's speed limit. The yellow and red zones start lower while the oil is cold and move up as it warms. Fuel and coolant scales follow the dials in the bottom corners, with the range, the clock, the average fuel use and the outside temperature along the bottom.
 
 **Corsa**: Horizon's sporty sibling. The M rev counter in the middle with a polished hub, the speedometer to 300 on the right with the speed and the camera's speed limit in it, and on the left oil and water bars over two small rings. Customise picks what the rings show (power, torque, average speed, fuel use, g-force, tyre pressures, boost or a clock), the rev counter's colour (white, black or red) and the background.
 

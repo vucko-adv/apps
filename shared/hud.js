@@ -597,7 +597,7 @@ const BY_MODE = { apexStyle: ['sport', 'clean'] };
 // layout, the settings that can be a mode's: not one a layout's BC button steps ("bcCycle"), that is one for all.
 const LOOKS = {
     apex: ['apexStyle', 'apexColour', 'apexBig', 'apexMid'], ember: ['emberPhoto', 'emberFont', 'emberMid'],
-    dark_moon: ['darkMoonPhoto', 'darkMoonFont', 'darkMoonMid'], horizon: ['horizonPhoto', 'horizonTach'],
+    dark_moon: ['darkMoonPhoto', 'darkMoonFont', 'darkMoonMid'],
     corsa: ['corsaPhoto', 'corsaTach', 'corsaRing1'], concours: ['concoursFace', 'concoursLeft'],
     vintage: ['vintageColor'], vfd: ['vfdColor'],
 };

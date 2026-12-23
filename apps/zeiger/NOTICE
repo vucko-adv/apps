@@ -19,7 +19,7 @@ The app also ships with:
    The MPL text: https://mozilla.org/MPL/2.0/
 
 3. The Barlow typeface (hud.pack, fonts/head, unit, m_*, s_mid, s_small, apex_kmh, apex_temp, apex_unit,
-   vfd_mode, p_*; the page's kit/fonts/zsb and zsm): pre-rendered glyphs of Barlow, Barlow Semi Condensed and
+   vfd_mode, p_*, hz_cap, hz_unit, hz_unit2, hz_limit; the page's kit/fonts/zsb and zsm): pre-rendered glyphs of Barlow, Barlow Semi Condensed and
    Barlow Condensed, Copyright 2017 The Barlow Project Authors, under the SIL Open Font License 1.1, reproduced below.
 
 4. The Vintage Green and Vintage Cyan themes (hud.pack, fonts/v2_*, pictures/vintage_*): drawn by vucko-adv.
@@ -36,7 +36,7 @@ The app also ships with:
    Mozilla Public License 2.0, Copyright (C) 2026 Robert Nisipeanu.
 
 7. The Michroma typeface (hud.pack, fonts/apex_clock, apex_gear, apex_sel_off, apex_sel_on, apex_speed, apex_val,
-   vfd_sel; the page's kit/fonts/zmi): pre-rendered glyphs of Michroma, Copyright 2011 The Michroma Project Authors
+   vfd_sel, hz_speed, hz_gear, hz_avg, hz_set, hz_val, hz_clock, the numbers in pictures/horizon_*; the page's kit/fonts/zmi): pre-rendered glyphs of Michroma, Copyright 2011 The Michroma Project Authors
    (https://github.com/googlefonts/Michroma-font), under the SIL Open Font License 1.1, reproduced below.
 
 8. Ember's fonts (hud.pack, fonts/emc_*, emr_*, ems_*), pre-rendered glyphs under the SIL Open Font License 1.1,
@@ -44,11 +44,11 @@ The app also ships with:
    Jost, Copyright 2020 The Jost Project Authors (https://github.com/indestructible-type); Saira Condensed,
    Copyright 2016 The Saira Project Authors, Reserved Font Name "Saira".
 
-9. Horizon's font (fonts/hz_kr_*, the numbers in pictures/horizon_ring_*_w), pre-rendered glyphs under the SIL Open Font
+9. Corsa's and Concours's font (fonts/cs_*, co_*, the numbers in Corsa's pictures), pre-rendered glyphs under the SIL Open Font
    License 1.1, reproduced below: Krona One, Copyright (c) 2011 by Sorkin Type Co (www.sorkintype.com), with Reserved Font
    Names "Krona" and "Krona One".
 
-10. Horizon's photo (pictures/horizon_bg_pk, horizon_wz_pk, previews/horizon): a night photo of the Gurnigel pass under the
+10. Corsa's photo (pictures/corsa_bg_pk, previews/corsa*): a night photo of the Gurnigel pass under the
    Gantrisch peaks by Luca Tettamanti (https://unsplash.com/photos/wsKIUC2P1JQ), under the Unsplash License
    (https://unsplash.com/license), cropped, brightened, graded and drawn over by vucko-adv.
 

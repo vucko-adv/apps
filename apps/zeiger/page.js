@@ -106,7 +106,7 @@ const CUSTOM = {
     ember: { key: 'ember', beta: true, rows: [['Photo', 'Photo'], ['Font', 'Font'], ['Mid', 'Bottom middle']] },
     // 0.51.0: Dark Moon, Mist and Underpass in one theme
     dark_moon: { key: 'darkMoon', rows: [['Photo', 'Photo'], ['Font', 'Font'], ['Mid', 'Bottom middle']] },
-    horizon: { key: 'horizon', rows: [['Photo', 'Background'], ['Tach', 'Rev counter']] },
+    // (0.99.0) Horizon, redesigned, has one look: nothing to customise
     corsa: { key: 'corsa', rows: [['Photo', 'Background'], ['Tach', 'Rev counter'], ['Ring1', 'Left ring 1'], ['Ring2', 'Left ring 2']] },
     concours: { key: 'concours', rows: [['Face', 'Middle dial'], ['Left', 'Left dial']] },
     // 0.50.4: Vintage Green and Vintage Cyan in one theme; the trip computer's page (the BC button steps it)
@@ -148,7 +148,7 @@ const CREDITS = [
     'MGU App Kit by cauliflowermossgrape (MIT).',
     'cluster-render client by Robert Nisipeanu (MPL 2.0).',
     'Fonts: Barlow, Michroma, Inter Tight, Jost, Saira, Krona One (SIL Open Font License).',
-    'Horizon\'s photo: Luca Tettamanti on Unsplash (Unsplash License). Details: NOTICE.',
+    'Corsa\'s photo: Luca Tettamanti on Unsplash (Unsplash License). Details: NOTICE.',
 ];
 
 // the author's card in About (0.31.0): the photo (hud/pictures/author_photo.json, a 128 px circle, baked by

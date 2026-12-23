@@ -2,8 +2,8 @@
   "id": "zeiger",
   "title": "Zeiger",
   "description": "Zeiger is in beta: custom themes for the BMW instrument cluster, from 80s LCD dashes to photo themes. A hobby project by an enthusiast, made to make every drive a little nicer and to give back to the community that keeps custom iDrive apps going. Not made by or connected with BMW. Improved all the time.",
-  "whatsNew": "Concours: whole needles in the car (they could break up), loads faster, clearer drive mode. VFD: smaller fuel and coolant scales, the speed limit turns red when you are over it, a low tyre lamp. Apex: a calmer rev bar.",
-  "version": "0.98.0",
+  "whatsNew": "Horizon has a completely new look: two big dials, a road in the middle showing the ACC distance, and the gear, set speed and speed limit above it. Concours: whole needles in the car, loads faster.",
+  "version": "0.99.0",
   "vendor": "custom",
   "loggingId": "OAZG",
   "maxDiskUsage": 67108864,
@@ -935,46 +935,6 @@
         [
           "mbadge",
           "M badge"
-        ]
-      ]
-    },
-    {
-      "key": "horizonPhoto",
-      "label": "Horizon: background",
-      "type": "choice",
-      "default": "black",
-      "options": [
-        [
-          "peaks",
-          "Peaks"
-        ],
-        [
-          "bordeaux",
-          "Bordeaux"
-        ],
-        [
-          "black",
-          "Black"
-        ]
-      ]
-    },
-    {
-      "key": "horizonTach",
-      "label": "Horizon: rev counter",
-      "type": "choice",
-      "default": "white",
-      "options": [
-        [
-          "white",
-          "White"
-        ],
-        [
-          "black",
-          "Black"
-        ],
-        [
-          "red",
-          "Red"
         ]
       ]
     },
