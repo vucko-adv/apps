@@ -4,6 +4,8 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 24 2026
 
+- **Zeiger 0.99.6:** **Horizon** (its chat): the fuel and coolant scales 22 px further from the dials, their pointers longer (65 px, were 52) and clear of the rims, 1/2 and 130 moved out of the pointers' way. Checked on the bench; not yet on a car.
+
 - **Zeiger 0.99.5:** **Horizon** (its chat): the dials' grey rims about 30 % thinner, their scales, figures and pointers a little larger; the fuel use bar in cells, with a thin mark at the use now (one more layer) and the average's triangle under it; the coloured ends of the fuel and coolant scales beside a whole white line, fading out; km/h and 1/min x 1000 along the arc; the car ahead drawn anew (our own drawing); ACC's distance bars smaller, running to the point where the road's edges meet. Checked on the bench; not yet on a car.
 
 - **Zeiger 0.99.4:** **Horizon** (its chat): a car seen from behind, our own drawing, on the road above ACC's distance bars while the car reports one ahead (`leadOn`, from GapVehicleAhead), with ACC or without. No car has confirmed that signal yet, so it may never show. ACC's bars run parallel to the road's edges, a little wider and further apart. Checked on the bench; not yet on a car.
