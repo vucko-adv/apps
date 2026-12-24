@@ -574,7 +574,7 @@ const PEAK_MIN_PCT_NOW = 60, PEAK_SAMPLES_NOW = 41, PEAK_STEADY_PCT = 3;
 // engine.json is written at most once every PEAK_SAVE_MS.
 const PEAK_END_OVER = 0.03, PEAK_END_UNDER = 0.08, PEAK_STILL_KMH = 2, PEAK_SAVE_MS = 60000;
 const PEAK_SCALES = { hzPowerMax: [200, 300, 400, 500, 600, 800, 1000], hzTorqueMax: [250, 300, 400, 500, 600, 800, 1000] };
-const QUIET_KEYS = ['probe', 'labOn', 'logView', 'needleMotion', 'rpmPoll'];   // (labOn: the page's Lab group shown)
+const QUIET_KEYS = ['probe', 'labOn', 'logView', 'needleMotion', 'rpmPoll', 'driveRec', 'carScan'];   // (labOn: the page's Lab group shown)
 // "Leave BMW's bottom strip clear" (cluster, issues #5 / #1): BMW's own strip (range, clock, belt light, P) starts at
 // y 662. Since Zeiger 0.32.0 the theme stays as it is and is cut there (it used to be squeezed to 662 / 720 of its
 // height): every image layer's pixels in the strip see-through as they are sent (_punch), a fill over it given the

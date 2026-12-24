@@ -4,6 +4,13 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 24 2026
 
+- **Zeiger 0.101.0:** **Look over the car** (Settings, Lab tools), for testers: files from the car to the phone.
+  - A QR code opens a page the car itself serves to a phone on the same Wi-Fi: everything in one zip, or the files alone. In it: the car's list of signals for apps, Zeiger's whole log, the drive recorded, and an overview of the head unit (system, processes' names, files' names and sizes, small config files).
+  - Notes written on the phone are kept with the time and the values at that moment.
+  - It only reads, with the app's own rights. Keys, certificates, contacts, media and accounts are left out, and the VIN, device addresses and secrets are taken out of the overview and the config files.
+  - Off by default. A new address each time; it closes with the switch, a minute after Zeiger's page is left, or after ten minutes unused.
+  - Checked on the bench; not yet on a car (whether the car lets a phone reach an app is not known).
+
 - **Zeiger 0.100.0:** new theme **E39**, after the M5's instrument cluster (Classic group).
   - Grey dials to 300 km/h and 8000 rpm (6000 on diesel), with the oil temperature in the rev counter and warm-up lights around it that go out as the oil warms.
   - Red displays with amber dots: range, time, temperature, average consumption, speed limit, cruise control, gear and tyre pressures.

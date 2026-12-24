@@ -13,6 +13,7 @@ const HudApp = require('./hud');
 const Page = require('./page');
 const Weather = require('./weather');
 const DriveRec = require('./drive_rec');
+const { CarScan } = require('./carscan');
 
 mgu.run({
     start(ctx) {
@@ -31,8 +32,12 @@ mgu.run({
         hud.start();
         // (0.99.7) Lab tools "Record the drive", off by default (drive_rec.js)
         const drive = hud.driveRec = new DriveRec(ctx, hud);
+        // (0.101.0) Lab tools "Look over the car" (carscan.js): never on by itself when Zeiger starts
+        if (ctx.settings.get('carScan') === true) ctx.settings.set('carScan', false);
+        const scan = hud.carScan = new CarScan({ dataDir: ctx.dataDir, log: ctx.log, spec: ctx.spec, flush: () => drive.flush(true),
+            values: () => { const v = drive.line().split(','), o = {}; DriveRec.COLS.slice(1).forEach((k, i) => { o[k] = v[i]; }); return o; } });
         // the page on the centre screen: the themes as a gallery, and the settings (page.js)
         new Page(ctx, hud).start();
-        process.on('exit', () => { try { drive.stop(); hud.wx.stop(); hud.stop(); } catch (e) { /* exiting anyway */ } });
+        process.on('exit', () => { try { scan.close(); drive.stop(); hud.wx.stop(); hud.stop(); } catch (e) { /* exiting anyway */ } });
     },
 });

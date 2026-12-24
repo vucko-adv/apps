@@ -75,13 +75,13 @@ class QrLog {
     }
 }
 
-/** A code as RGBA pixels, MOD_PX a module, its white edge with it: { w, h, px } */
-function pixelsOf(text) {
-    const q = qr.encode(text), n = q.size + 2 * QUIET, w = n * MOD_PX, px = Buffer.alloc(w * w * 4, 255), row = Buffer.alloc(w * 4);
+/** A code as RGBA pixels, `mod` a module (MOD_PX), its white edge with it: { w, h, px } */
+function pixelsOf(text, mod) {
+    const MOD = mod || MOD_PX, q = qr.encode(text), n = q.size + 2 * QUIET, w = n * MOD, px = Buffer.alloc(w * w * 4, 255), row = Buffer.alloc(w * 4);
     for (let y = 0; y < q.size; y++) {
         row.fill(255);
-        for (let x = 0; x < q.size; x++) if (q.get(x, y)) for (let k = 0; k < MOD_PX; k++) { const o = ((x + QUIET) * MOD_PX + k) * 4; row[o] = row[o + 1] = row[o + 2] = 0; }
-        for (let k = 0; k < MOD_PX; k++) row.copy(px, ((y + QUIET) * MOD_PX + k) * w * 4);
+        for (let x = 0; x < q.size; x++) if (q.get(x, y)) for (let k = 0; k < MOD; k++) { const o = ((x + QUIET) * MOD + k) * 4; row[o] = row[o + 1] = row[o + 2] = 0; }
+        for (let k = 0; k < MOD; k++) row.copy(px, ((y + QUIET) * MOD + k) * w * 4);
     }
     return { w, h: w, px };
 }

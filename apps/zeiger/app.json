@@ -2,8 +2,8 @@
   "id": "zeiger",
   "title": "Zeiger",
   "description": "Zeiger is in beta: custom themes for the BMW instrument cluster, from 80s LCD dashes to photo themes. A hobby project by an enthusiast, made to make every drive a little nicer and to give back to the community that keeps custom iDrive apps going. Not made by or connected with BMW. Improved all the time.",
-  "whatsNew": "New theme: E39, after the M5's instrument cluster. Grey dials, warm-up lights on the rev counter that go out as the oil warms, and red displays with amber dots. At night the numbers and needles light up yellow, by themselves or by hand (Customise: Lighting).",
-  "version": "0.100.0",
+  "whatsNew": "For testers: Look over the car (Settings, Lab tools) shows a QR code; the phone that scans it, on the same Wi-Fi, can download Zeiger's log and a list of what the car offers apps. Also since 0.100: the E39 theme, after the M5's instrument cluster, by day and at night.",
+  "version": "0.101.0",
   "vendor": "custom",
   "loggingId": "OAZG",
   "maxDiskUsage": 67108864,
@@ -1669,6 +1669,12 @@
     {
       "key": "driveRec",
       "label": "Record the drive (the car's values twice a second, kept in the app)",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "carScan",
+      "label": "Look over the car (what the car offers apps, as files for your phone)",
       "type": "bool",
       "default": false
     },

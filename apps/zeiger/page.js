@@ -97,6 +97,7 @@ const GROUPS = [
         ['probe', 'Look for cruise control', 'what the car offers apps'],
         ['logView', 'Show Zeiger\'s log', 'its last lines, or as QR codes to photograph'],
         ['driveRec', 'Record the drive', 'the car\'s values, kept in the app'],
+        ['carScan', 'Look over the car', 'what the car offers apps, as files for your phone'],
     ] },
 ];
 // Customise (Zeiger 0.34.0): the themes whose places can show other things, the setting prefix and the rows (the
@@ -328,8 +329,16 @@ class Page {
             clearTimeout(this.hideT);
             if (!on) this.qrClose();
             if (!on) this.hideT = setTimeout(dropAll, HIDDEN_KEEP_MS);
+            // (0.101.0) the phone's page is there only while this one is: a minute after it is left, off
+            clearTimeout(this.scanT);
+            if (!on) this.scanT = setTimeout(() => { if (this.get('carScan') === true) this.set('carScan', false); }, 60000);
         });
-        ctx.settings.onChange(() => this.kick());
+        ctx.settings.onChange(() => { this.scanSync(); this.kick(); });
+        if (this.hud.carScan) this.hud.carScan.o.onChange = () => {
+            const s = this.hud.carScan;
+            if (!s.isOpen() && !s.error && this.get('carScan') === true) this.set('carScan', false);      // it closed by itself
+            this.kick();
+        };
         ctx.onLayout(() => this.kick());
         this.hud.onStatus(() => this.kick());
         this.render();
@@ -445,7 +454,7 @@ class Page {
         if (g.name === 'Rev range') return this.valueText('engine') + ' · yellow ' + num(this.hud.setting('yellowLine')) + ' · red ' + num(this.hud.setting('redline'));
         if (g.name === 'Units and time') return (this.us() ? 'mph' : 'km/h') + ' · ' + this.valueText('clock') + ' · ' + this.valueText('timeZone');
         if (g.name === 'Lab') return 'demo data ' + this.valueText('demo').replace(/ \(.*\)$/, '').toLowerCase() + (this.calibNow() ? ' · calibrating' : '') + (on('gearLetter') ? '' : ' · gear letter covered');
-        if (g.name === 'Lab tools') { const t = [['slotWatch', 'slot watch'], ['probe', 'probe'], ['logView', 'log']].filter((x) => on(x[0])).map((x) => x[1]); return t.length ? t.join(' · ') + ' on' : 'all off'; }
+        if (g.name === 'Lab tools') { const t = [['slotWatch', 'slot watch'], ['probe', 'probe'], ['logView', 'log'], ['carScan', 'look over the car']].filter((x) => on(x[0])).map((x) => x[1]); return t.length ? t.join(' · ') + ' on' : 'all off'; }
         return 'version ' + ((this.ctx.spec && this.ctx.spec.version) || '?') + ' · credits';
     }
 
@@ -712,8 +721,9 @@ class Page {
         // (0.50.5: the slot watch and the probe are in Lab; About keeps the credits)
         const credits = g.name === 'About', lab = g.name === 'Lab tools', watch = lab && this.get('slotWatch') === true, probe = lab && !watch && this.get('probe') === true;
         const logv = lab && !watch && !probe && this.get('logView') === true;
+        const scan = lab && !watch && !probe && !logv && this.get('carScan') === true;
         // (0.50.13) while the slot watch, the probe or the log is on, only its own row shows: its lines get the panel
-        const only = watch ? 'slotWatch' : probe ? 'probe' : logv ? 'logView' : null;
+        const only = watch ? 'slotWatch' : probe ? 'probe' : logv ? 'logView' : scan ? 'carScan' : null;
         const rows = only ? g.rows.filter((r) => r[0] === only) : g.rows;
         const room = py + ph - 10 - y - (credits ? Math.max(CREDITS.length * 26 + 24, 196) : 0);
         // the slot watch and the probe (0.46.0) give their lines the room: their rows as low as they go
@@ -724,6 +734,7 @@ class Page {
             this.watchLines(cv, px + 32, wy, pw - 64, Math.max(3, Math.floor((py + ph - 14 - wy - 18) / WATCH_LH)));
         } else if (probe) this.probeLines(cv, px + 32, y + rows.length * rh + 18, pw - 64, py + ph - 14);
         else if (logv) this.logLines(cv, px + 32, y + rows.length * rh + 18, pw - 64, py + ph - 14);
+        else if (scan) { this.wrapCv = cv; this.scanLines(cv, px + 32, y + rows.length * rh + 18, pw - 64, py + ph - 14); }
         if (lab && !probe) { this.probeR = undefined; this.probeStop(); }
         if (credits) {
             const cy = y + g.rows.length * rh + 18;
@@ -908,6 +919,52 @@ class Page {
             cv.text(t, tx + w / 2, y + 34, 22, fn ? C.text : C.dim, { font: B, align: 'center', literal: true });
             if (fn) cv.target(tx, y, w, 52, fn, id, 26);
         });
+    }
+
+    /**
+     * (0.101.0) "Look over the car" (carscan.js): the switch opens and closes the phone's page; while it is on, the panel
+     * shows the QR code of its address and what to do. A unit on two networks has two addresses: a tap goes to the next.
+     */
+    scanSync() {
+        const s = this.hud.carScan, on = this.get('carScan') === true;
+        if (!s) return;
+        if (on && !this.scanOn) { this.scanOn = true; this.scanAt = 0; s.open(); }
+        else if (!on && this.scanOn) { this.scanOn = false; s.error = ''; s.close(); if (this.scanPic) { this.scanPic.drop(); this.scanPic = null; this.scanUrl = null; } }
+    }
+    scanLines(cv, x, y, w, bottom) {
+        const s = this.hud.carScan, F = { font: M, literal: true }, urls = s ? s.urls() : [], n = urls.length, side = Math.min(bottom - y - 4, 300), tx = x + side + 28, tw = w - side - 28;
+        cv.fillRect(x, y - 8, w, 1, C.faint);
+        if (!s || s.error || !n) {
+            const t = s && s.error ? ['The phone\'s page could not open: ' + s.error, 'Switch it off and on again.'] : s && !s.port ? ['Opening...'] : ['The car has no Wi-Fi address.', 'Put the car and the phone on the same Wi-Fi: the car\'s own hotspot, or the phone\'s. Then switch this off and on.'];
+            let ty = y + 34;
+            t.forEach((l, i) => this.wrapped(l, i ? 19 : 24, w, i ? M : B).forEach((k) => { cv.text(k, x, ty, i ? 19 : 24, i ? C.soft : C.text, { font: i ? M : B, literal: true }); ty += i ? 26 : 34; }));
+            return;
+        }
+        const at = (this.scanAt || 0) % n, url = urls[at];
+        if (this.scanUrl !== url) {
+            if (this.scanPic) this.scanPic.drop();
+            const o = qrlog.pixelsOf(url, 9);
+            this.scanPic = new Picture(o.w, o.h, () => o.px); this.scanUrl = url;
+        }
+        cv.image(this.scanPic.id, x, y, side, side);
+        cv.text(s.phone ? 'Phone connected' : 'Scan it with your phone', tx, y + 28, 26, s.phone ? C.ok : C.text, { font: B, literal: true });
+        let ty = y + 58;
+        ['Phone and car on the same Wi-Fi. Park first.', s.ready ? (s.sent ? 'Downloads: ' + s.sent : 'Ready: tap Download everything on the phone.') : 'Reading the head unit, up to half a minute...',
+            'It only reads. The page closes when you switch this off or leave Zeiger.'].forEach((t, i) => this.wrapped(t, 19, tw, M).forEach((l) => { cv.text(l, tx, ty, 19, i === 1 ? C.accSoft : C.soft, F); ty += 25; }));
+        cv.text(fit(cv, url.toLowerCase(), 17, tw, M), tx, ty + 10, 17, C.dim, F);
+        if (n > 1) {
+            const by = Math.min(ty + 28, y + side - 48);
+            cv.roundRect(tx, by, 300, 46, 23, A('#ffffff', 0.1));
+            cv.text('Page won\'t open? Address ' + (at + 1) + ' / ' + n, tx + 150, by + 30, 18, C.text, { font: B, align: 'center', literal: true });
+            cv.target(tx, by, 300, 46, () => { this.scanAt = at + 1; this.kick(); }, 'scanAddress', 23);
+        }
+    }
+    /** a text cut into lines no wider than w */
+    wrapped(t, size, w, font) {
+        const cv = this.wrapCv, out = [];
+        let l = '';
+        t.split(' ').forEach((q) => { const k = l ? l + ' ' + q : q; if (l && cv.textWidth(k, size, { font, literal: true }) > w) { out.push(l); l = q; } else l = k; });
+        return out.concat(l);
     }
 
     /** The live read off (the probe switched off) */
