@@ -2630,6 +2630,12 @@ class HudApp {
             if (name === 'ccOn') return !acc && c.active ? 1 : 0;
             return !acc && !c.active ? 1 : 0;
         }
+        // (0.99.8) the cruise control's set speed while it holds, in km/h (Horizon's green ring on the speedometer); the car
+        // sends it in its own display unit: the same guess as {{cruiseOn}}
+        if (name === 'cruiseSet') {
+            const c = this._cruiseNow(), ct = this.carUnits || {}, carMph = ct.temp ? ct.temp === 'F' : !!ct.psiSeen;
+            return c && c.active && isNum(c.set) ? (carMph ? c.set / 0.621371 : c.set) : null;
+        }
         // the end of no overtaking: 1 for NO_PASS_END_MS after the restriction ends
         if (name === 'noPassEnd') return this.noPassEndAt && Date.now() - this.noPassEndAt < NO_PASS_END_MS ? 1 : 0;
         if (name === 'boost') return this._boost();

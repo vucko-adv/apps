@@ -4,6 +4,13 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 24 2026
 
+- **Zeiger 0.99.8:** Horizon's road, glows and a green ring for the cruise control.
+  - **Road:** a curved horizon with a red glow behind it; the lane fills green up to the cruise control's set distance; a new white car ahead.
+  - **Speedometer:** the grey ring fills green up to the cruise control's set speed (new measure `cruiseSet`, km/h).
+  - **Dials:** a red glow from the centre rings and towards the fuel and coolant scales, with slimmer red pointers there.
+  - A speed limit sign with depth, a wider fuel use bar with slanted cells, redrawn gear letters (R, D, S), and the cruise control icon no longer cut on its left.
+  - Checked on the bench; not yet on a car.
+
 - **Zeiger 0.99.7:** the stalk's BC button by its own signal, and two tools for testers.
   - **BC button:** once a car has shown the button's own bit (0x40 of `operationColumnStalks`, a fact from the README of Hyperionism/idrive7-cockpit-plus), nothing else on the stalk counts: turn signals and flashing the headlights no longer change the page. A car that sends no such bit keeps the old way.
   - **Log as QR codes** (Lab tools, in Show Zeiger's log): three codes a page, newest lines first, each page readable on its own; `tools/zeiger/logqr.js` puts the text together again.
