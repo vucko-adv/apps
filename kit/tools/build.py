@@ -311,6 +311,16 @@ def manifest_for(spec):
             if evts: entry['broadcasts'] = evts
         else:
             entry = '*'
+        # an interface the platform needs too keeps the platform's own fields: the app's are added, never put in their place
+        base = PLATFORM_PROXIES.get(iface)
+        if isinstance(entry, dict) and isinstance(base, dict) and base.get('instances') == inst:
+            attrs = dict(base.get('attributes', {}))
+            for name, access in entry.get('attributes', {}).items():
+                attrs[name] = ''.join(c for c in 'rsw' if c in attrs.get(name, '') + access)
+            if attrs: entry['attributes'] = attrs
+            for part in ('methods', 'broadcasts'):
+                both = list(base.get(part, [])) + [n for n in entry.get(part, []) if n not in base.get(part, [])]
+                if both: entry[part] = both
         proxies[iface] = entry
     return {'proxies': proxies, 'services': PLATFORM_SERVICES}
 
