@@ -514,8 +514,9 @@ const CD_NAMES = { ind: 'turn', ind2: 'turn 2', low: 'low beam', lamp1: 'rear fo
 // reads them, facts only): GapVehicleDrivingAhead gapVehicleDrivingAhead in m with statusMeasurementVehicleDrivingAhead
 // 1-4 measured (0, 5+ none), DataFrontVehicle frontVehicleGapX in 1/16 m (0, 4090+ none, frontVehicleObjectID 250+
 // none). Stale after LEAD_STALE_MS; the closing speed from the gap's change over LEAD_REL_MS, smoothed; the time gap
-// only from LEAD_MIN_KMH
-const LEAD_STALE_MS = 2500, LEAD_REL_MS = [250, 2200], LEAD_REL_KEEP = 0.6, LEAD_MIN_KMH = 12, LEAD_FINE_MS = 900;
+// only from LEAD_MIN_KMH. (0.99.10) The two are kept apart: an empty DataFrontVehicle no longer takes away the gap the
+// other one measures (the car ahead went out while driving, 0.99.9), and 5 s instead of 2.5 for a gap sent only on change
+const LEAD_STALE_MS = 5000, LEAD_LOGS = 60, LEAD_REL_MS = [250, 2200], LEAD_REL_KEEP = 0.6, LEAD_MIN_KMH = 12, LEAD_FINE_MS = 900;
 // (0.81.0) the BC button on the left stalk: a short press is a change of de.bmw.body.Light IndicatorSteeringColumn
 // operationColumnStalks (255 none) and back within BC_PRESS_MS, not while a turn signal moves (BC_TURN_MS), or a change of
 // KombiIF statusKombiSelection (the cluster's BC page). Either, at most once per BC_GAP_MS, steps the layout's
@@ -1168,8 +1169,10 @@ class HudApp {
         const none = st === 0 || (isNum(st) && st >= 5) || (typeof st === 'string' && /KEIN_ELEMENT|UNGUELTIG|FEHLER/.test(st));
         const seen = (isNum(st) && st >= 1 && st <= 4) || (typeof st === 'string' && /GEMESSEN|PRAEDIZIERT/.test(st) && !none);
         const fine = this.lead && this.lead.fineAt && now - this.lead.fineAt < LEAD_FINE_MS;
-        if (none) { if (!fine) this.lead = null; return; }
-        if (seen && !fine && isNum(g) && g > 0 && g < 250) this._leadAt(g, null, now, false);
+        if (none) { this.leadPlain = null; if (!fine) this._leadGone('none measured (status ' + st + ')'); return; }
+        if (!seen || !isNum(g) || !(g > 0 && g < 250)) return;
+        this.leadPlain = { g, at: now };
+        if (!fine) this._leadAt(g, null, now, false);
     }
 
     /** (0.81.0) DataFrontVehicle: frontVehicleGapX in 1/16 m, its object's id (a new id: the closing speed starts over). */
@@ -1177,7 +1180,14 @@ class HudApp {
         if (!v || typeof v !== 'object') return;
         const gx = v.frontVehicleGapX, id = isNum(v.frontVehicleObjectID) ? v.frontVehicleObjectID : null, q = v.qualifierEventDataFunctionFrontVehicle;
         const bad = q === 2 || q === 15 || (typeof q === 'string' && /NOT_AVAILABLE|UNBEFUELLT|INVALID/.test(q));
-        if (bad || (id !== null && id >= 250) || (isNum(gx) && (gx <= 0 || gx >= 4090))) { this.lead = null; return; }
+        if (bad || (id !== null && id >= 250) || (isNum(gx) && (gx <= 0 || gx >= 4090))) {
+            // only what this signal showed goes; the plain gap, if it still measures one, takes over
+            if (!this.lead || !this.lead.fineAt) return;
+            const p = this.leadPlain, now = Date.now();
+            this._leadGone('front vehicle empty (gap ' + gx + ', id ' + id + ', qualifier ' + q + ')');
+            if (p && now - p.at <= LEAD_STALE_MS) { this._leadAt(p.g, null, now, false); if (this.lead) this.lead.at = p.at; }
+            return;
+        }
         if (isNum(gx)) this._leadAt(gx / 16, id, Date.now(), true);
     }
 
@@ -1196,10 +1206,23 @@ class HudApp {
         this.lead = L;
     }
 
+    _leadGone(why) { this.lead = null; this.leadWhy = why; }
+
+    /** (0.99.10) The car ahead shown or gone, with the reason, in the log (the first LEAD_LOGS). */
+    _leadLog(L, on, now) {
+        const was = this.leadOnAt;
+        if (on === !!was) return;
+        this.leadOnAt = on ? now : 0;
+        if ((this.leadLogs = (this.leadLogs || 0) + 1) > LEAD_LOGS) return;
+        if (on) this.log.info('car ahead: shown, ' + L.gap + ' m (' + (L.fineAt ? 'front vehicle' : 'gap') + ')');
+        else this.log.info('car ahead: gone after ' + ((now - was) / 1000).toFixed(1) + ' s: ' + (L ? 'nothing for ' + ((now - L.at) / 1000).toFixed(1) + ' s' : this.leadWhy || '?'));
+    }
+
     /** (0.81.0) The car ahead now: { gap, rel } or null (none, stale); demo: 32 m, closing 4 km/h. */
     _leadNow() {
-        const L = this.lead;
-        if (L && Date.now() - L.at <= LEAD_STALE_MS) return { gap: L.gap, rel: L.rel };
+        const L = this.lead, now = Date.now(), on = !!L && now - L.at <= LEAD_STALE_MS;
+        this._leadLog(L, on, now);
+        if (on) return { gap: L.gap, rel: L.rel };
         return !L && this.car.data().demo ? { gap: 32, rel: 4 } : null;
     }
 

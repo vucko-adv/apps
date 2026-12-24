@@ -30,7 +30,7 @@ class DriveRec {
     }
     line() {
         const h = this.hud, d = h.car.data(), now = Date.now(), c = h._cruiseNow();
-        const lead = h.lead && now - h.lead.at < 2500 ? h.lead.gap : null, rate = now - h.rateAt < 5000 ? h.rateLph : null;
+        const L = h._leadNow(), lead = L ? L.gap : null, rate = now - h.rateAt < 5000 ? h.rateLph : null;
         return [r(d.rpm, 0.1), r(d.speed, 10), /^[PRN]$/.test(d.stage) ? d.stage : r(d.gear, 1), r(d.coolant, 1), r(d.oil, 1), r(d.torque, 1), r(h.fuelL, 10),
             r(h.rangeKm, 1), r(h.ambient, 1), r(h.speedLimit, 1), c ? (c.active ? 2 : 1) : 0, c ? r(c.set, 1) : '', c ? r(c.dist, 1) : '', r(lead, 1),
             r(rate, 10), h.drops ? h.drops.n : 0, h.activeName || 'off'].join(',');

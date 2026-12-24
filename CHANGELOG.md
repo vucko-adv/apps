@@ -4,6 +4,11 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 24 2026
 
+- **Zeiger 0.99.10:** the car ahead went out while driving (seen in a car with 0.99.9).
+  - The car sends the gap in two signals; an empty message of the finer one no longer takes away the gap the other still measures, and a gap is kept 5 s without news instead of 2.5.
+  - The log says each time the car ahead shows or goes, and why (the first 60).
+  - Checked with made-up signals on the bench; not yet on a car.
+
 - **Zeiger 0.99.9:** Horizon as a diesel and in US units.
   - **Diesel** (setting Engine): the rev counter to 6000 with its own yellow and red zones.
   - **US units** (setting Units) with scales of their own: the speedometer to 200 mph, coolant 120 to 260 °F, the range in miles, the fuel use bar in mpg (new measure `mpgNow`).
