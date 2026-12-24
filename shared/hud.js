@@ -526,6 +526,9 @@ const ICE_C = 3;                 // (0.90.2) outside temperature at or under thi
 // (0.83.0, the user) a long press, 1.1 to 5 s, resets the average the page shows (VFD's BC window: the average speed,
 // the average fuel use); past BC_HOLD_MS the lever is taken as left there
 const BC_LONG_MS = [1100, BC_HOLD_MS];
+// (0.99.7) operationColumnStalks: the BC button is the bit 0x40, flashing the headlights 0x04 (Hyperionism/idrive7-cockpit-plus's
+// README says so, seen in a car; facts only). 0x80 and up are no button (255 none)
+const BC_BIT = 0x40, BC_BIT_MASK = 0xc0, STALK_FLASH = 0x04;
 const CD_LOG_CHANGES = 12, CD_LEFT = [7, 9, 18, 20, 22], CD_RIGHT = [8, 10, 19, 21, 23], CD_BOTH = [1, 5, 6, 11, 12, 13, 16, 17, 24, 25];
 // enum names the binding may hand over instead of numbers (BMW's German names)
 const CD_ENUM = { TAG: 1, NACHT: 2, HANDBREMSE_GELOEST: 1, HANDBREMSE_ANGEZOGEN: 2, DSC_EIN: 0, DSC_AUS: 1, ANFAHRHILFE_AKTIV: 2, TRAKTIONSMODUS_EIN: 4,
@@ -1204,6 +1207,26 @@ class HudApp {
     _stalkIn(v) {
         const raw = v && typeof v === 'object' ? v.operationColumnStalks : v, now = Date.now();
         if (!isNum(raw) || raw === 255) return;
+        // (0.99.7) the BC button's own bit: once a car has shown it, nothing else on the stalk counts. A car whose stalk rests
+        // with the bit set (or holds it past BC_HOLD_MS) means something else by it: the old way for good
+        const bit = (raw & BC_BIT_MASK) === BC_BIT;
+        if (bit && (this.stalkRest === undefined || this.stalkRest === null)) this.bcBitBad = true;
+        if (!this.bcBitBad) {
+            if (bit) {
+                if (!this.bcDown) this.bcDown = now;
+                else if (now - this.bcDown > BC_HOLD_MS) { this.bcBitBad = true; this.bcDown = 0; }
+                this.stalkDown = null;
+                if (!this.bcBitBad) return;
+            } else if (this.bcDown) {
+                const ms = now - this.bcDown;
+                this.bcDown = 0; this.stalkRest = raw; this.stalkDown = null;
+                if (!this.bcBit) { this.bcBit = true; this.log.info('BC button: this car sends its own bit, the rest of the stalk is left out'); }
+                if (ms >= BC_PRESS_MS[0] && ms <= BC_PRESS_MS[1]) this._bcPress('stalk bit, ' + ms + ' ms');
+                else if (ms > BC_LONG_MS[0] && ms <= BC_LONG_MS[1]) this._bcLong('stalk bit, ' + ms + ' ms');
+                return;
+            }
+            if (this.bcBit || raw === STALK_FLASH) { this.stalkRest = this.bcBit ? raw : this.stalkRest; this.stalkDown = null; return; }
+        }
         if (this.stalkRest === undefined || this.stalkRest === null) { this.stalkRest = raw; return; }
         if (now - (this.turnAt || 0) < BC_TURN_MS) { this.stalkDown = null; this.stalkRest = raw; return; }
         if (raw !== this.stalkRest) {

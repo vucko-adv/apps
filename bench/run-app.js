@@ -102,6 +102,8 @@ setInterval(() => {
     // the speed limit the front camera reads (Zeiger 0.50.0): `limit` km/h in 5 km/h steps, 0 = no sign (254)
     const lim = Math.round(num('limit', 80) / 5);
     hu.feed('de.bmw.dass.TrafficSignRecognition', 'TrafficSignRecognition', { presentClassLimitSpeed: lim > 0 ? lim : 254, nextClassLimitSpeed: 254, unitOfMeasurementSpeedLimit: 0 });
+    // the car ahead (0.99.7): `lead` m, 0 none; not sent at all unless given
+    if (typeof v.lead === 'number') hu.feed('de.bmw.dass.GapVehicleAhead', 'GapVehicleDrivingAhead', { gapVehicleDrivingAhead: v.lead, statusMeasurementVehicleDrivingAhead: v.lead > 0 ? 1 : 0 });
     // the car's display units (bar, C), so the tyre values below read as 0.1 bar and C + 40; the shifter programme from `program` (S / M)
     hu.feed('de.bmw.infotainment.vehicle.Vehicle', 'statusNewCurrentUnitsStatusExt', { unitOfMeasurementAirPressure: 1, unitOfMeasurementTemperature: 1 });
     hu.feed('de.bmw.infotainment.misc.MDrive', 'dataDisplayGearbox', { displayProgramGearbox: manual.program === 'S' ? 'S_MINUS_PROGRAMM' : manual.program === 'M' ? 'M_MINUS_PROGRAMM' : 'D_PROGRAMM' });

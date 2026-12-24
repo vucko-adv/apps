@@ -2,8 +2,8 @@
   "id": "zeiger",
   "title": "Zeiger",
   "description": "Zeiger is in beta: custom themes for the BMW instrument cluster, from 80s LCD dashes to photo themes. A hobby project by an enthusiast, made to make every drive a little nicer and to give back to the community that keeps custom iDrive apps going. Not made by or connected with BMW. Improved all the time.",
-  "whatsNew": "Horizon: the fuel and coolant scales stand further from the dials, with longer pointers. New in 0.99.5: slimmer rims, larger figures and a fuel use bar with a mark at the use now.",
-  "version": "0.99.6",
+  "whatsNew": "The BC button on the stalk no longer mixes with the turn signals or flashing the headlights. For testers, in Lab tools: the log as QR codes to photograph, and a recording of the drive.",
+  "version": "0.99.7",
   "vendor": "custom",
   "loggingId": "OAZG",
   "maxDiskUsage": 67108864,
@@ -29,7 +29,8 @@
     "pictures.js",
     "preview_pixels.js",
     "weather.js",
-    "etc2.js"
+    "etc2.js",
+    "qr.js"
   ],
   "shrink": { "hud/previews": "shrink_previews.js" },
   "internet": true,
@@ -1626,6 +1627,12 @@
     {
       "key": "logView",
       "label": "Show Zeiger's log (on the page, newest first)",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "driveRec",
+      "label": "Record the drive (the car's values twice a second, kept in the app)",
       "type": "bool",
       "default": false
     },

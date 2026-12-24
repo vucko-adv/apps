@@ -4,6 +4,12 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 24 2026
 
+- **Zeiger 0.99.7:** the stalk's BC button by its own signal, and two tools for testers.
+  - **BC button:** once a car has shown the button's own bit (0x40 of `operationColumnStalks`, a fact from the README of Hyperionism/idrive7-cockpit-plus), nothing else on the stalk counts: turn signals and flashing the headlights no longer change the page. A car that sends no such bit keeps the old way.
+  - **Log as QR codes** (Lab tools, in Show Zeiger's log): three codes a page, newest lines first, each page readable on its own; `tools/zeiger/logqr.js` puts the text together again.
+  - **Record the drive** (Lab tools, off by default): the values Zeiger already has, twice a second, no place, at most 1 MB in the app; as QR codes too, and `tools/zeiger/replay.js` plays it on the bench.
+  - Checked on the bench; not yet on a car.
+
 - **Zeiger 0.99.6:** **Horizon** (its chat): the fuel and coolant scales 22 px further from the dials, their pointers longer (65 px, were 52) and clear of the rims, 1/2 and 130 moved out of the pointers' way. Checked on the bench; not yet on a car.
 
 - **Zeiger 0.99.5:** **Horizon** (its chat): the dials' grey rims about 30 % thinner, their scales, figures and pointers a little larger; the fuel use bar in cells, with a thin mark at the use now (one more layer) and the average's triangle under it; the coloured ends of the fuel and coolant scales beside a whole white line, fading out; km/h and 1/min x 1000 along the arc; the car ahead drawn anew (our own drawing); ACC's distance bars smaller, running to the point where the road's edges meet. Checked on the bench; not yet on a car.

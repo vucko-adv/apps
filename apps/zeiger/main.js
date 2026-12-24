@@ -12,6 +12,7 @@ const mgu = require('./kit/mgu');
 const HudApp = require('./hud');
 const Page = require('./page');
 const Weather = require('./weather');
+const DriveRec = require('./drive_rec');
 
 mgu.run({
     start(ctx) {
@@ -28,8 +29,10 @@ mgu.run({
         hud.wx = new Weather(ctx.dataDir, ctx.log);
         hud.wx.onChange(() => hud._status());
         hud.start();
+        // (0.99.7) Lab tools "Record the drive", off by default (drive_rec.js)
+        const drive = hud.driveRec = new DriveRec(ctx, hud);
         // the page on the centre screen: the themes as a gallery, and the settings (page.js)
         new Page(ctx, hud).start();
-        process.on('exit', () => { try { hud.wx.stop(); hud.stop(); } catch (e) { /* exiting anyway */ } });
+        process.on('exit', () => { try { drive.stop(); hud.wx.stop(); hud.stop(); } catch (e) { /* exiting anyway */ } });
     },
 });

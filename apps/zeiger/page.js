@@ -26,6 +26,7 @@ const pixels = require('./preview_pixels');
 const data = require('./hud_data');
 const tz = require('./tz');
 const probe = require('./probe');
+const qrlog = require('./qrlog');
 
 const W = 1600, H = 520, L = 12, R = 1588;          // the part between L and R shows in the full-screen layout too
 const B = 'zsb', M = 'zsm', MI = 'zmi';              // fonts: bold, medium, Michroma
@@ -36,6 +37,8 @@ const C = {
 const A = G.withAlpha;
 const MODES = [['inComfort', 'COMFORT', 'comfort'], ['inSport', 'SPORT', 'sport'], ['inEco', 'ECO PRO', 'eco']];
 /* ---------- the settings, in groups ---------- */
+// (0.99.7) for the QR codes' head line
+const ZEIGER_VERSION = (() => { try { return require('../package.json').version || ''; } catch (e) { return ''; } })();
 const LAB_TAPS = 10, LAB_TAP_GAP_MS = 1500;
 const GROUPS = [
     { name: 'Cluster', about: 'How the themes show on the cluster.', rows: [
@@ -92,7 +95,8 @@ const GROUPS = [
     { name: 'Lab tools', lab: true, about: 'What the car and Zeiger say, listed here: a photo of the lines helps.', rows: [
         ['slotWatch', 'Watch BMW\'s slots', 'every slot now, and what changed when'],
         ['probe', 'Look for cruise control', 'what the car offers apps'],
-        ['logView', 'Show Zeiger\'s log', 'its last lines, newest first'],
+        ['logView', 'Show Zeiger\'s log', 'its last lines, or as QR codes to photograph'],
+        ['driveRec', 'Record the drive', 'the car\'s values, kept in the app'],
     ] },
 ];
 // Customise (Zeiger 0.34.0): the themes whose places can show other things, the setting prefix and the rows (the
@@ -320,6 +324,7 @@ class Page {
         if (ctx.ui.onVisible) ctx.ui.onVisible((name, on) => {
             if (name !== 'MAIN') return;
             clearTimeout(this.hideT);
+            if (!on) this.qrClose();
             if (!on) this.hideT = setTimeout(dropAll, HIDDEN_KEEP_MS);
         });
         ctx.settings.onChange(() => this.kick());
@@ -328,7 +333,7 @@ class Page {
         this.render();
     }
     kick() { if (this.loop && this.loop.kick) this.loop.kick(); }
-    openTab(i) { if (i === 0 || i === 1) { this.tab = i; this.custom = null; this.kick(); } }
+    openTab(i) { if (i === 0 || i === 1) { this.qrClose(); this.tab = i; this.custom = null; this.kick(); } }
     /** Customise for theme v: the picks start as they are set (the draft), and change only the preview until Apply */
     openCustom(v) {
         const c = CUSTOM[v];
@@ -487,6 +492,8 @@ class Page {
             demo ? { text: 'DEMO DATA', color: C.warn } : null,
             { text: on ? 'CLUSTER ON' : 'CLUSTER OFF', color: on ? C.ok : C.dim },
         ]);
+        // (0.99.7) the log as QR codes takes the whole page below the header
+        if (this.qr) { this.qrPage(cv, bottom); return this.ctx.ui.image('MAIN_GFX', cv); }
         // the header drawn on the page itself (not the kit's full-screen one): its tabs take taps here
         if (!cv.chrome && cv.tabRects) cv.tabRects.forEach((r) => cv.target(r.x, r.y, r.w, r.h, () => this.openTab(r.i), 'tab:' + r.i, 0));
         if (this.ctx.display) this.ctx.display.swipeV = !!(this.tab === 0 && this.custom && this.draft);
@@ -802,6 +809,17 @@ class Page {
             clearTimeout(this.logT); this.logT = setTimeout(() => this.kick(), 2100);
         }
         cv.fillRect(x, y - 8, w, 1, C.faint);
+        // (0.99.7) the same lines, and the drive recorded, as QR codes; their taps go over the lines' own, added after it
+        let hasDrive = false;
+        try { hasDrive = require('fs').existsSync(require('path').join(this.ctx.dataDir, 'drive.csv')); } catch (e) { /* none */ }
+        const top0 = y, qy = y + 2, qb = [['Log as QR codes', 'L']].concat(hasDrive ? [['Drive as QR codes', 'D']] : []);
+        qb.forEach(([t, kind], i) => {
+            const bx = x + i * 236;
+            cv.roundRect(bx, qy, 224, 44, 22, A('#ffffff', 0.1));
+            cv.text(t, bx + 112, qy + 29, 19, C.text, { font: B, align: 'center', literal: true });
+            cv.target(bx, qy, 224, 44, () => this.qrOpen(kind), 'qr:' + kind, 22);
+        });
+        y = top0 + 56;
         // (0.90.10) the cluster's drops to BMW's own since Zeiger started: how many, the last one's time and theme
         const dr = this.hud && this.hud.drops;
         if (dr && dr.n) {
@@ -834,6 +852,60 @@ class Page {
         });
         cv.text('page ' + (page + 1) + ' of ' + pages + ' · newest first · tap for older', x + w, bottom - 2, 15, C.dim, Object.assign({ align: 'right' }, F));
         cv.target(x, y - 8, w, bottom - y + 8, () => { this.logPage = (page + 1) % pages; this.kick(); }, 'log', 0, true);
+    }
+
+    /**
+     * (0.99.7) The log ('L') or the drive recording ('D') as QR codes (qrlog.js), three a page: a photo of each page brings
+     * the lines home. The codes are made one after another, a moment apart, so the needles keep moving.
+     */
+    qrOpen(kind) {
+        const path = require('path');
+        this.qrClose();
+        try {
+            if (kind === 'D' && this.hud.driveRec) this.hud.driveRec.flush(true);
+            const head = 'Zeiger ' + ZEIGER_VERSION + ' ' + new Date().toISOString() + ' theme ' + (this.hud.activeName || 'off');
+            this.qr = { log: new qrlog.QrLog(kind, path.join(this.ctx.dataDir, kind === 'D' ? 'drive.csv' : 'zeiger.log'), head), kind, at: 0, pics: [] };
+            this.qrMake();
+        } catch (e) { this.ctx.log.warn('QR codes: ' + (e && e.message || e)); this.qrClose(); }
+        this.kick();
+    }
+    qrClose() {
+        if (!this.qr) return;
+        clearTimeout(this.qrT);
+        this.qr.pics.forEach((p) => p.drop());
+        this.qr = null;
+    }
+    qrMake() {
+        const q = this.qr;
+        clearTimeout(this.qrT);
+        q.pics.forEach((p) => p.drop());
+        q.pics = []; q.page = q.log.page(q.at);
+        const next = () => {
+            if (this.qr !== q || q.pics.length >= q.page.codes.length) return;
+            const o = qrlog.pixelsOf(q.page.codes[q.pics.length]);
+            q.pics.push(new Picture(o.w, o.h, () => o.px));
+            this.kick();
+            this.qrT = setTimeout(next, 60);
+        };
+        this.qrT = setTimeout(next, 60);
+    }
+    qrStep(d) { this.qr.at += d; this.qrMake(); this.kick(); }
+    qrPage(cv, bottom) {
+        const q = this.qr, F = { font: M, literal: true }, top = 72, side = Math.min(bottom - top - 8, 430), gap = 16, x0 = L + 12;
+        const tx = x0 + 3 * (side + gap) + 4, w = R - 12 - tx;
+        for (let i = 0; i < q.page.codes.length; i++) {
+            const x = x0 + i * (side + gap), p = q.pics[i];
+            if (p) cv.image(p.id, x, top, side, side); else cv.roundRect(x, top, side, side, 12, C.glass);
+        }
+        cv.text(q.kind === 'D' ? 'Drive' : 'Log', tx, top + 32, 32, C.text, { font: B, literal: true });
+        ['page ' + (q.at + 1), q.page.n + ' lines', 'photograph', 'each page'].forEach((t, i) => cv.text(t, tx, top + 64 + i * 26, 19, i ? C.dim : C.soft, F));
+        const step = (d) => () => this.qrStep(d);
+        [['Older', q.page.last ? null : step(1), 'qrOlder'], ['Newer', q.at ? step(-1) : null, 'qrNewer'], ['Close', () => { this.qrClose(); this.kick(); }, 'qrClose']].forEach(([t, fn, id], i) => {
+            const y = top + side - 3 * 62 + i * 62 + 10;
+            cv.roundRect(tx, y, w, 52, 26, A('#ffffff', fn ? 0.1 : 0.03));
+            cv.text(t, tx + w / 2, y + 34, 22, fn ? C.text : C.dim, { font: B, align: 'center', literal: true });
+            if (fn) cv.target(tx, y, w, 52, fn, id, 26);
+        });
     }
 
     /** The live read off (the probe switched off) */
