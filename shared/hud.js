@@ -1028,7 +1028,7 @@ class HudApp {
         this.needsHv = /hvSoc/.test(j);
         this.needsFuel = /fuel/i.test(j);
         // (0.82.1) the ECON bar too: without it Vintage's ECON never asked the engine unit for the fuel rate
-        this.needsRate = /consNow|consTrip|econEco|econLoad/.test(j);
+        this.needsRate = /consNow|mpgNow|consTrip|econEco|econLoad/.test(j);
     }
     /** A sensor's value now, as its slot shows it ('--' without one). */
     sensorValue(sn) { return sn ? this._token(sn.tok) : '--'; }
@@ -2692,6 +2692,12 @@ class HudApp {
         }
         // the consumption now: a number, or the first number in the car's message; 0.1 l/100 km (a guess: KombiIF's
         // average's scale); past 99 l/100 km, or none: the average instead
+        // (0.99.9) the use now in US mpg, for a scale of its own (Horizon's US bar): 0 standing still, where consNow is l/h
+        if (name === 'mpgNow') {
+            const v = this._raw('consNow'), kmh = this._raw('speed');
+            if (!isNum(v)) return null;
+            return isNum(kmh) && kmh >= 5 ? (v > 0.1 ? Math.min(99.9, 235.215 / v) : 99.9) : 0;
+        }
         if (name === 'consNow') {
             // (0.76.1) first the engine unit's fuel rate: l/100 km while moving, the l/h itself under 5 km/h (idle)
             if (isNum(this.rateLph) && Date.now() - this.rateAt < RATE_STALE_MS) {

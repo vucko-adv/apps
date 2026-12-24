@@ -4,6 +4,11 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 24 2026
 
+- **Zeiger 0.99.9:** Horizon as a diesel and in US units.
+  - **Diesel** (setting Engine): the rev counter to 6000 with its own yellow and red zones.
+  - **US units** (setting Units) with scales of their own: the speedometer to 200 mph, coolant 120 to 260 °F, the range in miles, the fuel use bar in mpg (new measure `mpgNow`).
+  - Checked on the bench; not yet on a car.
+
 - **Zeiger 0.99.8:** Horizon's road, glows and a green ring for the cruise control.
   - **Road:** a curved horizon with a red glow behind it; the lane fills green up to the cruise control's set distance; a new white car ahead.
   - **Speedometer:** the grey ring fills green up to the cruise control's set speed (new measure `cruiseSet`, km/h).
