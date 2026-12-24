@@ -52,6 +52,10 @@ The app also ships with:
    Gantrisch peaks by Luca Tettamanti (https://unsplash.com/photos/wsKIUC2P1JQ), under the Unsplash License
    (https://unsplash.com/license), cropped, brightened, graded and drawn over by vucko-adv.
 
+11. The numbers drawn into E39's pictures (pictures/e39_*): Liberation Sans Bold, narrowed, under the SIL Open Font License
+   1.1, reproduced below: Digitized data copyright (c) 2010 Google Corporation, Copyright (c) 2012 Red Hat, Inc.
+   (https://github.com/liberationfonts). Its displays' dot letters (fonts/e39_*) are drawn by vucko-adv.
+
 ----------------------------------------------------------------------------------------------
 Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
 Copyright 2011 The Michroma Project Authors (https://github.com/googlefonts/Michroma-font)
@@ -59,6 +63,8 @@ Copyright 2022 The Inter Project Authors (https://github.com/rsms/inter-tight)
 Copyright 2020 The Jost Project Authors (https://github.com/indestructible-type)
 Copyright 2016 The Saira Project Authors, with reserved font name "Saira"
 Copyright (c) 2011 by Sorkin Type Co (www.sorkintype.com), with Reserved Font Names "Krona" and "Krona One"
+Digitized data copyright (c) 2010 Google Corporation with Reserved Font Arimo, Tinos and Cousine.
+Copyright (c) 2012 Red Hat, Inc. with Reserved Font Name Liberation.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

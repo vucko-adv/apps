@@ -1,0 +1,1672 @@
+{
+ "schemaVersion": 2,
+ "name": "E39",
+ "author": "vucko-adv",
+ "copyright": "Copyright (c) 2026 vucko-adv. Zeiger theme artwork.",
+ "packWaste": 2,
+ "theme": "e39",
+ "noNightDim": true,
+ "nightSetting": "e39Light",
+ "_about": "E39 (cluster-design/e39/v2/build.html): the instruments of the E39 M5 as they are by day (grey faces) and at night (lemon numbers and needles, their light only mirrored in the rings), drawn from photos of the real ones: speedometer to 300, the rev counter with the oil temperature in it and the warm-up lamps that go out one after another as the oil warms (measure redFrom), fuel with the reserve lamp, coolant; below, the red displays: range, clock, outside temperature, average consumption and speed, and the gear over BMW's own selector letter, whose window (x 1376-1464 from y 656) no layer covers. The speed limit the camera reads is in the window between the tops of the dials, the set speed of the cruise control and the distance of ACC in the left cover, the pressures of the tyres in the right one. The seven service lamps show the fuel used now. Petrol to 8000, the _diesel layout to 6000. Numbers: Liberation Sans Bold (OFL), narrowed; the displays our own 5x7 dots.",
+ "widgets": [
+  {
+   "id": "tile_a_day",
+   "type": "picture",
+   "picture": "e39_a_day",
+   "class": "content",
+   "z": 0,
+   "x": 0,
+   "y": 0,
+   "w": 488,
+   "h": 720,
+   "own": true,
+   "toggle": "!@night"
+  },
+  {
+   "id": "tile_b_day",
+   "type": "picture",
+   "picture": "e39_b_day",
+   "class": "content",
+   "z": 0,
+   "x": 488,
+   "y": 0,
+   "w": 488,
+   "h": 720,
+   "own": true,
+   "toggle": "!@night"
+  },
+  {
+   "id": "tile_c_day",
+   "type": "picture",
+   "picture": "e39_c_day",
+   "class": "content",
+   "z": 0,
+   "x": 976,
+   "y": 0,
+   "w": 512,
+   "h": 656,
+   "own": true,
+   "toggle": "!@night"
+  },
+  {
+   "id": "tile_d_day",
+   "type": "picture",
+   "picture": "e39_d_day",
+   "class": "content",
+   "z": 0,
+   "x": 1488,
+   "y": 0,
+   "w": 432,
+   "h": 656,
+   "own": true,
+   "toggle": "!@night"
+  },
+  {
+   "id": "tile_e_day",
+   "type": "picture",
+   "picture": "e39_e_day",
+   "class": "content",
+   "z": 0,
+   "x": 976,
+   "y": 656,
+   "w": 400,
+   "h": 64,
+   "own": true,
+   "toggle": "!@night"
+  },
+  {
+   "id": "tile_f_day",
+   "type": "picture",
+   "picture": "e39_f_day",
+   "class": "content",
+   "z": 0,
+   "x": 1464,
+   "y": 656,
+   "w": 456,
+   "h": 64,
+   "own": true,
+   "toggle": "!@night"
+  },
+  {
+   "id": "lamp0_day",
+   "type": "segments",
+   "picture": "e39_lamp0_day",
+   "measure": "redFrom",
+   "above": true,
+   "segs": [
+    [
+     0,
+     0,
+     48,
+     24
+    ]
+   ],
+   "steps": [
+    4100
+   ],
+   "class": "content",
+   "z": 1,
+   "x": 1228,
+   "y": 66,
+   "w": 48,
+   "h": 24,
+   "toggle": "!@night"
+  },
+  {
+   "id": "lamp1_day",
+   "type": "segments",
+   "picture": "e39_lamp1_day",
+   "measure": "redFrom",
+   "above": true,
+   "segs": [
+    [
+     0,
+     0,
+     48,
+     30
+    ]
+   ],
+   "steps": [
+    4600
+   ],
+   "class": "content",
+   "z": 1,
+   "x": 1273,
+   "y": 71,
+   "w": 48,
+   "h": 30,
+   "toggle": "!@night"
+  },
+  {
+   "id": "lamp2_day",
+   "type": "segments",
+   "picture": "e39_lamp2_day",
+   "measure": "redFrom",
+   "above": true,
+   "segs": [
+    [
+     0,
+     0,
+     48,
+     38
+    ]
+   ],
+   "steps": [
+    5200
+   ],
+   "class": "content",
+   "z": 1,
+   "x": 1336,
+   "y": 98,
+   "w": 48,
+   "h": 38,
+   "toggle": "!@night"
+  },
+  {
+   "id": "lamp3_day",
+   "type": "segments",
+   "picture": "e39_lamp3_day",
+   "measure": "redFrom",
+   "above": true,
+   "segs": [
+    [
+     0,
+     0,
+     40,
+     41
+    ]
+   ],
+   "steps": [
+    5700
+   ],
+   "class": "content",
+   "z": 1,
+   "x": 1373,
+   "y": 127,
+   "w": 40,
+   "h": 41,
+   "toggle": "!@night"
+  },
+  {
+   "id": "lamp4_day",
+   "type": "segments",
+   "picture": "e39_lamp4_day",
+   "measure": "redFrom",
+   "above": true,
+   "segs": [
+    [
+     0,
+     0,
+     32,
+     43
+    ]
+   ],
+   "steps": [
+    6300
+   ],
+   "class": "content",
+   "z": 1,
+   "x": 1414,
+   "y": 186,
+   "w": 32,
+   "h": 43,
+   "toggle": "!@night"
+  },
+  {
+   "id": "cap_speed",
+   "type": "picture",
+   "picture": "e39_cap_big",
+   "class": "content",
+   "z": 6,
+   "x": 639,
+   "y": 245,
+   "w": 88,
+   "h": 82,
+   "toggle": "!@night"
+  },
+  {
+   "id": "shadow_speed_day",
+   "type": "needle",
+   "picture": "e39_shadow_big",
+   "class": "content",
+   "z": 5,
+   "x": 671,
+   "y": 72,
+   "w": 32,
+   "h": 288,
+   "pivot": [
+    16,
+    222
+   ],
+   "measure": "speed",
+   "spring": {
+    "f": 5.5,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     -145.24
+    ],
+    [
+     300,
+     132.86
+    ]
+   ],
+   "toggle": "!@night"
+  },
+  {
+   "id": "needle_speed_day",
+   "type": "needle",
+   "picture": "e39_needle_big_day",
+   "class": "content",
+   "z": 7,
+   "x": 667,
+   "y": 66,
+   "w": 32,
+   "h": 284,
+   "pivot": [
+    16,
+    220
+   ],
+   "measure": "speed",
+   "spring": {
+    "f": 5.5,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     -145.24
+    ],
+    [
+     300,
+     132.86
+    ]
+   ],
+   "toggle": "!@night"
+  },
+  {
+   "id": "cap_rpm",
+   "type": "picture",
+   "picture": "e39_cap_big",
+   "class": "content",
+   "z": 6,
+   "x": 1193,
+   "y": 245,
+   "w": 88,
+   "h": 82,
+   "toggle": "!@night"
+  },
+  {
+   "id": "shadow_rpm_day",
+   "type": "needle",
+   "picture": "e39_shadow_big",
+   "class": "content",
+   "z": 5,
+   "x": 1225,
+   "y": 72,
+   "w": 32,
+   "h": 288,
+   "pivot": [
+    16,
+    222
+   ],
+   "measure": "rpm",
+   "spring": {
+    "f": 15,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     -119
+    ],
+    [
+     1000,
+     -95
+    ],
+    [
+     2000,
+     -67
+    ],
+    [
+     3000,
+     -37.3
+    ],
+    [
+     4000,
+     -5.7
+    ],
+    [
+     5000,
+     26.5
+    ],
+    [
+     6000,
+     58.5
+    ],
+    [
+     7000,
+     89
+    ],
+    [
+     8000,
+     118.5
+    ]
+   ],
+   "toggle": "!@night"
+  },
+  {
+   "id": "needle_rpm_day",
+   "type": "needle",
+   "picture": "e39_needle_big_day",
+   "class": "content",
+   "z": 7,
+   "x": 1221,
+   "y": 66,
+   "w": 32,
+   "h": 284,
+   "pivot": [
+    16,
+    220
+   ],
+   "measure": "rpm",
+   "spring": {
+    "f": 15,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     -119
+    ],
+    [
+     1000,
+     -95
+    ],
+    [
+     2000,
+     -67
+    ],
+    [
+     3000,
+     -37.3
+    ],
+    [
+     4000,
+     -5.7
+    ],
+    [
+     5000,
+     26.5
+    ],
+    [
+     6000,
+     58.5
+    ],
+    [
+     7000,
+     89
+    ],
+    [
+     8000,
+     118.5
+    ]
+   ],
+   "toggle": "!@night"
+  },
+  {
+   "id": "cap_fuel",
+   "type": "picture",
+   "picture": "e39_cap_small",
+   "class": "content",
+   "z": 4,
+   "x": 241,
+   "y": 438,
+   "w": 64,
+   "h": 60,
+   "toggle": "!@night"
+  },
+  {
+   "id": "shadow_fuel_day",
+   "type": "needle",
+   "picture": "e39_shadow_small",
+   "class": "content",
+   "z": 3,
+   "x": 264,
+   "y": 356,
+   "w": 24,
+   "h": 162,
+   "pivot": [
+    12,
+    118
+   ],
+   "measure": "fuel",
+   "table": [
+    [
+     0,
+     -58
+    ],
+    [
+     1,
+     58
+    ]
+   ],
+   "toggle": "!@night"
+  },
+  {
+   "id": "needle_fuel_day",
+   "type": "needle",
+   "picture": "e39_needle_small_day",
+   "class": "content",
+   "z": 5,
+   "x": 261,
+   "y": 352,
+   "w": 24,
+   "h": 159,
+   "pivot": [
+    12,
+    116
+   ],
+   "measure": "fuel",
+   "table": [
+    [
+     0,
+     -58
+    ],
+    [
+     1,
+     58
+    ]
+   ],
+   "toggle": "!@night"
+  },
+  {
+   "id": "cap_coolant",
+   "type": "picture",
+   "picture": "e39_cap_small",
+   "class": "content",
+   "z": 4,
+   "x": 1615,
+   "y": 439,
+   "w": 64,
+   "h": 60,
+   "toggle": "!@night"
+  },
+  {
+   "id": "shadow_coolant_day",
+   "type": "needle",
+   "picture": "e39_shadow_small",
+   "class": "content",
+   "z": 3,
+   "x": 1638,
+   "y": 357,
+   "w": 24,
+   "h": 162,
+   "pivot": [
+    12,
+    118
+   ],
+   "measure": "coolant",
+   "table": [
+    [
+     50,
+     -54
+    ],
+    [
+     75,
+     0
+    ],
+    [
+     112,
+     0
+    ],
+    [
+     120,
+     44
+    ],
+    [
+     130,
+     54
+    ]
+   ],
+   "toggle": "!@night"
+  },
+  {
+   "id": "needle_coolant_day",
+   "type": "needle",
+   "picture": "e39_needle_small_day",
+   "class": "content",
+   "z": 5,
+   "x": 1635,
+   "y": 353,
+   "w": 24,
+   "h": 159,
+   "pivot": [
+    12,
+    116
+   ],
+   "measure": "coolant",
+   "table": [
+    [
+     50,
+     -54
+    ],
+    [
+     75,
+     0
+    ],
+    [
+     112,
+     0
+    ],
+    [
+     120,
+     44
+    ],
+    [
+     130,
+     54
+    ]
+   ],
+   "toggle": "!@night"
+  },
+  {
+   "id": "shadow_oil_day",
+   "type": "needle",
+   "picture": "e39_shadow_oil",
+   "class": "content",
+   "z": 1,
+   "x": 1232,
+   "y": 268,
+   "w": 16,
+   "h": 106,
+   "pivot": [
+    8,
+    122
+   ],
+   "measure": "oil",
+   "table": [
+    [
+     50,
+     234.5
+    ],
+    [
+     150,
+     125.5
+    ]
+   ],
+   "toggle": "!@night"
+  },
+  {
+   "id": "needle_oil_day",
+   "type": "needle",
+   "picture": "e39_needle_oil_day",
+   "class": "content",
+   "z": 3,
+   "x": 1225,
+   "y": 263,
+   "w": 24,
+   "h": 97,
+   "pivot": [
+    12,
+    121
+   ],
+   "measure": "oil",
+   "table": [
+    [
+     50,
+     234.5
+    ],
+    [
+     150,
+     125.5
+    ]
+   ],
+   "toggle": "!@night"
+  },
+  {
+   "id": "cap_oil_day",
+   "type": "picture",
+   "picture": "e39_cap_oil_day",
+   "class": "content",
+   "z": 2,
+   "x": 1205,
+   "y": 354,
+   "w": 64,
+   "h": 60,
+   "toggle": "!@night"
+  },
+  {
+   "id": "tile_a_night",
+   "type": "picture",
+   "picture": "e39_a_night",
+   "class": "content",
+   "z": 0,
+   "x": 0,
+   "y": 0,
+   "w": 488,
+   "h": 720,
+   "own": true,
+   "toggle": "@night"
+  },
+  {
+   "id": "tile_b_night",
+   "type": "picture",
+   "picture": "e39_b_night",
+   "class": "content",
+   "z": 0,
+   "x": 488,
+   "y": 0,
+   "w": 488,
+   "h": 720,
+   "own": true,
+   "toggle": "@night"
+  },
+  {
+   "id": "tile_c_night",
+   "type": "picture",
+   "picture": "e39_c_night",
+   "class": "content",
+   "z": 0,
+   "x": 976,
+   "y": 0,
+   "w": 512,
+   "h": 656,
+   "own": true,
+   "toggle": "@night"
+  },
+  {
+   "id": "tile_d_night",
+   "type": "picture",
+   "picture": "e39_d_night",
+   "class": "content",
+   "z": 0,
+   "x": 1488,
+   "y": 0,
+   "w": 432,
+   "h": 656,
+   "own": true,
+   "toggle": "@night"
+  },
+  {
+   "id": "tile_e_night",
+   "type": "picture",
+   "picture": "e39_e_night",
+   "class": "content",
+   "z": 0,
+   "x": 976,
+   "y": 656,
+   "w": 400,
+   "h": 64,
+   "own": true,
+   "toggle": "@night"
+  },
+  {
+   "id": "tile_f_night",
+   "type": "picture",
+   "picture": "e39_f_night",
+   "class": "content",
+   "z": 0,
+   "x": 1464,
+   "y": 656,
+   "w": 456,
+   "h": 64,
+   "own": true,
+   "toggle": "@night"
+  },
+  {
+   "id": "lamp0_night",
+   "type": "segments",
+   "picture": "e39_lamp0_night",
+   "measure": "redFrom",
+   "above": true,
+   "segs": [
+    [
+     0,
+     0,
+     80,
+     53
+    ]
+   ],
+   "steps": [
+    4100
+   ],
+   "class": "content",
+   "z": 1,
+   "x": 1214,
+   "y": 43,
+   "w": 80,
+   "h": 53,
+   "toggle": "@night"
+  },
+  {
+   "id": "lamp1_night",
+   "type": "segments",
+   "picture": "e39_lamp1_night",
+   "measure": "redFrom",
+   "above": true,
+   "segs": [
+    [
+     0,
+     0,
+     80,
+     60
+    ]
+   ],
+   "steps": [
+    4600
+   ],
+   "class": "content",
+   "z": 1,
+   "x": 1265,
+   "y": 46,
+   "w": 80,
+   "h": 60,
+   "toggle": "@night"
+  },
+  {
+   "id": "lamp2_night",
+   "type": "segments",
+   "picture": "e39_lamp2_night",
+   "measure": "redFrom",
+   "above": true,
+   "segs": [
+    [
+     0,
+     0,
+     80,
+     69
+    ]
+   ],
+   "steps": [
+    5200
+   ],
+   "class": "content",
+   "z": 1,
+   "x": 1332,
+   "y": 72,
+   "w": 80,
+   "h": 69,
+   "toggle": "@night"
+  },
+  {
+   "id": "lamp3_night",
+   "type": "segments",
+   "picture": "e39_lamp3_night",
+   "measure": "redFrom",
+   "above": true,
+   "segs": [
+    [
+     0,
+     0,
+     80,
+     72
+    ]
+   ],
+   "steps": [
+    5700
+   ],
+   "class": "content",
+   "z": 1,
+   "x": 1366,
+   "y": 101,
+   "w": 80,
+   "h": 72,
+   "toggle": "@night"
+  },
+  {
+   "id": "lamp4_night",
+   "type": "segments",
+   "picture": "e39_lamp4_night",
+   "measure": "redFrom",
+   "above": true,
+   "segs": [
+    [
+     0,
+     0,
+     72,
+     73
+    ]
+   ],
+   "steps": [
+    6300
+   ],
+   "class": "content",
+   "z": 1,
+   "x": 1406,
+   "y": 165,
+   "w": 72,
+   "h": 73,
+   "toggle": "@night"
+  },
+  {
+   "id": "light_speed_night",
+   "type": "needle",
+   "picture": "e39_light_big",
+   "class": "content",
+   "z": 5,
+   "x": 599,
+   "y": 43,
+   "w": 168,
+   "h": 301,
+   "pivot": [
+    84,
+    243
+   ],
+   "measure": "speed",
+   "spring": {
+    "f": 5.5,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     -145.24
+    ],
+    [
+     300,
+     132.86
+    ]
+   ],
+   "toggle": "@night"
+  },
+  {
+   "id": "needle_speed_night",
+   "type": "needle",
+   "picture": "e39_needle_big_night",
+   "class": "content",
+   "z": 7,
+   "x": 667,
+   "y": 63,
+   "w": 32,
+   "h": 287,
+   "pivot": [
+    16,
+    223
+   ],
+   "measure": "speed",
+   "spring": {
+    "f": 5.5,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     -145.24
+    ],
+    [
+     300,
+     132.86
+    ]
+   ],
+   "toggle": "@night"
+  },
+  {
+   "id": "light_rpm_night",
+   "type": "needle",
+   "picture": "e39_light_big",
+   "class": "content",
+   "z": 5,
+   "x": 1153,
+   "y": 43,
+   "w": 168,
+   "h": 301,
+   "pivot": [
+    84,
+    243
+   ],
+   "measure": "rpm",
+   "spring": {
+    "f": 15,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     -119
+    ],
+    [
+     1000,
+     -95
+    ],
+    [
+     2000,
+     -67
+    ],
+    [
+     3000,
+     -37.3
+    ],
+    [
+     4000,
+     -5.7
+    ],
+    [
+     5000,
+     26.5
+    ],
+    [
+     6000,
+     58.5
+    ],
+    [
+     7000,
+     89
+    ],
+    [
+     8000,
+     118.5
+    ]
+   ],
+   "toggle": "@night"
+  },
+  {
+   "id": "needle_rpm_night",
+   "type": "needle",
+   "picture": "e39_needle_big_night",
+   "class": "content",
+   "z": 7,
+   "x": 1221,
+   "y": 63,
+   "w": 32,
+   "h": 287,
+   "pivot": [
+    16,
+    223
+   ],
+   "measure": "rpm",
+   "spring": {
+    "f": 15,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     -119
+    ],
+    [
+     1000,
+     -95
+    ],
+    [
+     2000,
+     -67
+    ],
+    [
+     3000,
+     -37.3
+    ],
+    [
+     4000,
+     -5.7
+    ],
+    [
+     5000,
+     26.5
+    ],
+    [
+     6000,
+     58.5
+    ],
+    [
+     7000,
+     89
+    ],
+    [
+     8000,
+     118.5
+    ]
+   ],
+   "toggle": "@night"
+  },
+  {
+   "id": "light_fuel_night",
+   "type": "needle",
+   "picture": "e39_light_small",
+   "class": "content",
+   "z": 3,
+   "x": 221,
+   "y": 346,
+   "w": 104,
+   "h": 165,
+   "pivot": [
+    52,
+    122
+   ],
+   "measure": "fuel",
+   "table": [
+    [
+     0,
+     -58
+    ],
+    [
+     1,
+     58
+    ]
+   ],
+   "toggle": "@night"
+  },
+  {
+   "id": "needle_fuel_night",
+   "type": "needle",
+   "picture": "e39_needle_small_night",
+   "class": "content",
+   "z": 5,
+   "x": 261,
+   "y": 349,
+   "w": 24,
+   "h": 162,
+   "pivot": [
+    12,
+    119
+   ],
+   "measure": "fuel",
+   "table": [
+    [
+     0,
+     -58
+    ],
+    [
+     1,
+     58
+    ]
+   ],
+   "toggle": "@night"
+  },
+  {
+   "id": "light_coolant_night",
+   "type": "needle",
+   "picture": "e39_light_small",
+   "class": "content",
+   "z": 3,
+   "x": 1595,
+   "y": 347,
+   "w": 104,
+   "h": 165,
+   "pivot": [
+    52,
+    122
+   ],
+   "measure": "coolant",
+   "table": [
+    [
+     50,
+     -54
+    ],
+    [
+     75,
+     0
+    ],
+    [
+     112,
+     0
+    ],
+    [
+     120,
+     44
+    ],
+    [
+     130,
+     54
+    ]
+   ],
+   "toggle": "@night"
+  },
+  {
+   "id": "needle_coolant_night",
+   "type": "needle",
+   "picture": "e39_needle_small_night",
+   "class": "content",
+   "z": 5,
+   "x": 1635,
+   "y": 350,
+   "w": 24,
+   "h": 162,
+   "pivot": [
+    12,
+    119
+   ],
+   "measure": "coolant",
+   "table": [
+    [
+     50,
+     -54
+    ],
+    [
+     75,
+     0
+    ],
+    [
+     112,
+     0
+    ],
+    [
+     120,
+     44
+    ],
+    [
+     130,
+     54
+    ]
+   ],
+   "toggle": "@night"
+  },
+  {
+   "id": "needle_oil_night",
+   "type": "needle",
+   "picture": "e39_needle_oil_night",
+   "class": "content",
+   "z": 3,
+   "x": 1169,
+   "y": 257,
+   "w": 136,
+   "h": 105,
+   "pivot": [
+    68,
+    127
+   ],
+   "measure": "oil",
+   "table": [
+    [
+     50,
+     234.5
+    ],
+    [
+     150,
+     125.5
+    ]
+   ],
+   "toggle": "@night"
+  },
+  {
+   "id": "cap_oil_night",
+   "type": "picture",
+   "picture": "e39_cap_oil_night",
+   "class": "content",
+   "z": 2,
+   "x": 1205,
+   "y": 354,
+   "w": 64,
+   "h": 60,
+   "toggle": "@night"
+  },
+  {
+   "id": "reserve",
+   "type": "segments",
+   "picture": "e39_reserve",
+   "measure": "fuel",
+   "one": true,
+   "segs": [
+    [
+     0,
+     0,
+     40,
+     37
+    ],
+    [
+     0,
+     37,
+     1,
+     1
+    ]
+   ],
+   "steps": [
+    0.001,
+    0.12
+   ],
+   "class": "content",
+   "z": 1,
+   "x": 160,
+   "y": 418,
+   "w": 40,
+   "h": 38
+  },
+  {
+   "id": "leds",
+   "type": "segments",
+   "picture": "e39_leds",
+   "measure": "consNow",
+   "segs": [
+    [
+     3,
+     0,
+     25,
+     20
+    ],
+    [
+     28,
+     0,
+     25,
+     20
+    ],
+    [
+     53,
+     0,
+     25,
+     20
+    ],
+    [
+     79,
+     0,
+     25,
+     20
+    ],
+    [
+     104,
+     0,
+     25,
+     20
+    ],
+    [
+     130,
+     0,
+     25,
+     20
+    ],
+    [
+     155,
+     0,
+     25,
+     20
+    ]
+   ],
+   "steps": [
+    0.3,
+    3,
+    6,
+    9,
+    12,
+    17,
+    23
+   ],
+   "class": "content",
+   "z": 1,
+   "x": 408,
+   "y": 601,
+   "w": 184,
+   "h": 20
+  },
+  {
+   "id": "gears",
+   "type": "segments",
+   "picture": "e39_gears",
+   "measure": "gear",
+   "one": true,
+   "segs": [
+    [
+     3,
+     0,
+     23,
+     40
+    ],
+    [
+     26,
+     0,
+     22,
+     40
+    ],
+    [
+     48,
+     0,
+     22,
+     40
+    ],
+    [
+     70,
+     0,
+     22,
+     40
+    ],
+    [
+     92,
+     0,
+     22,
+     40
+    ],
+    [
+     114,
+     0,
+     23,
+     40
+    ],
+    [
+     137,
+     0,
+     22,
+     40
+    ],
+    [
+     159,
+     0,
+     22,
+     40
+    ]
+   ],
+   "steps": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "class": "content",
+   "z": 1,
+   "x": 1328,
+   "y": 598,
+   "w": 184,
+   "h": 40
+  },
+  {
+   "id": "range",
+   "type": "text",
+   "class": "content",
+   "z": 2,
+   "text": "{{range}} {{u:distLc}}",
+   "font": "e39_lcd",
+   "color": [
+    255,
+    185,
+    94,
+    255
+   ],
+   "align": "center",
+   "x": 644,
+   "y": 593,
+   "w": 176,
+   "h": 49
+  },
+  {
+   "id": "time",
+   "type": "text",
+   "class": "content",
+   "z": 2,
+   "text": "{{time}}",
+   "font": "e39_lcd",
+   "color": [
+    255,
+    185,
+    94,
+    255
+   ],
+   "align": "center",
+   "x": 874,
+   "y": 593,
+   "w": 176,
+   "h": 49
+  },
+  {
+   "id": "temp",
+   "type": "text",
+   "class": "content",
+   "z": 2,
+   "text": "{{ambient}}{{u:temp}}",
+   "font": "e39_lcd",
+   "color": [
+    255,
+    185,
+    94,
+    255
+   ],
+   "align": "center",
+   "x": 1104,
+   "y": 593,
+   "w": 176,
+   "h": 49
+  },
+  {
+   "id": "avg",
+   "type": "text",
+   "class": "content",
+   "z": 2,
+   "text": "AVG {{consTrip}} {{u:cons}}   {{avgSpeed}} {{u:speedLc}}",
+   "font": "e39_avg",
+   "color": [
+    255,
+    185,
+    94,
+    255
+   ],
+   "align": "center",
+   "x": 645,
+   "y": 651,
+   "w": 636,
+   "h": 54
+  },
+  {
+   "id": "acc_bars",
+   "type": "segments",
+   "picture": "e39_acc",
+   "measure": "accOn",
+   "segs": [
+    [
+     94,
+     0,
+     50,
+     34
+    ],
+    [
+     0,
+     0,
+     28,
+     34
+    ],
+    [
+     28,
+     0,
+     22,
+     34
+    ],
+    [
+     50,
+     0,
+     22,
+     34
+    ],
+    [
+     72,
+     0,
+     22,
+     34
+    ]
+   ],
+   "steps": [
+    0.5,
+    1.5,
+    2.5,
+    3.5,
+    4.5
+   ],
+   "class": "content",
+   "z": 1,
+   "x": 200,
+   "y": 659,
+   "w": 144,
+   "h": 34
+  },
+  {
+   "id": "cruise_on",
+   "type": "text",
+   "class": "content",
+   "z": 2,
+   "text": "{{is:cruiseLabelOn:ACC:ACC}}{{is:cruiseLabelOn:CRUISE:SET}} {{cruiseOn}}",
+   "font": "e39_set",
+   "color": [
+    255,
+    185,
+    94,
+    255
+   ],
+   "align": "center",
+   "x": 198,
+   "y": 596,
+   "w": 152,
+   "h": 42
+  },
+  {
+   "id": "cruise_ready",
+   "type": "text",
+   "class": "content",
+   "z": 2,
+   "text": "{{is:cruiseLabelRdy:ACC  READY:ACC}}{{is:cruiseLabelRdy:CRUISE  READY:SET}} {{cruiseRdy}}",
+   "font": "e39_set",
+   "color": [
+    255,
+    185,
+    94,
+    110
+   ],
+   "align": "center",
+   "x": 198,
+   "y": 596,
+   "w": 152,
+   "h": 42
+  },
+  {
+   "id": "limit",
+   "type": "text",
+   "class": "content",
+   "z": 2,
+   "text": "{{speedLimit}}",
+   "font": "e39_set",
+   "color": [
+    255,
+    185,
+    94,
+    255
+   ],
+   "align": "center",
+   "x": 928,
+   "y": 55,
+   "w": 69,
+   "h": 42
+  },
+  {
+   "id": "tyre_FL",
+   "type": "text",
+   "class": "content",
+   "z": 2,
+   "text": "{{tyreP:FL}}",
+   "font": "e39_set",
+   "color": [
+    255,
+    185,
+    94,
+    255
+   ],
+   "align": "center",
+   "x": 1574,
+   "y": 596,
+   "w": 76,
+   "h": 42,
+   "tyreLow": "FL",
+   "tyreLowColor": [
+    255,
+    255,
+    255,
+    255
+   ]
+  },
+  {
+   "id": "tyre_FR",
+   "type": "text",
+   "class": "content",
+   "z": 2,
+   "text": "{{tyreP:FR}}",
+   "font": "e39_set",
+   "color": [
+    255,
+    185,
+    94,
+    255
+   ],
+   "align": "center",
+   "x": 1650,
+   "y": 596,
+   "w": 76,
+   "h": 42,
+   "tyreLow": "FR",
+   "tyreLowColor": [
+    255,
+    255,
+    255,
+    255
+   ]
+  },
+  {
+   "id": "tyre_RL",
+   "type": "text",
+   "class": "content",
+   "z": 2,
+   "text": "{{tyreP:RL}}",
+   "font": "e39_tyre",
+   "color": [
+    255,
+    185,
+    94,
+    255
+   ],
+   "align": "center",
+   "x": 1574,
+   "y": 655,
+   "w": 76,
+   "h": 42,
+   "tyreLow": "RL",
+   "tyreLowColor": [
+    255,
+    255,
+    255,
+    255
+   ]
+  },
+  {
+   "id": "tyre_RR",
+   "type": "text",
+   "class": "content",
+   "z": 2,
+   "text": "{{tyreP:RR}}",
+   "font": "e39_tyre",
+   "color": [
+    255,
+    185,
+    94,
+    255
+   ],
+   "align": "center",
+   "x": 1650,
+   "y": 655,
+   "w": 76,
+   "h": 42,
+   "tyreLow": "RR",
+   "tyreLowColor": [
+    255,
+    255,
+    255,
+    255
+   ]
+  },
+  {
+   "id": "mode",
+   "type": "text",
+   "class": "content",
+   "z": 2,
+   "text": "{{is:mode:COMFORT:COMFORT}}{{is:mode:COMFORT PLUS:COMFORTp}}{{is:mode:COMFORT INDIVIDUAL:COMFORT I}}{{is:mode:SPORT:SPORT}}{{is:mode:SPORT PLUS:SPORTp}}{{is:mode:SPORT INDIVIDUAL:SPORT I}}{{is:mode:ECO PRO:ECO PRO}}{{is:mode:ECO PRO PLUS:ECO PROp}}{{is:mode:ECO PRO INDIVIDUAL:ECO PRO I}}",
+   "font": "e39_mode",
+   "color": [
+    255,
+    179,
+    64,
+    255
+   ],
+   "align": "center",
+   "x": 888,
+   "y": 488,
+   "w": 148,
+   "h": 33
+  }
+ ]
+}

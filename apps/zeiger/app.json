@@ -2,8 +2,8 @@
   "id": "zeiger",
   "title": "Zeiger",
   "description": "Zeiger is in beta: custom themes for the BMW instrument cluster, from 80s LCD dashes to photo themes. A hobby project by an enthusiast, made to make every drive a little nicer and to give back to the community that keeps custom iDrive apps going. Not made by or connected with BMW. Improved all the time.",
-  "whatsNew": "Horizon: the car ahead no longer disappears while driving behind it.",
-  "version": "0.99.10",
+  "whatsNew": "New theme: E39, after the M5's instrument cluster. Grey dials, warm-up lights on the rev counter that go out as the oil warms, and red displays with amber dots. At night the numbers and needles light up yellow, by themselves or by hand (Customise: Lighting).",
+  "version": "0.100.0",
   "vendor": "custom",
   "loggingId": "OAZG",
   "maxDiskUsage": 67108864,
@@ -214,6 +214,10 @@
           "Concours"
         ],
         [
+          "e39",
+          "E39"
+        ],
+        [
           "grid",
           "Calibration grid"
         ],
@@ -274,6 +278,10 @@
         [
           "concours",
           "Concours"
+        ],
+        [
+          "e39",
+          "E39"
         ]
       ]
     },
@@ -318,6 +326,10 @@
         [
           "concours",
           "Concours"
+        ],
+        [
+          "e39",
+          "E39"
         ]
       ]
     },
@@ -362,6 +374,10 @@
         [
           "concours",
           "Concours"
+        ],
+        [
+          "e39",
+          "E39"
         ]
       ]
     },
@@ -1162,6 +1178,26 @@
         [
           "white",
           "White"
+        ]
+      ]
+    },
+    {
+      "key": "e39Light",
+      "label": "E39: lighting",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Auto"
+        ],
+        [
+          "day",
+          "Day"
+        ],
+        [
+          "night",
+          "Night"
         ]
       ]
     },

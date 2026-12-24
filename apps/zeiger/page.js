@@ -113,6 +113,8 @@ const CUSTOM = {
     // (0.99.0) Horizon, redesigned, has one look: nothing to customise
     corsa: { key: 'corsa', rows: [['Photo', 'Background'], ['Tach', 'Rev counter'], ['Ring1', 'Left ring 1'], ['Ring2', 'Left ring 2']] },
     concours: { key: 'concours', rows: [['Face', 'Middle dial'], ['Left', 'Left dial']] },
+    // (0.100.0) E39's day and night faces: by the sun, or held (the layouts' "nightSetting")
+    e39: { key: 'e39', rows: [['Light', 'Lighting']] },
     // 0.50.4: Vintage Green and Vintage Cyan in one theme; the trip computer's page (the BC button steps it)
     vintage: { key: 'vintage', rows: [['Color', 'Colour'], ['=vfdBc', 'BC page']] },
     vfd: { key: 'vfd', rows: [['Color', 'Colour'], ['Bc', 'BC page']] },
@@ -139,7 +141,7 @@ const WATCH_ROW = 64, WATCH_LH = 22;
 // the gallery's groups (0.44.0), in this order; a swipe goes on into the next group at a group's end. A theme in none
 // goes to MORE at the end, so a new theme shows before it is given a group. Groups with no theme don't show.
 const THEME_GROUPS = [
-    ['CLASSIC', ['concours', 'horizon']],   // (0.66: Horizon's three rings, the user)   // (0.80.2: E39 out again, the user)
+    ['CLASSIC', ['concours', 'horizon', 'e39']],   // (0.66: Horizon's three rings, the user)   // (0.100.0: the new E39)
     ['VINTAGE', ['vintage', 'vfd']],
     ['SPORT', ['apex', 'corsa']],   // (0.73: Corsa, the user)
     ['PHOTO', ['dark_moon', 'ember']],
@@ -151,7 +153,7 @@ const CREDITS = [
     'Zeiger by vucko-adv. Every theme is drawn by vucko-adv.',
     'MGU App Kit by cauliflowermossgrape (MIT).',
     'cluster-render client by Robert Nisipeanu (MPL 2.0).',
-    'Fonts: Barlow, Michroma, Inter Tight, Jost, Saira, Krona One (SIL Open Font License).',
+    'Fonts: Barlow, Michroma, Inter Tight, Jost, Saira, Krona One, Liberation Sans (SIL Open Font License).',
     'Corsa\'s photo: Luca Tettamanti on Unsplash (Unsplash License). Details: NOTICE.',
 ];
 

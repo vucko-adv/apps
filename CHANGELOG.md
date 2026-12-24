@@ -4,6 +4,12 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 24 2026
 
+- **Zeiger 0.100.0:** new theme **E39**, after the M5's instrument cluster (Classic group).
+  - Grey dials to 300 km/h and 8000 rpm (6000 on diesel), with the oil temperature in the rev counter and warm-up lights around it that go out as the oil warms.
+  - Red displays with amber dots: range, time, temperature, average consumption, speed limit, cruise control, gear and tyre pressures.
+  - At night the numbers and needles light up yellow. Day and night switch by themselves, or are held in Customise (Lighting, setting `e39Light`).
+  - Checked on the bench; not yet on a car.
+
 - **Zeiger 0.99.10:** the car ahead went out while driving (seen in a car with 0.99.9).
   - The car sends the gap in two signals; an empty message of the finer one no longer takes away the gap the other still measures, and a gap is kept 5 s without news instead of 2.5.
   - The log says each time the car ahead shows or goes, and why (the first 60).
