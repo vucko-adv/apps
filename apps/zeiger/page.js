@@ -146,6 +146,7 @@ const THEME_GROUPS = [
     ['VINTAGE', ['vintage', 'vfd']],
     ['SPORT', ['apex', 'corsa']],   // (0.73: Corsa, the user)
     ['PHOTO', ['dark_moon', 'ember']],
+    ['MAP', ['mapa']],   // (0.102.0) the phone's map over the whole cluster
 ];
 // the calibration layouts (hudLayout values), for the row in Lab
 // (0.58.0) Car test: a theme of every reading Zeiger has, the new ones lit when on (hud.js _cdField), to try in the car
@@ -154,7 +155,7 @@ const CREDITS = [
     'Zeiger by vucko-adv. Every theme is drawn by vucko-adv.',
     'MGU App Kit by cauliflowermossgrape (MIT).',
     'cluster-render client by Robert Nisipeanu (MPL 2.0).',
-    'Fonts: Barlow, Michroma, Inter Tight, Jost, Saira, Krona One, Liberation Sans (SIL Open Font License).',
+    'Fonts: Barlow, Michroma, Inter, Inter Tight, Jost, Saira, Krona One, Liberation Sans (SIL Open Font License).',
     'Corsa\'s photo: Luca Tettamanti on Unsplash (Unsplash License). Details: NOTICE.',
 ];
 

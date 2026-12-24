@@ -142,6 +142,7 @@ class ClusterRender extends EventEmitter {
         this.othersFps = false;        /* the service knows a layer's others_fps (cluster-render 0.8.0) */
         this.curves = false;           /* cluster-render 0.8.5+: animations cheap to replace */
         this.hostLayers = false;       /* the service takes host() from layers (cluster-render 0.8.2) */
+        this.hostLayout = this.hostEdge = this.hostCard = false;   /* ... with a map layout, an edge, a turn card's place */
         this.layerHosts = new Map();   /* hosted target -> { into, msg }: sent again after each hello */
         this.texts = false;            /* the service takes fonts and text layers (cluster-render 0.8.11, hello text) */
         this.canCut = false;           /* the service takes cut-outs (cluster-render 0.8.19, hello cutout) */
@@ -234,6 +235,9 @@ class ClusterRender extends EventEmitter {
             this.targets = ev.targets;
             this.othersFps = ev.others_fps === 1;
             this.hostLayers = ev.host_layers === 1;
+            this.hostLayout = ev.host_layout === 1;
+            this.hostEdge = ev.host_edge === 1;
+            this.hostCard = ev.host_card === 1;
             /* cluster-render 0.8.5+ (eased curves): on iDrive 7 replacing an animation no longer makes every
              * animation of the target again, so an app may replace one many times a second */
             this.curves = ev.curves === 1;
@@ -250,7 +254,7 @@ class ClusterRender extends EventEmitter {
             }
             this.backoff = 0;
             /* after the layers, which went at connect (a host needs this app's layers over its rect) */
-            if (this.hostLayers) this.layerHosts.forEach((h) => this._send(h.msg));
+            if (this.hostLayers) this.layerHosts.forEach((h) => this._sendHost(h));
             if (this.canCut) this.cuts.forEach((m) => this._send(m));
             this._pump();
             this.emit('ready');
@@ -263,7 +267,10 @@ class ClusterRender extends EventEmitter {
         } else if (ev.ev === 'error') {
             /* a host refused: the service ended it, so it is not sent again (unless one into another target was sent since) */
             const lh = ev.op === 'host' && 'into' in ev ? this.layerHosts.get(ev.target) : null;
-            if (lh && lh.into === ev.into) this.layerHosts.delete(ev.target);
+            if (lh && lh.into === ev.into) {
+                /* refused with the newer fields: once more as the plain host, so the picture still shows */
+                if (lh.more) { lh.more = null; this._sendHost(lh); } else this.layerHosts.delete(ev.target);
+            }
             this.emit('refused', ev.op, ev.ref, ev.reason);
         } else if (ev.ev === 'status') {
             this.emit('status', ev.text);
@@ -695,9 +702,23 @@ class ClusterRender extends EventEmitter {
             m.src_w = opts.src_w;
             m.src_h = opts.src_h;
         }
-        this.layerHosts.set(opts.target, { into: into, msg: m });
-        if (this.ready && this.hostLayers) this._send(m);
+        const h = { into: into, msg: m, more: opts };
+        this.layerHosts.set(opts.target, h);
+        if (this.ready && this.hostLayers) this._sendHost(h);
         return true;
+    }
+
+    /* A host's message with the newer fields this service takes (hello host_layout, host_edge, host_card), chosen as it
+     * is sent, since host() may run before the hello. The src part goes along with a layout: Maps on cluster shows a
+     * layout's picture whole and takes the part while it still serves its own map (the phone not connected since). */
+    _sendHost(h) {
+        const o = h.more, m = Object.assign({}, h.msg);
+        if (o) {
+            if (this.hostLayout && typeof o.layout === 'string') m.layout = o.layout;
+            if (this.hostEdge) ['edge_top', 'edge_bottom', 'edge_blur', 'edge_dim', 'edge_fade'].forEach((k) => { if (o[k] > 0) m[k] = o[k]; });
+            if (this.hostCard && o.card_w > 0) ['card_x', 'card_top', 'card_w', 'card_bottom'].forEach((k) => { if (o[k] > 0) m[k] = o[k]; });
+        }
+        this._send(m);
     }
 
     /* Ends this app's host of target (sent even with nothing kept: the service ends whatever it holds). */

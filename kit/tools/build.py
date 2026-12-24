@@ -474,6 +474,9 @@ def build(app_id, language='en'):
     if spec.get('internet') is True:
         pkg['mguInternet'] = True
     json.dump(pkg, open(os.path.join(src, 'package.json'), 'w', encoding='utf-8', newline='\n'), indent=2)
+    # Zeiger addition: map shapes the phone may draw for the app (waze-on-cluster README "Map layouts"), beside package.json
+    if os.path.exists(os.path.join(APPS, app_id, 'cluster-map-layouts.json')):
+        shutil.copy(os.path.join(APPS, app_id, 'cluster-map-layouts.json'), os.path.join(src, 'cluster-map-layouts.json'))
     json.dump(manifest, open(os.path.join(src, 'manifest.json'), 'w', encoding='utf-8', newline='\n'), indent=2)
     shutil.copy(os.path.join(KIT, 'platform', 'permissions.json'), os.path.join(src, 'permissions.json'))
     json.dump({'name': app_id, 'version': ver, 'lockfileVersion': 1}, open(os.path.join(src, 'npm-shrinkwrap.json'), 'w', encoding='utf-8', newline='\n'))

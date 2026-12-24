@@ -4,6 +4,14 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 24 2026
 
+- **Zeiger 0.102.0:** new theme **Mapa** (its own group, Map).
+  - The phone's map (CarPlay or Android Auto, through Maps on cluster) over the whole cluster with the speed on it, and one bar with range, speed limit, cruise control, outside temperature, time, average, gear, drive mode and oil. Without the map the speed stands large in the middle. No rev counter; the lightest theme so far. Petrol and diesel are the same layout.
+  - The phone draws the map in the theme's own shape (`cluster-map-layouts.json`, 1440x390 stretched over 1920x520), from its next connection after installing; until then a part of the usual map is shown.
+  - The map is blurred on below its edge, under the bar, and Maps on cluster's turn card has its place at the upper right, where the installed Cluster renderer can.
+  - Font: Inter (SIL OFL 1.1).
+  - Packaging: an app that reads the outside temperature keeps the SDK's own permission for the car's units.
+  - Checked on the bench; the map itself, the blur and the turn card not yet on a car.
+
 - **Zeiger 0.101.0:** **Look over the car** (Settings, Lab tools), for testers: files from the car to the phone.
   - A QR code opens a page the car itself serves to a phone on the same Wi-Fi: everything in one zip, or the files alone. In it: the car's list of signals for apps, Zeiger's whole log, the drive recorded, and an overview of the head unit (system, processes' names, files' names and sizes, small config files).
   - Notes written on the phone are kept with the time and the values at that moment.

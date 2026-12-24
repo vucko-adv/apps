@@ -56,8 +56,12 @@ The app also ships with:
    1.1, reproduced below: Digitized data copyright (c) 2010 Google Corporation, Copyright (c) 2012 Red Hat, Inc.
    (https://github.com/liberationfonts). Its displays' dot letters (fonts/e39_*) are drawn by vucko-adv.
 
+12. Mapa's fonts (hud/fonts/mp_*, the word in pictures/mapa_cruise): pre-rendered glyphs of Inter, Copyright 2020 The
+   Inter Project Authors (https://github.com/rsms/inter), under the SIL Open Font License 1.1, reproduced below.
+
 ----------------------------------------------------------------------------------------------
 Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
 Copyright 2011 The Michroma Project Authors (https://github.com/googlefonts/Michroma-font)
 Copyright 2022 The Inter Project Authors (https://github.com/rsms/inter-tight)
 Copyright 2020 The Jost Project Authors (https://github.com/indestructible-type)

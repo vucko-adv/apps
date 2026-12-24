@@ -264,6 +264,9 @@
  * streams (waze-on-cluster's status file, state showing or frozen), the map is hosted there (cluster-render 0.8.2
  * "host" with "into", under this app's lowest layer over the rect), and widgets with "mapLive": true show while
  * "mapLive": false ones hide (own layers, switched with "visible", nothing rebuilt); without the map, the other way.
+ * Also (Zeiger 0.102.0, Mapa) "layout": "zeiger/<name>" (cluster-map-layouts.json: the phone draws its map in that shape),
+ * "edge_bottom", "edge_blur", "edge_dim", "edge_fade" (the map blurred on below its rect), "card_x", "card_top", "card_w"
+ * (Maps on cluster's turn card); each is sent only to a cluster-render that takes it.
  * arc: "trackColor" (role or [r, g, b, a], else "track"); "spring" with "measure" (speed, rpm, ...) and "min" / "max"
  * moves it as the spring needles do (the Lab's Needle motion, every NEEDLE_FAST_MS; Zeiger 0.60.0, Horizon's sweeps).
  * Layout "nightSetting": "<setting>" (Zeiger 0.49.0, Concours): that setting at "day" or "night" holds "@night" there,
@@ -4916,7 +4919,8 @@ class HudApp {
         });
         const c = this.client, s = this.hostSpec;
         if (live) {
-            c.host(this.target, { target: 'map', x: s.x, y: s.y, w: s.w, h: s.h, src_x: s.src_x, src_y: s.src_y, src_w: s.src_w, src_h: s.src_h });
+            // (0.102.0) with a map layout, a blurred edge and a turn card's place when the layout names them (Mapa)
+            c.host(this.target, Object.assign({}, s, { target: 'map' }));
             this.hosting = true;
             if (!this.hostLogOn) {
                 this.hostLogOn = true;
