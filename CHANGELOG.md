@@ -4,6 +4,10 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 25 2026
 
+- **Zeiger 0.102.2:** Mapa after its first drive: the map is no longer darkened by day, only a soft shade behind the speed; it shows more of the road and is sharper.
+  - The phone draws the map at 1920x520, the cluster's own size, instead of 1440x390 stretched over it. Disconnect and connect the phone once after installing.
+  - The larger map is about twice the picture data; whether it stays smooth is for the car.
+
 - **Zeiger 0.102.1:** E39: larger dials and a lower panel below them; at night the light in the rings is even and softer.
   - All four dials and the two windows between them are 10 % larger, petrol and diesel; the panel is 92 px high instead of 124, with the same windows.
   - Checked on the bench, not yet on a car.
