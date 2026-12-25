@@ -2,6 +2,12 @@
 
 Newest first. Dates are when the build was pushed.
 
+## Dec 25 2026
+
+- **Zeiger 0.102.1:** E39: larger dials and a lower panel below them; at night the light in the rings is even and softer.
+  - All four dials and the two windows between them are 10 % larger, petrol and diesel; the panel is 92 px high instead of 124, with the same windows.
+  - Checked on the bench, not yet on a car.
+
 ## Dec 24 2026
 
 - **Zeiger 0.102.0:** new theme **Mapa** (its own group, Map).
