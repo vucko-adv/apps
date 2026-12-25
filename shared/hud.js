@@ -4918,7 +4918,8 @@ class HudApp {
         // (0.103.0) a "mapBase" picture stays under the map instead of making way for it. The picture comes a second or two
         // after "streaming", so the widgets drawn for the map wait for it
         const base = !!(this.hostSpec && this.client.hostLayout), now = Date.now();
-        const based = base && Array.from(this.widgets.values()).some((x) => x.w.mapBase === true);
+        // (0.103.1) one exclusive layer at most: a base cut into pieces (_gearCut: the car's gear letter) hid all but one
+        const bases = base ? Array.from(this.widgets.values()).filter((x) => x.w.mapBase === true) : [], based = bases.length === 1;
         this.mapAt = live ? this.mapAt || now : 0;
         const swap = live && (!based || now - this.mapAt >= MAP_COMES_MS);
         clearTimeout(this.mapSwapT);

@@ -4,6 +4,11 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 25 2026
 
+- **Zeiger 0.103.1:** Mapa after its third drive.
+  - The background is back when there is no map. With "Leave BMW's gear letter open" on (the default), 0.103.0 cut the theme's dark ground into three layers and one of them hid the others, so BMW's cluster showed through.
+  - A sharper map: the phone draws it at 1920x600, pixel for pixel (1600x500 was stretched). Disconnect and connect the phone once after installing. It is 44 % more picture data than in 0.103.0.
+  - The turn card at the top centre; the corner with BMW's parking brake and Auto Hold lamp is black, so its black box no longer stands out.
+
 - **Zeiger 0.103.0:** Mapa is lighter, after its second drive.
   - A plain, lower bar in place of the blurred one, so more map; the drive mode in place of the gear, which BMW shows itself.
   - BMW's own cluster no longer shows while the map starts: the theme's dark ground stays under the map (an exclusive layer, which Cluster renderer draws a hosted map just over), and the speed moves aside two seconds after the map begins to come. Needs a Cluster renderer that takes map layouts.

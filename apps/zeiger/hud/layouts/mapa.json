@@ -16,8 +16,8 @@
   "src_w": 1088,
   "src_h": 340,
   "layout": "zeiger/mapa",
-  "card_x": 1600,
-  "card_top": 134,
+  "card_x": 960,
+  "card_top": 24,
   "card_w": 360
  },
  "widgets": [
@@ -30,7 +30,7 @@
    "x": 0,
    "y": 0,
    "w": 1920,
-   "h": 720,
+   "h": 600,
    "picture": "mapa_night",
    "stretch": true,
    "mapLive": false,
@@ -77,8 +77,20 @@
    "w": 1920,
    "h": 120,
    "picture": "mapa_bar",
-   "stretch": true,
-   "mapLive": true
+   "stretch": true
+  },
+  {
+   "id": "corner",
+   "type": "picture",
+   "own": true,
+   "class": "content",
+   "z": 1,
+   "x": 1680,
+   "y": 0,
+   "w": 240,
+   "h": 416,
+   "picture": "mapa_corner",
+   "stretch": true
   },
   {
    "id": "seam",
