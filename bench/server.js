@@ -388,9 +388,13 @@ const renderServer = net.createServer((sock) => {
                     log('warn', 'layer ' + m.ref + ': kind ' + m.kind + ' is not drawn by the bench');
                 }
                 layers.set(key, nl);
+                // as the service says it (Zeiger 0.103.3: the bench said "shown" for hidden layers, and hid a 15 s wait on the
+                // car); BENCH_EMPTY_TEXT=1: a text layer with no text "stalled", to try the worse case
+                if (nl.state === 'shown' && !nl.visible) nl.state = 'hidden';
+                if (nl.state === 'shown' && nl.kind === 'text' && !nl.text && process.env.BENCH_EMPTY_TEXT) nl.state = 'stalled';
                 if (nl.kind === 'text') sendTextPixels(nl);   // its visibility warnings (hood, gear box, belt light, HUD window) ride along in sceneMeta()
                 if (nl.state === 'waiting') writeEv(sock, { ev: 'layer', ref: m.ref, state: 'waiting', reason: nl.reason });
-                else writeEv(sock, { ev: 'layer', ref: m.ref, state: 'shown' });
+                else writeEv(sock, { ev: 'layer', ref: m.ref, state: nl.state });
                 sceneChanged();
                 return;
             }
@@ -445,6 +449,7 @@ const renderServer = net.createServer((sock) => {
                 drawTextLayer(l);
                 sendTextPixels(l);
                 textWrites++;
+                if (l.state === 'stalled' && l.text) { l.state = 'shown'; writeEv(sock, { ev: 'layer', ref: m.ref, state: 'shown' }); }
                 return;
             }
             case 'bind': {
@@ -460,6 +465,11 @@ const renderServer = net.createServer((sock) => {
             case 'set': {
                 if (!l) return refuse('set', m.ref, 'no such layer');
                 ['class', 'z', 'x', 'y', 'w', 'h', 'visible', 'exclusive', 'opacity', 'sx', 'sy', 'px', 'py', 'rotate'].forEach((k) => { if (m[k] !== undefined) l[k] = m[k]; });
+                if (m.visible !== undefined && (l.state === 'shown' || l.state === 'hidden')) {
+                    const was = l.state;
+                    l.state = l.visible ? 'shown' : 'hidden';
+                    if (l.state !== was) writeEv(sock, { ev: 'layer', ref: m.ref, state: l.state });
+                }
                 if (l.kind === 'text' && (l.w !== l.iw || l.h !== l.ih)) { l.iw = l.w; l.ih = l.h; l.image = Buffer.alloc(l.w * l.h * 4); drawTextLayer(l); sendTextPixels(l); }
                 sceneChanged();
                 return;
@@ -537,8 +547,8 @@ const renderServer = net.createServer((sock) => {
             if (!l) return;
             applyFrame(body);
             if (l.firstWrite && l.sentWhole) {
-                l.firstWrite = false; l.state = 'shown'; l.reason = '';
-                writeEv(sock, { ev: 'layer', ref, state: 'shown' });
+                l.firstWrite = false; l.state = l.visible ? 'shown' : 'hidden'; l.reason = '';
+                writeEv(sock, { ev: 'layer', ref, state: l.state });
                 sceneChanged();
             }
         }, (() => { const l = layers.get(conn + ':' + ref); return conn + ':' + ref + (l ? ' ' + l.kind + ' ' + l.x + ',' + l.y + ' ' + l.w + 'x' + l.h : ''); })(),

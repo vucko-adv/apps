@@ -427,6 +427,10 @@ const REFUSED_RETRIES = 2;       // ... at most this many times until something 
 // every INTRO_TEXT_MS, and moves layers with the renderer's animation number INTRO_ANIM
 // (0.85.0) a GPU zone bar's two assets only while its connection holds no more than this after them
 const SEG_GPU_ASSETS = 14;
+// (0.103.3, the user's film: Horizon 15 s dark at its first showing) it waited for every layer, the hidden ones too (the
+// drive modes not in use), which never say "shown", so always INTRO_WAIT_MS. Now only for the layers that can show
+// (_showing), and not on for one stuck: with some shown and none more for LOAD_STALL_MS it starts
+const LOAD_STALL_MS = 2000;
 const INTRO_LEAD_MS = 300, INTRO_WAIT_MS = 15000, INTRO_STILL_KMH = 3, INTRO_TEXT_MS = 50, INTRO_ANIM = 98;
 const NO_PASS_END_MS = 5000;
 // the cruise control / ACC (0.50.6, a first try: the fields' names on a G20 are not known yet, see _cruiseIn): where
@@ -2054,6 +2058,22 @@ class HudApp {
         return refs;
     }
 
+    /**
+     * (0.103.3) How far the layout's layers have come: { shown, of }, of the ones that can show. Not counted while not
+     * shown: a hidden one (drive modes, the map's pair), one below an exclusive layer, a text layer with no text.
+     */
+    _showing(refs) {
+        let shown = 0, of = 0;
+        refs.forEach((r) => {
+            const st = this.layerStates.get(r.key), l = r.c.layers.get(r.ref);
+            if (st && st.state === 'shown') { shown++; of++; return; }
+            if (st && (st.state === 'hidden' || st.state === 'suspended')) return;
+            if (l && (l.opts.visible === false || l.opts.visible === 0 || (l.kind === 'text' && !l.text))) return;
+            of++;
+        });
+        return { shown, of };
+    }
+
     /** How many connections the layout now uses. */
     _connCount() {
         const seen = {};
@@ -2267,12 +2287,12 @@ class HudApp {
         if (!I.ready) {
             // the first frame held until every layer is shown (INTRO_WAIT_MS at most: then with some shown, else dropped)
             const refs = this._layerRefs();
-            const shown = refs.filter((r) => { const st = this.layerStates.get(r.key); return st && st.state === 'shown'; }).length;
-            const waited = now - I.made;
-            if ((refs.length && shown === refs.length) || waited >= INTRO_WAIT_MS) {
+            const q = this._showing(refs), shown = q.shown, waited = now - I.made;
+            if (shown !== I.shownN) { I.shownN = shown; I.shownAt = now; }
+            if ((shown && shown === q.of) || (shown && now - I.shownAt >= LOAD_STALL_MS) || waited >= INTRO_WAIT_MS) {
                 if (!shown) { this.log.info('start animation dropped: no layer shown ' + waited + ' ms after the layout was made'); this._introStop(); return; }
                 I.ready = true;
-                this.log.info('start animation: ' + shown + ' of ' + refs.length + ' layers shown ' + waited + ' ms after the layout was made');
+                this.log.info('start animation: ' + shown + ' of ' + q.of + ' layers shown ' + waited + ' ms after the layout was made');
             }
             I.at = now + I.lead; I.end = I.at + I.spec.ms;
             if (isNum(I.spec.test) && I.spec.test > 0) this.testUntil = I.at + I.spec.test;
@@ -3311,6 +3331,7 @@ class HudApp {
                 const k = x.ci + ':' + x.ref;
                 if (seen[k] || h.stay[k]) return;
                 seen[k] = true;
+                if (!this._showing([{ key: k, c: x.c, ref: x.ref }]).of) return;     // (0.103.3) one that can't show covers nothing
                 const r = x.sheet ? [x.sheet.x, x.sheet.y, x.sheet.w, x.sheet.h] : [x.w.x || 0, x.w.y || 0, x.w.w || W, x.w.h || H];
                 fresh.push({ r, shown: isShown({ key: k }) });
             });
@@ -3325,11 +3346,12 @@ class HudApp {
             });
             if (!h.old.refs.length) { this._holdEnd('every going layer replaced ' + (now - h.at) + ' ms after the change'); return; }
         }
-        const shown = refs.filter(isShown).length;
+        const all = this._showing(refs), shown = all.shown;
         const low = refs.length ? Math.min.apply(null, refs.map((r) => r.ci)) : 0;
         const base = refs.filter((r) => r.ci === low);
-        if (refs.length && !base.every(isShown) && now - h.at < HOLD_MAX_MS) return;
-        this._holdEnd(shown + ' of ' + refs.length + ' new layers shown (all ' + base.length + ' on connection ' + (low + 1) + ') ' + (now - h.at) + ' ms after the change');
+        const b = this._showing(base);
+        if (refs.length && (!b.shown || b.shown < b.of) && now - h.at < HOLD_MAX_MS) return;
+        this._holdEnd(shown + ' of ' + all.of + ' new layers shown (' + b.shown + ' of ' + b.of + ' on connection ' + (low + 1) + ') ' + (now - h.at) + ' ms after the change');
     }
 
     /** The held old theme goes, and the new one's layers back to their own z. */
@@ -3410,12 +3432,12 @@ class HudApp {
         const k = this.curtain;
         if (!k.fade) {
             const refs = this._layerRefs();
-            const shown = refs.filter((r) => { const st = this.layerStates.get(r.key); return st && st.state === 'shown'; }).length;
-            const p = refs.length ? Math.round(shown / refs.length * 20) / 20 : 1;
+            const q = this._showing(refs), shown = q.shown;
+            const p = q.of ? Math.round(shown / q.of * 20) / 20 : 1;
             if (p !== k.p) { k.p = p; k.refs.forEach((r) => k.c.uniform(r, 'u_prog', [p])); }
-            if (refs.length && shown < refs.length && now - k.at < CURTAIN_MAX_MS) return;
+            if (refs.length && (!shown || shown < q.of) && now - k.at < CURTAIN_MAX_MS) return;
             k.fade = now;
-            this.log.info('curtain: ' + shown + ' of ' + refs.length + ' layers shown ' + (now - k.at) + ' ms after the change');
+            this.log.info('curtain: ' + shown + ' of ' + q.of + ' layers shown ' + (now - k.at) + ' ms after the change');
         }
         const a = Math.round(Math.max(0, 1 - (now - k.fade) / CURTAIN_FADE_MS) * 20) / 20;
         if (a <= 0) { k.refs.forEach((r) => this._guard('curtain drop', () => k.c.drop(r))); this.curtain = null; return; }

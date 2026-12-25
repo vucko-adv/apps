@@ -4,6 +4,9 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 25 2026
 
+- **Zeiger 0.103.3** (the user's film from the car: Horizon after E39 dark for 15.3 s at its first showing): the start animation, the curtain and the held old theme waited for every layer to be shown, the hidden ones too (Horizon's and Corsa's labels of the drive modes not in use), which never are. So always the longest wait: the curtain 4 s, the start animation 15 s. shared/hud.js `_showing` counts only the layers that can show (not hidden, not under an exclusive one, not a text with nothing in it); and with some shown and none more for 2 s (`LOAD_STALL_MS`) the animation starts anyway.
+  - The bench says `hidden` for a hidden layer as cluster-render does (it said `shown`, which hid this); `BENCH_EMPTY_TEXT=1` tries texts with nothing in them as not shown. On it, at 2000 KB/s, the old code gave the film's times again (curtain 4.1 s, start animation 15.0 s, "51 of 53 layers").
+
 - **Zeiger 0.103.2:** Mapa: no black corner; the map's car sits higher (a smaller safe area, its foot at y 500 instead of 540). Disconnect and connect the phone once after installing, or the map keeps its old shape.
   - Since 0.103.1 the theme's ground covers the top right corner whole again, as every theme's does since 0.65.1, when BMW's parking brake / Auto Hold box went away. Whether it stays away under the map is for the car.
 
