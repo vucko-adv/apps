@@ -4,6 +4,12 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 25 2026
 
+- **Zeiger 0.103.4** (the small black box top right; a test, not tried in a car yet): photos from the car put BMW's parking brake lamp at x 1842-1909, y 214-261 and the black box at x 1844-1903, y 212-259, the same place. So the box looks like the cluster blacking out its own lamp when a theme covers it while lit; it then stays on the road too. With nothing of the theme over the lamp a photo shows no box.
+  - A window (cluster-render's cut-out) over the lamp, x 1828-1920, y 200-276: open while the parking brake is on or moving, while Auto Hold is on at a standstill, and at the start until the car has said; shut 1.5 s after. The log says when and why.
+  - Auto Hold is read from VehicleStabilizationManagement `StandStillFunction` (optional; a car without it only has the parking brake). Its values are not known yet: every change is in the log.
+  - Lab: "BMW's parking brake lamp": shows while lit (default), always left open (no layer's box over it either, Vintage's rev bar apart), covered by the theme.
+  - 0.62.0's test was read wrong: its "bigger black box" was the window itself, open all the time.
+
 - **Zeiger 0.103.3** (the user's film from the car: Horizon after E39 dark for 15.3 s at its first showing): the start animation, the curtain and the held old theme waited for every layer to be shown, the hidden ones too (Horizon's and Corsa's labels of the drive modes not in use), which never are. So always the longest wait: the curtain 4 s, the start animation 15 s. shared/hud.js `_showing` counts only the layers that can show (not hidden, not under an exclusive one, not a text with nothing in it); and with some shown and none more for 2 s (`LOAD_STALL_MS`) the animation starts anyway.
   - The bench says `hidden` for a hidden layer as cluster-render does (it said `shown`, which hid this); `BENCH_EMPTY_TEXT=1` tries texts with nothing in them as not shown. On it, at 2000 KB/s, the old code gave the film's times again (curtain 4.1 s, start animation 15.0 s, "51 of 53 layers").
 

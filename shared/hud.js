@@ -387,8 +387,12 @@ const CONN_LAYERS = 64;          // cluster-render's limit a client connection (
 // that go round it (above, left, right; _gearCut), a sheet's box never reaches over it (_plan, _steadySheets), and the
 // curtain is three pieces too. The window: x 1380-1460, y 660 down.
 const GEAR_LETTER = [1380, 660, 80, 60];
-// BMW's Auto Hold lamp, top right: 0.62.0 left it open as the gear letter (Lab "holdLamp"); the car (Nov 30 2026)
-// then showed BMW's black box there bigger, and gone with the window shut. 0.65.1 removed the test: the corner stays covered.
+// (0.103.4) BMW's parking brake / Auto Hold lamp, top right: on photos from the car (Dec 25 2026) the lamp is at
+// x 1842-1909, y 214-261, and the black box at x 1844-1903, y 212-259: the KOMBI blacks its own lamp out when a theme covers
+// it while it is lit, and the box stays, on the road too, until the lamp is lit anew. So the window is open while the lamp may
+// be lit and shut otherwise (_lampWindow). x, y, w, h. (0.62.0's window was always open: a black patch, taken for a bigger box.)
+const LAMP_WINDOW = [1828, 200, 92, 76], LAMP_CUT = 1;                     // LAMP_CUT: the cut-out's id (the pop-ups' is 0)
+const LAMP_EVERY_MS = 200, LAMP_SHUT_MS = 1500, LAMP_BLIND_MS = 60000, LAMP_MOVING_KMH = 3;
 const REBUILD_SOON_MS = 30;      // setting changes this close together make one rebuild (_rebuildSoon)
 // (0.75) effect layers a Customise pick keeps when the same one is in the same place (_ownKey): their uniforms are sent
 // again when the widget is made
@@ -1172,6 +1176,35 @@ class HudApp {
         this.log.info('check control window ' + (open ? 'open (message ' + ids.join(', ') + ')' : 'closed'));
     }
 
+    /** (0.103.4) Auto Hold as the car sends it (statusAutoH): true unless off or no value. Its values are not known yet: logged. */
+    _holdOn() {
+        const v = this.cdata && this.cdata.hold && this.cdata.hold.v, x = v && typeof v === 'object' ? v.statusAutoH : null;
+        if (isNum(x)) return x > 0 && x < 13;
+        return typeof x === 'string' && x !== '' && !/AUS|INAKT|DEAKT|NICHT|OFF|UNG|UNBEK|FEHL|INVALID/i.test(x);
+    }
+
+    /**
+     * (0.103.4) The window over BMW's parking brake / Auto Hold lamp (LAMP_WINDOW), setting "lampWindow": "auto" open (a
+     * cut-out through every layer, the phone's map too) while the parking brake is on or moving, while Auto Hold is on at a
+     * standstill, and at the start until the car has said; "open" always, no layer's box over it either (openWins); "off" never.
+     */
+    _lampWindow(now) {
+        if (this.target !== 'panel' || now - (this.lampAt || 0) < LAMP_EVERY_MS) return;
+        this.lampAt = now;
+        if (!this.lampFrom) this.lampFrom = now;
+        const mode = this.setting('lampWindow') || 'auto', d = this.car.data(), known = !!(this.cdata && this.cdata.still);
+        const moving = !d.demo && isNum(d.speed) && d.speed >= LAMP_MOVING_KMH, b = known ? this._cdRead('epb') : { on: null, text: 'none yet' };
+        const hold = this._holdOn();
+        const lit = b.on === true || b.text === '2' || (!moving && (hold || (b.on === null && (known || now - this.lampFrom < LAMP_BLIND_MS))));
+        if (lit) this.lampLit = now;
+        const open = mode === 'open' || (mode !== 'off' && this.setting('demo') !== 'on' && (lit || (!!this.lampOpen && now - (this.lampLit || 0) < LAMP_SHUT_MS)));
+        if (open === !!this.lampOpen) return;
+        this.lampOpen = open;
+        const [x, y, w, h] = LAMP_WINDOW;
+        this._clientAt(0).cutout('panel', open ? { x, y, w, h } : null, LAMP_CUT);
+        this.log.info('brake lamp window ' + (open ? 'open' : 'shut') + ' (' + mode + ', parking brake ' + b.text + ', Auto Hold ' + (hold ? 'on' : 'off') + (moving ? ', moving' : ', standing') + ')');
+    }
+
     /** (0.81.0) GapVehicleDrivingAhead: the gap in m while measured (LEAD_*); the finer DataFrontVehicle wins while fresh. */
     _leadGap(v) {
         if (!v || typeof v !== 'object') return;
@@ -1547,6 +1580,9 @@ class HudApp {
                     else { this._guard('drive mode widgets', () => this._modeLiveCheck(false)); this._status(); }
                 },
             },
+            // (0.103.4) Auto Hold, for the lamp's window (_lampWindow); the last watch on purpose: a new interface that never
+            // answered would hold up only what comes after it. Field names as other community apps read them
+            'de.bmw.chassis.VehicleStabilizationManagement': { StandStillFunction: cd('hold') },
         };
         this.car = new Car(this.ctx, ['rpm', 'speed', 'temps', 'accel', 'gear', 'torque'], extra);
         // (0.59.0) the rpm read between the car's notifications too (RPM_POLL_MS), unless the Lab says off
@@ -1693,6 +1729,7 @@ class HudApp {
         this.log.info('connecting to cluster-render at ' + this.socketPath);
         this.started = true;
         if (this.target === 'panel') this._clientAt(CURTAIN_CONN);     // the curtain's connection, ready before a change
+        this._guard('brake lamp', () => this._lampWindow(Date.now()));  // kept for the first hello, before any layer shows
         this.clients.forEach((c) => c.connect());
         this.tickTimer = setInterval(() => this._guard('tick', () => this._tick()), TICK_MS);
         // needles with a "spring" move every NEEDLE_FAST_MS (the rest of the gauges at the tick's 20 Hz); (0.83.4) the timer
@@ -3808,7 +3845,7 @@ class HudApp {
         this.cut = this._stripCut();
         if (this.cut) layout = this._cutLayout(layout, this.cut);
         // BMW's gear letter left open (0.39.0): every widget over it cut in pieces round it
-        this.openWins = this.target !== 'panel' ? [] : [this.setting('gearLetter') !== false ? GEAR_LETTER : null].filter(Boolean);
+        this.openWins = this.target !== 'panel' ? [] : [this.setting('gearLetter') !== false ? GEAR_LETTER : null, this.setting('lampWindow') === 'open' ? LAMP_WINDOW : null].filter(Boolean);
         this.openWins.forEach((g) => { layout = this._gearCut(layout, g); });
         // (0.90.0) US units: the unit words a theme wrote into its texts (KM/H, km, °C) as mph, mi, °F where its font has the letters
         if (this.setting('units') === 'us') layout = this._unitLayout(layout);
@@ -4665,6 +4702,7 @@ class HudApp {
         if (!this.car.data().demo) this.runs.update(this.car.data().speed, now, this.setting('units') === 'us' ? 'us' : 'metric');
         this._trip(now);
         this._gTick(now);
+        this._guard('brake lamp', () => this._lampWindow(now));
         const b = this._boost();
         if (isNum(b) && (!isNum(this.boostPeak) || b > this.boostPeak)) this.boostPeak = b;
         if (!this.client.ready) return;

@@ -2,8 +2,8 @@
   "id": "zeiger",
   "title": "Zeiger",
   "description": "Zeiger is in beta: custom themes for the BMW instrument cluster, from 80s LCD dashes to photo themes. A hobby project by an enthusiast, made to make every drive a little nicer and to give back to the community that keeps custom iDrive apps going. Not made by or connected with BMW. Improved all the time.",
-  "whatsNew": "Themes load much faster the first time: Horizon and Corsa stayed dark for about 15 seconds, now they start as soon as they are ready. Mapa: no black corner any more, and the map's car sits higher (after installing, disconnect the phone and connect it again once).",
-  "version": "0.103.3",
+  "whatsNew": "A try at the small black box in the top right corner: BMW's parking brake and Auto Hold lamp now shows through the theme while it is lit, so the car should have no reason to black it out. While driving the theme covers the corner as before.",
+  "version": "0.103.4",
   "vendor": "custom",
   "loggingId": "OAZG",
   "maxDiskUsage": 67108864,
@@ -151,6 +151,10 @@
       "StatusFunctionsIndicators2": "s",
       "IndicatorSteeringColumn": "s",
       "IndicatorSteeringColumnComplete": "s"
+    },
+    "de.bmw.chassis.VehicleStabilizationManagement": {
+      "_optional": "Auto Hold, for the window over BMW's own lamp",
+      "StandStillFunction": "s"
     },
     "de.bmw.powertrain.AcceleratorPedal": {
       "_optional": "the Lab's Car test: the accelerator pedal",
@@ -726,6 +730,26 @@
       "label": "Leave BMW's gear letter open",
       "type": "bool",
       "default": true
+    },
+    {
+      "key": "lampWindow",
+      "label": "BMW's parking brake lamp",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Shows while it is lit"
+        ],
+        [
+          "open",
+          "Always left open"
+        ],
+        [
+          "off",
+          "Covered by the theme"
+        ]
+      ]
     },
     {
       "key": "stripClear",

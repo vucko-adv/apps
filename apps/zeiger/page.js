@@ -87,6 +87,7 @@ const GROUPS = [
     { name: 'Lab', lab: true, about: 'Tests on the cluster for the people who help develop Zeiger.', rows: [
         ['demo', 'Demo data', 'made-up values while the car sends none'],
         ['gearLetter', 'Leave BMW\'s gear letter open', 'keeps BMW\'s black gear box away'],
+        ['lampWindow', 'BMW\'s parking brake lamp', 'top right; covered while lit, BMW blacks it out'],
         ['calib', 'Calibration', 'a grid, the map frame or the car test theme on the cluster'],
         // (0.59.0) the needles' motion, to compare in the car (shared/hud.js _move)
         ['needleMotion', 'Needle motion', 'glide, raw, or classic as in 0.58'],
