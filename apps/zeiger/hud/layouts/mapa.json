@@ -80,19 +80,6 @@
    "stretch": true
   },
   {
-   "id": "corner",
-   "type": "picture",
-   "own": true,
-   "class": "content",
-   "z": 1,
-   "x": 1680,
-   "y": 0,
-   "w": 240,
-   "h": 416,
-   "picture": "mapa_corner",
-   "stretch": true
-  },
-  {
    "id": "seam",
    "type": "picture",
    "own": true,

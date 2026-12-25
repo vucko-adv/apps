@@ -4,6 +4,9 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 25 2026
 
+- **Zeiger 0.103.2:** Mapa: no black corner; the map's car sits higher (a smaller safe area, its foot at y 500 instead of 540). Disconnect and connect the phone once after installing, or the map keeps its old shape.
+  - Since 0.103.1 the theme's ground covers the top right corner whole again, as every theme's does since 0.65.1, when BMW's parking brake / Auto Hold box went away. Whether it stays away under the map is for the car.
+
 - **Zeiger 0.103.1:** Mapa after its third drive.
   - The background is back when there is no map. With "Leave BMW's gear letter open" on (the default), 0.103.0 cut the theme's dark ground into three layers and one of them hid the others, so BMW's cluster showed through.
   - A sharper map: the phone draws it at 1920x600, pixel for pixel (1600x500 was stretched). Disconnect and connect the phone once after installing. It is 44 % more picture data than in 0.103.0.
