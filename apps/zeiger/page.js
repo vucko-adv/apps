@@ -96,7 +96,7 @@ const GROUPS = [
     { name: 'Lab tools', lab: true, about: 'What the car and Zeiger say, listed here: a photo of the lines helps.', rows: [
         ['slotWatch', 'Watch BMW\'s slots', 'every slot now, and what changed when'],
         ['probe', 'Look for cruise control', 'what the car offers apps'],
-        ['logView', 'Show Zeiger\'s log', 'its last lines, or as QR codes to photograph'],
+        ['logView', 'Show Zeiger\'s log', 'its last lines; send it with one tap'],
         ['driveRec', 'Record the drive', 'the car\'s values, kept in the app'],
         ['carScan', 'Look over the car', 'what the car offers apps, as files for your phone'],
     ] },
@@ -827,12 +827,22 @@ class Page {
         // (0.99.7) the same lines, and the drive recorded, as QR codes; their taps go over the lines' own, added after it
         let hasDrive = false;
         try { hasDrive = require('fs').existsSync(require('path').join(this.ctx.dataDir, 'drive.csv')); } catch (e) { /* none */ }
-        const top0 = y, qy = y + 2, qb = [['Log as QR codes', 'L']].concat(hasDrive ? [['Drive as QR codes', 'D']] : []);
+        const top0 = y, qy = y + 2, sl = this.hud && this.hud.sendLog;
+        // (0.103.5) over the car's internet (sendlog.js); the code says where it went
+        if (sl) {
+            const st = sl.state, t = st === 'sending' ? 'Sending ' + sl.part + ' / ' + (sl.parts || '...') : st === 'sent' ? 'Sent · send again' : 'Send the log';
+            cv.roundRect(x, qy, 250, 44, 22, C.acc);
+            cv.text(t, x + 125, qy + 29, 20, C.bg, { font: B, align: 'center', literal: true });
+            cv.target(x, qy, 250, 44, () => { if (this.hud.driveRec) this.hud.driveRec.flush(true); sl.send(() => this.kick()); this.kick(); }, 'sendlog', 22);
+            cv.text('Code  ' + sl.code, x + 270, qy + 22, 24, C.text, { font: B, literal: true });
+            cv.text(fit(cv, st === 'failed' ? (sl.why === 'no internet' ? 'No internet: turn on the phone\'s hotspot' : 'Not sent: ' + sl.why) : st === 'sent' ? 'Tell this code to whoever reads it' : 'Encrypted, over the internet, kept 12 h', 15, 400, M), x + 270, qy + 42, 15, st === 'failed' ? C.warn : st === 'sent' ? C.ok : C.dim, F);
+        }
+        const qx = sl ? x + 690 : x, bw = sl ? 144 : 224, qb = [[sl ? 'Log as QR' : 'Log as QR codes', 'L']].concat(hasDrive ? [[sl ? 'Drive as QR' : 'Drive as QR codes', 'D']] : []);
         qb.forEach(([t, kind], i) => {
-            const bx = x + i * 236;
-            cv.roundRect(bx, qy, 224, 44, 22, A('#ffffff', 0.1));
-            cv.text(t, bx + 112, qy + 29, 19, C.text, { font: B, align: 'center', literal: true });
-            cv.target(bx, qy, 224, 44, () => this.qrOpen(kind), 'qr:' + kind, 22);
+            const bx = qx + i * (bw + 10);
+            cv.roundRect(bx, qy, bw, 44, 22, A('#ffffff', 0.1));
+            cv.text(t, bx + bw / 2, qy + 29, 19, C.text, { font: B, align: 'center', literal: true });
+            cv.target(bx, qy, bw, 44, () => this.qrOpen(kind), 'qr:' + kind, 22);
         });
         y = top0 + 56;
         // (0.90.10) the cluster's drops to BMW's own since Zeiger started: how many, the last one's time and theme

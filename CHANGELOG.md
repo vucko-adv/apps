@@ -4,6 +4,11 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 25 2026
 
+- **Zeiger 0.103.5** (the black box top right, a second test; not tried in a car yet): 0.103.4 left the box there. It only kept the theme's pixels off BMW's lamp; the layers' boxes still reached over it, and at the gear letter that alone was enough for the black box.
+  - The themes are now cut round the lamp, and what they draw there is small layers of their own, hidden while the lamp may be lit and shown on the road. Mapa still has only 0.103.4's window: its ground and the phone's map can't be cut this way. Vintage's rev bar still reaches over the lamp in the Ice colour.
+  - In a car that doesn't say whether Auto Hold is on, the corner is left open at every standstill.
+  - "Send the log" (Settings, Lab tools, Show Zeiger's log): the log's and the drive recording's last lines, over the car's internet, instead of QR codes. Only on a tap. They go through ntfy.sh, a public message service that keeps them 12 hours, encrypted with a code shown on the page; `tools/zeiger/getlog.js <code>` reads them. Needs the Store's Internet uplink online.
+
 - **Zeiger 0.103.4** (the small black box top right; a test, not tried in a car yet): photos from the car put BMW's parking brake lamp at x 1842-1909, y 214-261 and the black box at x 1844-1903, y 212-259, the same place. So the box looks like the cluster blacking out its own lamp when a theme covers it while lit; it then stays on the road too. With nothing of the theme over the lamp a photo shows no box.
   - A window (cluster-render's cut-out) over the lamp, x 1828-1920, y 200-276: open while the parking brake is on or moving, while Auto Hold is on at a standstill, and at the start until the car has said; shut 1.5 s after. The log says when and why.
   - Auto Hold is read from VehicleStabilizationManagement `StandStillFunction` (optional; a car without it only has the parking brake). Its values are not known yet: every change is in the log.

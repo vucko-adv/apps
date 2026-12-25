@@ -14,6 +14,7 @@ const Page = require('./page');
 const Weather = require('./weather');
 const DriveRec = require('./drive_rec');
 const { CarScan } = require('./carscan');
+const { SendLog } = require('./sendlog');
 
 mgu.run({
     start(ctx) {
@@ -36,6 +37,9 @@ mgu.run({
         if (ctx.settings.get('carScan') === true) ctx.settings.set('carScan', false);
         const scan = hud.carScan = new CarScan({ dataDir: ctx.dataDir, log: ctx.log, spec: ctx.spec, flush: () => drive.flush(true),
             values: () => { const v = drive.line().split(','), o = {}; DriveRec.COLS.slice(1).forEach((k, i) => { o[k] = v[i]; }); return o; } });
+        // (0.103.5) Lab, the log's "Send the log": only on a tap (sendlog.js)
+        hud.sendLog = new SendLog({ dataDir: ctx.dataDir, log: ctx.log, wx: hud.wx,
+            head: () => 'Zeiger ' + ctx.spec.version + ' ' + new Date().toISOString() + ' theme ' + (hud.activeName || 'off') + ' lampWindow ' + (ctx.settings.get('lampWindow') || 'auto') });
         // the page on the centre screen: the themes as a gallery, and the settings (page.js)
         new Page(ctx, hud).start();
         process.on('exit', () => { try { scan.close(); drive.stop(); hud.wx.stop(); hud.stop(); } catch (e) { /* exiting anyway */ } });

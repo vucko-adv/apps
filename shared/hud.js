@@ -390,9 +390,11 @@ const GEAR_LETTER = [1380, 660, 80, 60];
 // (0.103.4) BMW's parking brake / Auto Hold lamp, top right: on photos from the car (Dec 25 2026) the lamp is at
 // x 1842-1909, y 214-261, and the black box at x 1844-1903, y 212-259: the KOMBI blacks its own lamp out when a theme covers
 // it while it is lit, and the box stays, on the road too, until the lamp is lit anew. So the window is open while the lamp may
-// be lit and shut otherwise (_lampWindow). x, y, w, h. (0.62.0's window was always open: a black patch, taken for a bigger box.)
+// be lit and shut otherwise (_lampWindow). x, y, w, h. (0.103.5) A cut-out alone left the box there (the car, Dec 25): as with
+// the gear letter, a layer's box counts even where nothing of it is drawn. So the theme is cut round the lamp too (_gearCut)
+// and what it draws there is small layers of their own ("lampPatch"), hidden while the lamp may be lit. (0.62.0's window was always open: a black patch, taken for a bigger box.)
 const LAMP_WINDOW = [1828, 200, 92, 76], LAMP_CUT = 1;                     // LAMP_CUT: the cut-out's id (the pop-ups' is 0)
-const LAMP_EVERY_MS = 200, LAMP_SHUT_MS = 1500, LAMP_BLIND_MS = 60000, LAMP_MOVING_KMH = 3;
+const LAMP_EVERY_MS = 200, LAMP_SHUT_MS = 1500, LAMP_BLIND_MS = 60000, LAMP_MOVING_KMH = 5;
 const REBUILD_SOON_MS = 30;      // setting changes this close together make one rebuild (_rebuildSoon)
 // (0.75) effect layers a Customise pick keeps when the same one is in the same place (_ownKey): their uniforms are sent
 // again when the widget is made
@@ -1176,8 +1178,26 @@ class HudApp {
         this.log.info('check control window ' + (open ? 'open (message ' + ids.join(', ') + ')' : 'closed'));
     }
 
+    /** (0.103.5) Whether the car has said anything usable about Auto Hold (13-15: no signal, as BMW's status fields go). */
+    _holdKnown() {
+        const v = this.cdata && this.cdata.hold && this.cdata.hold.v, x = v && typeof v === 'object' ? v.statusAutoH : null;
+        return isNum(x) ? x >= 0 && x < 13 : typeof x === 'string' && x !== '';
+    }
+
+    /** (0.103.5) Whether widget w shows as far as the lamp goes: a piece over BMW's lamp ("lampPatch") only while it can't be lit */
+    _lampShows(w) { return w.lampPatch !== true || !this.lampOpen; }
+    /** (0.103.5) The pieces over the lamp shown or hidden, a piece of a mode's or the map's picture only when that one shows */
+    _lampPatches() {
+        this.widgets.forEach((x) => {
+            if (x.w.lampPatch !== true || !x.c || !x.ref) return;
+            const mode = !Array.isArray(x.w.modes) || x.w.modes.indexOf(this._modeNow()) >= 0, map = typeof x.w.mapLive !== 'boolean' || x.w.mapLive === !!this.mapSwap;
+            x.c.set(x.ref, { visible: this._lampShows(x.w) && mode && map });
+        });
+    }
+
     /** (0.103.4) Auto Hold as the car sends it (statusAutoH): true unless off or no value. Its values are not known yet: logged. */
     _holdOn() {
+        if (!this._holdKnown()) return false;
         const v = this.cdata && this.cdata.hold && this.cdata.hold.v, x = v && typeof v === 'object' ? v.statusAutoH : null;
         if (isNum(x)) return x > 0 && x < 13;
         return typeof x === 'string' && x !== '' && !/AUS|INAKT|DEAKT|NICHT|OFF|UNG|UNBEK|FEHL|INVALID/i.test(x);
@@ -1186,7 +1206,7 @@ class HudApp {
     /**
      * (0.103.4) The window over BMW's parking brake / Auto Hold lamp (LAMP_WINDOW), setting "lampWindow": "auto" open (a
      * cut-out through every layer, the phone's map too) while the parking brake is on or moving, while Auto Hold is on at a
-     * standstill, and at the start until the car has said; "open" always, no layer's box over it either (openWins); "off" never.
+     * standstill (0.103.5: at every standstill in a car that doesn't say), and at the start until the car has said; "open" always, no layer's box over it either (openWins); "off" never.
      */
     _lampWindow(now) {
         if (this.target !== 'panel' || now - (this.lampAt || 0) < LAMP_EVERY_MS) return;
@@ -1194,15 +1214,16 @@ class HudApp {
         if (!this.lampFrom) this.lampFrom = now;
         const mode = this.setting('lampWindow') || 'auto', d = this.car.data(), known = !!(this.cdata && this.cdata.still);
         const moving = !d.demo && isNum(d.speed) && d.speed >= LAMP_MOVING_KMH, b = known ? this._cdRead('epb') : { on: null, text: 'none yet' };
-        const hold = this._holdOn();
-        const lit = b.on === true || b.text === '2' || (!moving && (hold || (b.on === null && (known || now - this.lampFrom < LAMP_BLIND_MS))));
+        const hold = this._holdOn(), told = this._holdKnown();
+        const lit = b.on === true || b.text === '2' || (!moving && (hold || !told || (b.on === null && (known || now - this.lampFrom < LAMP_BLIND_MS))));
         if (lit) this.lampLit = now;
         const open = mode === 'open' || (mode !== 'off' && this.setting('demo') !== 'on' && (lit || (!!this.lampOpen && now - (this.lampLit || 0) < LAMP_SHUT_MS)));
         if (open === !!this.lampOpen) return;
         this.lampOpen = open;
         const [x, y, w, h] = LAMP_WINDOW;
         this._clientAt(0).cutout('panel', open ? { x, y, w, h } : null, LAMP_CUT);
-        this.log.info('brake lamp window ' + (open ? 'open' : 'shut') + ' (' + mode + ', parking brake ' + b.text + ', Auto Hold ' + (hold ? 'on' : 'off') + (moving ? ', moving' : ', standing') + ')');
+        this._lampPatches();
+        this.log.info('brake lamp window ' + (open ? 'open' : 'shut') + ' (' + mode + ', parking brake ' + b.text + ', Auto Hold ' + (hold ? 'on' : told ? 'off' : 'not told') + (moving ? ', moving' : ', standing') + ')');
     }
 
     /** (0.81.0) GapVehicleDrivingAhead: the gap in m while measured (LEAD_*); the finer DataFrontVehicle wins while fresh. */
@@ -3846,7 +3867,11 @@ class HudApp {
         if (this.cut) layout = this._cutLayout(layout, this.cut);
         // BMW's gear letter left open (0.39.0): every widget over it cut in pieces round it
         this.openWins = this.target !== 'panel' ? [] : [this.setting('gearLetter') !== false ? GEAR_LETTER : null, this.setting('lampWindow') === 'open' ? LAMP_WINDOW : null].filter(Boolean);
-        this.openWins.forEach((g) => { layout = this._gearCut(layout, g); });
+        // (0.103.5) the lamp's window too, its pieces hidden while it is lit; not under a map of the whole panel ("mapBase",
+        // Mapa: its ground has to stay one layer), which only has the cut-out
+        const patched = this.target === 'panel' && (this.setting('lampWindow') || 'auto') === 'auto' && !layout.widgets.some((w) => w.mapBase === true);
+        if (patched) this.openWins.push(LAMP_WINDOW);
+        this.openWins.forEach((g) => { layout = this._gearCut(layout, g, patched && g === LAMP_WINDOW); });
         // (0.90.0) US units: the unit words a theme wrote into its texts (KM/H, km, °C) as mph, mi, °F where its font has the letters
         if (this.setting('units') === 'us') layout = this._unitLayout(layout);
         this.assetFor = new Map();       // a compressed picture's asset, shared by its pieces: connection:picture -> ref
@@ -3986,6 +4011,7 @@ class HudApp {
         this.hostSpec = layout.hostMap && isNum(layout.hostMap.w) ? layout.hostMap : null;
         this._guard('map host', () => this._mapLiveCheck(true));
         this._guard('drive mode widgets', () => this._modeLiveCheck(true));
+        this._guard('brake lamp', () => this._lampPatches());
         const atlasBytes = this._atlasBytes();
         px += atlasBytes;
         this.pixelBytes = px;
@@ -4122,8 +4148,9 @@ class HudApp {
      * the same z, so they pack and stack as it did. A fill keeps its colour and hole; a picture's piece shows its part
      * ("crop", in the picture's own px, a stretched one's scaled); a text or other image widget mostly in the window is
      * left out, else left as it is (logged). "pieceOf" names the widget a piece came from (the start animation's fades).
+     * patch (0.103.5, the lamp's window): the part inside g stays as one more piece, a layer of its own ("lampPatch").
      */
-    _gearCut(layout, g) {
+    _gearCut(layout, g, patch) {
         const over = (w) => w.x < g[0] + g[2] && g[0] < w.x + w.w && w.y < g[1] + g[3] && g[1] < w.y + w.h;
         const widgets = [];
         let cut = 0;
@@ -4136,8 +4163,11 @@ class HudApp {
                 const sw = w.crop ? w.crop[2] : p ? p.w : w.w, sh = w.crop ? w.crop[3] : p ? p.h : w.h;
                 const kx = p && w.stretch ? sw / w.w : 1, ky = p && w.stretch ? sh / w.h : 1;
                 const c0 = w.crop || [0, 0];
-                rectsOutside([w.x, w.y, w.w, w.h], g).forEach(([x, y, rw, rh], i) => {
+                const out = rectsOutside([w.x, w.y, w.w, w.h], g), n = out.length;
+                if (patch) { const x = Math.max(w.x, g[0]), y = Math.max(w.y, g[1]); out.push([x, y, Math.min(w.x + w.w, g[0] + g[2]) - x, Math.min(w.y + w.h, g[1] + g[3]) - y]); }
+                out.forEach(([x, y, rw, rh], i) => {
                     const q = Object.assign({}, w, { id: w.id + '_g' + i, pieceOf: w.pieceOf || w.id, x, y, w: rw, h: rh });
+                    if (i === n) { q.id = w.id + '_lamp'; q.lampPatch = true; q.own = true; }
                     if (w.type === 'picture') {
                         q.crop = [c0[0] + Math.round((x - w.x) * kx), c0[1] + Math.round((y - w.y) * ky), Math.max(1, Math.round(rw * kx)), Math.max(1, Math.round(rh * ky))];
                         if (p && !w.stretch) { q.crop[2] = rw; q.crop[3] = rh; }
@@ -4153,6 +4183,7 @@ class HudApp {
                 return;
             }
             const a = (Math.min(w.x + w.w, g[0] + g[2]) - Math.max(w.x, g[0])) * (Math.min(w.y + w.h, g[1] + g[3]) - Math.max(w.y, g[1]));
+            if (a > 0.5 * w.w * w.h && patch) { widgets.push(w); return; }
             if (a > 0.5 * w.w * w.h) { this.log.info('gear letter: widget "' + w.id + '" left out (mostly over BMW\'s gear letter)'); return; }
             this.log.warn('gear letter: widget "' + w.id + '" (' + w.type + ') reaches over BMW\'s gear letter');
             widgets.push(w);
@@ -4965,7 +4996,7 @@ class HudApp {
         this.modeShown = m;
         this.widgets.forEach((x) => {
             if (!Array.isArray(x.w.modes) || !x.c || !x.ref) return;
-            x.c.set(x.ref, { visible: x.w.modes.indexOf(m) >= 0 });
+            x.c.set(x.ref, { visible: x.w.modes.indexOf(m) >= 0 && this._lampShows(x.w) });
         });
     }
 
@@ -4990,7 +5021,7 @@ class HudApp {
             this.widgets.forEach((x) => {
                 if (typeof x.w.mapLive !== 'boolean' || !x.c || !x.ref) return;
                 if (x.w.mapBase === true) x.c.set(x.ref, { exclusive: based, visible: based || x.w.mapLive === swap });
-                else x.c.set(x.ref, { visible: x.w.mapLive === swap });
+                else x.c.set(x.ref, { visible: x.w.mapLive === swap && this._lampShows(x.w) });
             });
         }
         if (!force && live === this.mapLive) return;
