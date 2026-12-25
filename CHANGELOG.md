@@ -4,6 +4,12 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 25 2026
 
+- **Zeiger 0.103.0:** Mapa is lighter, after its second drive.
+  - A plain, lower bar in place of the blurred one, so more map; the drive mode in place of the gear, which BMW shows itself.
+  - BMW's own cluster no longer shows while the map starts: the theme's dark ground stays under the map (an exclusive layer, which Cluster renderer draws a hosted map just over), and the speed moves aside two seconds after the map begins to come. Needs a Cluster renderer that takes map layouts.
+  - The phone draws the map at 1600x500, a fifth less than in 0.102.2, for 1920x600 of the cluster. Disconnect and connect the phone once after installing.
+  - Checked on the bench, which doesn't draw the map; the start of the map is for the car.
+
 - **Zeiger 0.102.2:** Mapa after its first drive: the map is no longer darkened by day, only a soft shade behind the speed; it shows more of the road and is sharper.
   - The phone draws the map at 1920x520, the cluster's own size, instead of 1440x390 stretched over it. Disconnect and connect the phone once after installing.
   - The larger map is about twice the picture data; whether it stays smooth is for the car.

@@ -267,6 +267,9 @@
  * Also (Zeiger 0.102.0, Mapa) "layout": "zeiger/<name>" (cluster-map-layouts.json: the phone draws its map in that shape),
  * "edge_bottom", "edge_blur", "edge_dim", "edge_fade" (the map blurred on below its rect), "card_x", "card_top", "card_w"
  * (Maps on cluster's turn card); each is sent only to a cluster-render that takes it.
+ * "mapBase": true beside "mapLive": false (Zeiger 0.103.0, Mapa), on the layout's lowest opaque picture: it stays under the
+ * map, as an exclusive layer (cluster-render draws a hosted map just over that one), so BMW's cluster never shows while
+ * the map's picture is on its way; on a cluster-render without host_layout it hides as the others do.
  * arc: "trackColor" (role or [r, g, b, a], else "track"); "spring" with "measure" (speed, rpm, ...) and "min" / "max"
  * moves it as the spring needles do (the Lab's Needle motion, every NEEDLE_FAST_MS; Zeiger 0.60.0, Horizon's sweeps).
  * Layout "nightSetting": "<setting>" (Zeiger 0.49.0, Concours): that setting at "day" or "night" holds "@night" there,
@@ -394,6 +397,7 @@ const KEEP_EFFECTS = { glowbg: true, ringtint: true, shiftbar: true, arc: true, 
 // (0.88.2, the user: Apex's white head faded in rectangles) the head's brightness in 12 steps (4 before: 16 px bands)
 const HEAD_STEPS = 12;
 const CURTAIN_PARTS = 6;           // (0.88.2) a partial curtain of more pieces than this covers the whole panel
+const MAP_COMES_MS = 2000;     // from "the phone's map streams" to its picture in the theme ("mapBase")
 const HOLD_Z = 200, HOLD_MAX_MS = 5000, HOLD_PX_FRAC = 0.96, HOLD_CONN_LAYERS = 64, HOLD_ALL_LAYERS = 90;
 const CURTAIN_CONN = 3, CURTAIN_Z = 90, CURTAIN_MAX_MS = 4000, CURTAIN_FADE_MS = 350, CURTAIN_LINE = [960, 360, 240, 3];
 const MAX_CONN = 4;              // connections a layout may ask for ("conn"): 32 layers service-wide / 8 per connection
@@ -1818,6 +1822,7 @@ class HudApp {
         clearInterval(this.claimTimer);
         clearTimeout(this.statusAskT);
         clearTimeout(this.mapVariantT); this.mapVariantT = null;
+        clearTimeout(this.mapSwapT);
         if (this.waze) this._guard('waze stop', () => this.waze.stop());
         if (this.mapFeed) { clearInterval(this.mapFeed.timer); if (this.hosting) this._guard('unhost', () => this.client.unhost('map')); }
         this.clients.forEach((c) => c.close());
@@ -4910,13 +4915,26 @@ class HudApp {
             this.mapFeed.start();
         }
         const live = !!(this.hostSpec && this.mapFeed && this.mapFeed.streaming);
+        // (0.103.0) a "mapBase" picture stays under the map instead of making way for it. The picture comes a second or two
+        // after "streaming", so the widgets drawn for the map wait for it
+        const base = !!(this.hostSpec && this.client.hostLayout), now = Date.now();
+        const based = base && Array.from(this.widgets.values()).some((x) => x.w.mapBase === true);
+        this.mapAt = live ? this.mapAt || now : 0;
+        const swap = live && (!based || now - this.mapAt >= MAP_COMES_MS);
+        clearTimeout(this.mapSwapT);
+        if (live && !swap) this.mapSwapT = setTimeout(() => this._guard('map swap', () => this._mapLiveCheck(false)), this.mapAt + MAP_COMES_MS - now);
+        if (force || swap !== this.mapSwap || based !== this.mapBased) {
+            this.mapSwap = swap;
+            this.mapBased = based;
+            this.widgets.forEach((x) => {
+                if (typeof x.w.mapLive !== 'boolean' || !x.c || !x.ref) return;
+                if (x.w.mapBase === true) x.c.set(x.ref, { exclusive: based, visible: based || x.w.mapLive === swap });
+                else x.c.set(x.ref, { visible: x.w.mapLive === swap });
+            });
+        }
         if (!force && live === this.mapLive) return;
         if (live !== !!this.mapLive && (live || this.hosting)) this.log.info('Waze map ' + (live ? 'streams: shown in the theme' : 'gone: the photo again'));
         this.mapLive = live;
-        this.widgets.forEach((x) => {
-            if (typeof x.w.mapLive !== 'boolean' || !x.c || !x.ref) return;
-            x.c.set(x.ref, { visible: x.w.mapLive === live });
-        });
         const c = this.client, s = this.hostSpec;
         if (live) {
             // (0.102.0) with a map layout, a blurred edge and a turn card's place when the layout names them (Mapa)
