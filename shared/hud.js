@@ -279,6 +279,9 @@
  * "mapBase": true beside "mapLive": false (Zeiger 0.103.0, Mapa), on the layout's lowest opaque picture: it stays under the
  * map, as an exclusive layer (cluster-render draws a hosted map just over that one), so BMW's cluster never shows while
  * the map's picture is on its way; on a cluster-render without host_layout it hides as the others do.
+ * "hostMap"'s "stop": { any of its fields } (Zeiger 0.103.8, Mapa): used instead while BMW's parking brake lamp may be lit
+ * (_lampWindow: under 12 km/h), so the phone's map doesn't lie over the lamp (its w to x 1828, a map layout of that size
+ * with the same safe area: the picture stays where it is). A widget's "mapStop": true: shows only then, over the map.
  * arc: "trackColor" (role or [r, g, b, a], else "track"); "spring" with "measure" (speed, rpm, ...) and "min" / "max"
  * moves it as the spring needles do (the Lab's Needle motion, every NEEDLE_FAST_MS; Zeiger 0.60.0, Horizon's sweeps).
  * Layout "nightSetting": "<setting>" (Zeiger 0.49.0, Concours): that setting at "day" or "night" holds "@night" there,
@@ -413,6 +416,7 @@ const KEEP_EFFECTS = { glowbg: true, ringtint: true, shiftrings: true, shiftbar:
 // (0.88.2, the user: Apex's white head faded in rectangles) the head's brightness in 12 steps (4 before: 16 px bands)
 const HEAD_STEPS = 12;
 const CURTAIN_PARTS = 6;           // (0.88.2) a partial curtain of more pieces than this covers the whole panel
+const MAP_WIDE_MS = 1200;      // (0.103.8) from the phone's map asked for at its full width again to the column over its right end going
 const MAP_COMES_MS = 2000;     // from "the phone's map streams" to its picture in the theme ("mapBase")
 const HOLD_Z = 200, HOLD_MAX_MS = 5000, HOLD_PX_FRAC = 0.96, HOLD_CONN_LAYERS = 64, HOLD_ALL_LAYERS = 90;
 const CURTAIN_CONN = 3, CURTAIN_Z = 90, CURTAIN_MAX_MS = 4000, CURTAIN_FADE_MS = 350, CURTAIN_LINE = [960, 360, 240, 3];
@@ -1200,9 +1204,42 @@ class HudApp {
     _lampPatches() {
         this.widgets.forEach((x) => {
             if (x.w.lampPatch !== true || !x.c || !x.ref) return;
-            const mode = !Array.isArray(x.w.modes) || x.w.modes.indexOf(this._modeNow()) >= 0, map = typeof x.w.mapLive !== 'boolean' || x.w.mapLive === !!this.mapSwap;
+            const mode = !Array.isArray(x.w.modes) || x.w.modes.indexOf(this._modeNow()) >= 0, map = this._mapShows(x.w);
             x.c.set(x.ref, { visible: this._lampShows(x.w) && mode && map });
         });
+    }
+
+    /** (0.103.8) Whether widget w shows as far as the phone's map goes ("mapLive", "mapStop", a ground's column "mapCol") */
+    _mapShows(w) {
+        if (w.mapCol === true) return !this.mapSwap || !!this.mapStop;
+        if (w.mapStop === true) return !!this.mapSwap && !!this.mapStop;
+        return typeof w.mapLive !== 'boolean' || w.mapLive === !!this.mapSwap;
+    }
+
+    /**
+     * (0.103.8) The map short of BMW's lamp while the lamp's window is open ("hostMap"'s "stop"), else at its full width.
+     * The column beside the short map shows before the map goes, and goes MAP_WIDE_MS after the wide one was asked for.
+     */
+    _mapStopCheck(force) {
+        const s = this.hostSpec, stop = !!(s && s.stop && this.mapBased && this.lampOpen);
+        const show = (v) => {
+            this.mapStop = v;
+            this.widgets.forEach((x) => {
+                if ((x.w.mapCol !== true && x.w.mapStop !== true) || !x.c || !x.ref) return;
+                x.c.set(x.ref, { visible: this._mapShows(x.w) && this._lampShows(x.w) });
+            });
+        };
+        if (!force && stop === !!this.mapShort) return;
+        clearTimeout(this.mapStopT);
+        this.mapShort = stop;
+        if (stop || force || !this.hosting) show(stop);
+        else this.mapStopT = setTimeout(() => this._guard('map column', () => show(false)), MAP_WIDE_MS);
+        if (this.hosting) this._hostMap();
+    }
+
+    _hostMap() {
+        const s = this.hostSpec;
+        if (s) this.client.host(this.target, Object.assign({}, s, this.mapShort ? s.stop : {}, { target: 'map' }));
     }
 
     /** (0.103.4) Auto Hold as the car sends it (statusAutoH): true unless off or no value. Its values are not known yet: logged. */
@@ -1233,6 +1270,7 @@ class HudApp {
         const [x, y, w, h] = LAMP_WINDOW;
         this._clientAt(0).cutout('panel', open ? { x, y, w, h } : null, LAMP_CUT);
         this._lampPatches();
+        this._mapStopCheck(false);
         this.log.info('brake lamp window ' + (open ? 'open' : 'shut') + ' (' + mode + ', parking brake ' + b.text + ', Auto Hold ' + (hold ? 'on' : told ? 'off' : 'not told') + (moving ? ', moving' : slow && d.speed > 0 ? ', slow' : ', standing') + ')');
     }
 
@@ -1894,7 +1932,7 @@ class HudApp {
         clearInterval(this.claimTimer);
         clearTimeout(this.statusAskT);
         clearTimeout(this.mapVariantT); this.mapVariantT = null;
-        clearTimeout(this.mapSwapT);
+        clearTimeout(this.mapSwapT); clearTimeout(this.mapStopT);
         if (this.waze) this._guard('waze stop', () => this.waze.stop());
         if (this.mapFeed) { clearInterval(this.mapFeed.timer); if (this.hosting) this._guard('unhost', () => this.client.unhost('map')); }
         this.clients.forEach((c) => c.close());
@@ -4159,8 +4197,8 @@ class HudApp {
      * left out, else left as it is (logged). "pieceOf" names the widget a piece came from (the start animation's fades).
      * patch (0.103.5, the lamp's window): the part inside g stays as one more piece, a layer of its own ("lampPatch").
      * (0.103.8) A "mapBase" picture (Mapa's ground) stays one layer left of the lamp's window, the only exclusive one, with
-     * the phone's map over it; the column the window is in is pieces of plain picture over it, map or no map. The layout's
-     * "hostMap" has to end at the window's left edge (x 1828), or the map's own layer lies over the lamp.
+     * the phone's map over it; the column the window is in is pieces of plain picture ("mapCol"): shown without a map, and
+     * with one only while the map is the short one ("hostMap"'s "stop").
      */
     _gearCut(layout, g, patch) {
         const over = (w) => w.x < g[0] + g[2] && g[0] < w.x + w.w && w.y < g[1] + g[3] && g[1] < w.y + w.h;
@@ -4175,13 +4213,13 @@ class HudApp {
                 const sw = w.crop ? w.crop[2] : p ? p.w : w.w, sh = w.crop ? w.crop[3] : p ? p.h : w.h;
                 const kx = p && w.stretch ? sw / w.w : 1, ky = p && w.stretch ? sh / w.h : 1;
                 const c0 = w.crop || [0, 0];
-                const base = patch && w.mapBase === true && w.x < g[0], gx = base ? g[0] : w.x, gw = w.x + w.w - gx;
+                const base = g === LAMP_WINDOW && w.mapBase === true && w.x < g[0], gx = base ? g[0] : w.x, gw = w.x + w.w - gx;
                 const out = (base ? [[w.x, w.y, g[0] - w.x, w.h]] : []).concat(rectsOutside([gx, w.y, gw, w.h], g)), n = out.length;
                 if (patch) { const x = Math.max(w.x, g[0]), y = Math.max(w.y, g[1]); out.push([x, y, Math.min(w.x + w.w, g[0] + g[2]) - x, Math.min(w.y + w.h, g[1] + g[3]) - y]); }
                 out.forEach(([x, y, rw, rh], i) => {
                     const q = Object.assign({}, w, { id: w.id + '_g' + i, pieceOf: w.pieceOf || w.id, x, y, w: rw, h: rh });
                     if (i === n) { q.id = w.id + '_lamp'; q.lampPatch = true; q.own = true; }
-                    if (base && i > 0) { delete q.mapBase; delete q.mapLive; q['z'] = (w['z'] || 0) + 1; q.own = true; }
+                    if (base && i > 0) { delete q.mapBase; delete q.mapLive; q.mapCol = true; q['z'] = (w['z'] || 0) + 1; q.own = true; }
                     if (w.type === 'picture') {
                         q.crop = [c0[0] + Math.round((x - w.x) * kx), c0[1] + Math.round((y - w.y) * ky), Math.max(1, Math.round(rw * kx)), Math.max(1, Math.round(rh * ky))];
                         if (p && !w.stretch) { q.crop[2] = rw; q.crop[3] = rh; }
@@ -5044,16 +5082,17 @@ class HudApp {
             this.widgets.forEach((x) => {
                 if (typeof x.w.mapLive !== 'boolean' || !x.c || !x.ref) return;
                 if (x.w.mapBase === true) x.c.set(x.ref, { exclusive: based, visible: based || x.w.mapLive === swap });
-                else x.c.set(x.ref, { visible: x.w.mapLive === swap && this._lampShows(x.w) });
+                else x.c.set(x.ref, { visible: this._mapShows(x.w) && this._lampShows(x.w) });
             });
+            this._mapStopCheck(true);
         }
         if (!force && live === this.mapLive) return;
         if (live !== !!this.mapLive && (live || this.hosting)) this.log.info('Waze map ' + (live ? 'streams: shown in the theme' : 'gone: the photo again'));
         this.mapLive = live;
-        const c = this.client, s = this.hostSpec;
+        const c = this.client;
         if (live) {
             // (0.102.0) with a map layout, a blurred edge and a turn card's place when the layout names them (Mapa)
-            c.host(this.target, Object.assign({}, s, { target: 'map' }));
+            this._hostMap();
             this.hosting = true;
             if (!this.hostLogOn) {
                 this.hostLogOn = true;

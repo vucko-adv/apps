@@ -5,8 +5,8 @@ Newest first. Dates are when the build was pushed.
 ## Dec 26 2026
 
 - **Zeiger 0.103.8** (Mapa; not tried in a car yet): a drive with 0.103.7 showed no black box on E39; only Mapa still made it, and it then stayed on the theme shown after it. So the cause is anything of ours over BMW's lamp (x 1842-1909, y 214-261) while it is lit, the phone's map too.
-  - Mapa's map ends at x 1828 (map layout 1828x600; the car's place and the scale as before) and fades into the dark at both sides. Disconnect and connect the phone once after installing.
-  - Its ground stays one exclusive layer left of x 1828; the column beside it is pieces of plain picture, the one over the lamp hidden under 12 km/h as in every theme.
+  - Under 12 km/h Mapa's map ends at x 1828 with a soft edge (a second map layout, 1828x600 with the same safe area, so the picture should stay where it is); 1.5 s after going faster it is asked for at the full width again. Disconnect and connect the phone once after installing.
+  - Its ground stays one exclusive layer left of x 1828; the column beside it is pieces of plain picture, shown without a map and beside the short one, the one over the lamp hidden under 12 km/h as in every theme. Layout fields: "hostMap"'s "stop", a widget's "mapStop".
 
 - **Zeiger 0.103.7** (not tried in a car yet):
   - The black box top right, a third test. A log from the car: Auto Hold's state comes about once a second, so at every stop the theme lay over BMW's lamp for up to a second after it lit, in every theme. The corner now opens from 12 km/h down, whatever Auto Hold says, and shuts 1.5 s after going faster. Mapa as before: its ground still covers the lamp.

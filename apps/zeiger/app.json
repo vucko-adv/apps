@@ -2,7 +2,7 @@
   "id": "zeiger",
   "title": "Zeiger",
   "description": "Zeiger is in beta: custom themes for the BMW instrument cluster, from 80s LCD dashes to photo themes. A hobby project by an enthusiast, made to make every drive a little nicer and to give back to the community that keeps custom iDrive apps going. Not made by or connected with BMW. Improved all the time.",
-  "whatsNew": "Mapa: the map now ends just before BMW's parking brake lamp and fades softly into the dark at both sides, so the small black box in the top right corner should no longer appear. Disconnect and connect the phone once after installing. The other themes are free of the box since 0.103.7.",
+  "whatsNew": "Mapa: under 12 km/h the map stops just short of BMW's parking brake lamp, so the small black box in the top right corner should no longer appear; while driving the map covers the whole width as before. Disconnect and connect the phone once after installing. The other themes are free of the box since 0.103.7.",
   "version": "0.103.8",
   "vendor": "custom",
   "loggingId": "OAZG",
