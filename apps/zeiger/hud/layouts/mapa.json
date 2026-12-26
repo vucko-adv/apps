@@ -9,11 +9,11 @@
  "hostMap": {
   "x": 0,
   "y": 0,
-  "w": 1920,
+  "w": 1828,
   "h": 600,
   "src_x": 0,
   "src_y": 70,
-  "src_w": 1088,
+  "src_w": 1036,
   "src_h": 340,
   "layout": "zeiger/mapa",
   "card_x": 960,
@@ -65,6 +65,34 @@
    "stretch": true,
    "mapLive": true,
    "toggle": "!@night"
+  },
+  {
+   "id": "fade_r",
+   "type": "picture",
+   "own": true,
+   "class": "content",
+   "z": 1,
+   "x": 1700,
+   "y": 0,
+   "w": 128,
+   "h": 600,
+   "picture": "mapa_fade_r",
+   "stretch": true,
+   "mapLive": true
+  },
+  {
+   "id": "fade_l",
+   "type": "picture",
+   "own": true,
+   "class": "content",
+   "z": 1,
+   "x": 0,
+   "y": 0,
+   "w": 128,
+   "h": 600,
+   "picture": "mapa_fade_l",
+   "stretch": true,
+   "mapLive": true
   },
   {
    "id": "bar",

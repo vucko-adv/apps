@@ -3877,9 +3877,8 @@ class HudApp {
         if (this.cut) layout = this._cutLayout(layout, this.cut);
         // BMW's gear letter left open (0.39.0): every widget over it cut in pieces round it
         this.openWins = this.target !== 'panel' ? [] : [this.setting('gearLetter') !== false ? GEAR_LETTER : null, this.setting('lampWindow') === 'open' ? LAMP_WINDOW : null].filter(Boolean);
-        // (0.103.5) the lamp's window too, its pieces hidden while it is lit; not under a map of the whole panel ("mapBase",
-        // Mapa: its ground has to stay one layer), which only has the cut-out
-        const patched = this.target === 'panel' && (this.setting('lampWindow') || 'auto') === 'auto' && !layout.widgets.some((w) => w.mapBase === true);
+        // (0.103.5) the lamp's window too, its pieces hidden while it is lit
+        const patched = this.target === 'panel' && (this.setting('lampWindow') || 'auto') === 'auto';
         if (patched) this.openWins.push(LAMP_WINDOW);
         this.openWins.forEach((g) => { layout = this._gearCut(layout, g, patched && g === LAMP_WINDOW); });
         // (0.90.0) US units: the unit words a theme wrote into its texts (KM/H, km, °C) as mph, mi, °F where its font has the letters
@@ -4159,6 +4158,9 @@ class HudApp {
      * ("crop", in the picture's own px, a stretched one's scaled); a text or other image widget mostly in the window is
      * left out, else left as it is (logged). "pieceOf" names the widget a piece came from (the start animation's fades).
      * patch (0.103.5, the lamp's window): the part inside g stays as one more piece, a layer of its own ("lampPatch").
+     * (0.103.8) A "mapBase" picture (Mapa's ground) stays one layer left of the lamp's window, the only exclusive one, with
+     * the phone's map over it; the column the window is in is pieces of plain picture over it, map or no map. The layout's
+     * "hostMap" has to end at the window's left edge (x 1828), or the map's own layer lies over the lamp.
      */
     _gearCut(layout, g, patch) {
         const over = (w) => w.x < g[0] + g[2] && g[0] < w.x + w.w && w.y < g[1] + g[3] && g[1] < w.y + w.h;
@@ -4173,11 +4175,13 @@ class HudApp {
                 const sw = w.crop ? w.crop[2] : p ? p.w : w.w, sh = w.crop ? w.crop[3] : p ? p.h : w.h;
                 const kx = p && w.stretch ? sw / w.w : 1, ky = p && w.stretch ? sh / w.h : 1;
                 const c0 = w.crop || [0, 0];
-                const out = rectsOutside([w.x, w.y, w.w, w.h], g), n = out.length;
+                const base = patch && w.mapBase === true && w.x < g[0], gx = base ? g[0] : w.x, gw = w.x + w.w - gx;
+                const out = (base ? [[w.x, w.y, g[0] - w.x, w.h]] : []).concat(rectsOutside([gx, w.y, gw, w.h], g)), n = out.length;
                 if (patch) { const x = Math.max(w.x, g[0]), y = Math.max(w.y, g[1]); out.push([x, y, Math.min(w.x + w.w, g[0] + g[2]) - x, Math.min(w.y + w.h, g[1] + g[3]) - y]); }
                 out.forEach(([x, y, rw, rh], i) => {
                     const q = Object.assign({}, w, { id: w.id + '_g' + i, pieceOf: w.pieceOf || w.id, x, y, w: rw, h: rh });
                     if (i === n) { q.id = w.id + '_lamp'; q.lampPatch = true; q.own = true; }
+                    if (base && i > 0) { delete q.mapBase; delete q.mapLive; q['z'] = (w['z'] || 0) + 1; q.own = true; }
                     if (w.type === 'picture') {
                         q.crop = [c0[0] + Math.round((x - w.x) * kx), c0[1] + Math.round((y - w.y) * ky), Math.max(1, Math.round(rw * kx)), Math.max(1, Math.round(rh * ky))];
                         if (p && !w.stretch) { q.crop[2] = rw; q.crop[3] = rh; }
