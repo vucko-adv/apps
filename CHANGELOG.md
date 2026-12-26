@@ -4,6 +4,10 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 26 2026
 
+- **Zeiger 0.103.9** (not tried in a car yet): a drive with 0.103.8 showed a bigger black box on E39 at every stop, gone when moving: not BMW's, but our own opening over its parking brake lamp.
+  - The opening is 72x52 px at 1840, 212 (92x76 at 1828, 200 before), just round the lamp (x 1842-1909, y 214-261), and opens under 8 km/h (12 before). At 5 km/h the bench still showed themes over the lamp for up to 0.2 s after a hard stop.
+  - Mapa: the map gets shorter under 8 km/h too. Its soft dark right end at a stop stays for now.
+
 - **Zeiger 0.103.8** (Mapa; not tried in a car yet): a drive with 0.103.7 showed no black box on E39; only Mapa still made it, and it then stayed on the theme shown after it. So the cause is anything of ours over BMW's lamp (x 1842-1909, y 214-261) while it is lit, the phone's map too.
   - Under 12 km/h Mapa's map ends at x 1828 with a soft edge (a second map layout, 1828x600 with the same safe area, so the picture should stay where it is); 1.5 s after going faster it is asked for at the full width again. Disconnect and connect the phone once after installing.
   - Its ground stays one exclusive layer left of x 1828; the column beside it is pieces of plain picture, shown without a map and beside the short one, the one over the lamp hidden under 12 km/h as in every theme. Layout fields: "hostMap"'s "stop", a widget's "mapStop".

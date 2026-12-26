@@ -280,7 +280,7 @@
  * map, as an exclusive layer (cluster-render draws a hosted map just over that one), so BMW's cluster never shows while
  * the map's picture is on its way; on a cluster-render without host_layout it hides as the others do.
  * "hostMap"'s "stop": { any of its fields } (Zeiger 0.103.8, Mapa): used instead while BMW's parking brake lamp may be lit
- * (_lampWindow: under 12 km/h), so the phone's map doesn't lie over the lamp (its w to x 1828, a map layout of that size
+ * (_lampWindow: under LAMP_MOVING_KMH), so the phone's map doesn't lie over the lamp (its w to x 1828, a map layout of that size
  * with the same safe area: the picture stays where it is). A widget's "mapStop": true: shows only then, over the map.
  * arc: "trackColor" (role or [r, g, b, a], else "track"); "spring" with "measure" (speed, rpm, ...) and "min" / "max"
  * moves it as the spring needles do (the Lab's Needle motion, every NEEDLE_FAST_MS; Zeiger 0.60.0, Horizon's sweeps).
@@ -405,8 +405,8 @@ const GEAR_LETTER = [1380, 660, 80, 60];
 // be lit and shut otherwise (_lampWindow). x, y, w, h. (0.103.5) A cut-out alone left the box there (the car, Dec 25): as with
 // the gear letter, a layer's box counts even where nothing of it is drawn. So the theme is cut round the lamp too (_gearCut)
 // and what it draws there is small layers of their own ("lampPatch"), hidden while the lamp may be lit. (0.62.0's window was always open: a black patch, taken for a bigger box.)
-const LAMP_WINDOW = [1828, 200, 92, 76], LAMP_CUT = 1;                     // LAMP_CUT: the cut-out's id (the pop-ups' is 0)
-const LAMP_EVERY_MS = 200, LAMP_SHUT_MS = 1500, LAMP_BLIND_MS = 60000, LAMP_MOVING_KMH = 12;   // (0.103.7; 5 before) open from this speed down, so the theme is off the lamp before Auto Hold can light it: the car says so up to a second after
+const LAMP_WINDOW = [1840, 212, 72, 52], LAMP_CUT = 1;                     // LAMP_CUT: the cut-out's id (the pop-ups' is 0)
+const LAMP_EVERY_MS = 200, LAMP_SHUT_MS = 1500, LAMP_BLIND_MS = 60000, LAMP_MOVING_KMH = 8;   // (0.103.9; 12 in 0.103.7 and 0.103.8, whose window was 92x76: seen in the car as a big black box at every stop) open from this speed down, so the theme is off the lamp before Auto Hold can light it: the car says so up to a second after
 const REBUILD_SOON_MS = 30;      // setting changes this close together make one rebuild (_rebuildSoon)
 // (0.75) effect layers a Customise pick keeps when the same one is in the same place (_ownKey): their uniforms are sent
 // again when the widget is made
