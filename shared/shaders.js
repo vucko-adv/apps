@@ -1567,4 +1567,49 @@ void main() {
 }
 `;
 
-module.exports = { segfx: SEGFX, glowbg: GLOWBG, ringtint: RINGTINT, texpic: TEXPIC, texpatch: TEXPATCH, curtain: CURTAIN, bandflash: BANDFLASH, shiftbar: SHIFTBAR, arc: ARC, revbar: REVBAR, lights: LIGHTS, fill: FILL, box: BOX, grid: GRID, segbar: SEGBAR, mdash: MDASH, mtach: MTACH, sdash: SDASH, boxes: BOXES, atext: ATEXT, dial: DIAL, meter: METER, gmeter: GMETER, revarc: REVARC, tiles: TILES };
+const SHIFTRINGS = `// Shift light rings (Zeiger 0.103.7, Horizon), a cluster-render "effect" layer (GLSL ES 1.00): thin rings round the
+// layer's middle, lit one after another from the innermost out (hud.js: toward the shift point), cut into parts.
+//   u_size  the layer's size px           u_n     rings, of them red (the outermost), lit, parts
+//   u_r     the innermost ring's middle radius, pitch, width, halo each side (px)
+//   u_arc   start, sweep (radians, clockwise from 12 o'clock), gap between the parts (px), the light line's width (px)
+//   u_a     opacity of the innermost and the outermost ring that isn't red (red ones: 1)
+//   u_color, u_red  rgb 0..1
+// Radii are taken on the point scaled down first, and a gap by the distance to its radial line: exact enough in mediump.
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 v_uv;
+uniform vec2 u_size;
+uniform vec4 u_n;
+uniform vec4 u_r;
+uniform vec4 u_arc;
+uniform vec2 u_a;
+uniform vec3 u_color;
+uniform vec3 u_red;
+const float TAU = 6.28318531;
+void main() {
+    gl_FragColor = vec4(0.0);
+    if (u_n.z < 0.5) return;
+    vec2 p = vec2(v_uv.x - 0.5, 0.5 - v_uv.y) * u_size;   // px from the middle, +y up
+    float d = length(p * (1.0 / 256.0)) * 256.0;
+    if (d < 1.0) return;
+    float i = clamp(floor((d - u_r.x) / u_r.y + 0.5), 0.0, u_n.z - 1.0);   // the nearest lit ring
+    float e = abs(d - (u_r.x + i * u_r.y)), hw = u_r.z * 0.5;
+    if (e > hw + u_r.w + 0.5) return;
+    float rel = mod(atan(p.x, p.y) - u_arc.x + 2.0 * TAU, TAU);
+    if (rel > u_arc.y) return;
+    float stp = u_arc.y / u_n.w, k = floor(rel / stp + 0.5), b = u_arc.x + k * stp;
+    float side = p.x * cos(b) - p.y * sin(b);   // px clockwise of the nearest cut
+    float cut = k < 0.5 ? side : k > u_n.w - 0.5 ? -side : abs(side) - u_arc.z * 0.5;
+    float isRed = step(u_n.x - u_n.y - 0.5, i);
+    float o = mix(mix(u_a.x, u_a.y, clamp(i / max(1.0, u_n.x - u_n.y - 1.0), 0.0, 1.0)), 1.0, isRed);
+    vec3 c = mix(u_color, u_red, isRed);
+    float ring = clamp(hw + 0.5 - e, 0.0, 1.0), halo = 0.16 * clamp(hw + u_r.w + 0.5 - e, 0.0, 1.0);
+    float core = 0.55 * clamp(u_arc.w * 0.5 + 0.5 - e, 0.0, 1.0);
+    gl_FragColor = vec4(mix(c, vec3(1.0), core * 0.65), o * max(ring, halo) * clamp(cut + 0.5, 0.0, 1.0));
+}
+`;
+
+module.exports = { segfx: SEGFX, glowbg: GLOWBG, ringtint: RINGTINT, shiftrings: SHIFTRINGS, texpic: TEXPIC, texpatch: TEXPATCH, curtain: CURTAIN, bandflash: BANDFLASH, shiftbar: SHIFTBAR, arc: ARC, revbar: REVBAR, lights: LIGHTS, fill: FILL, box: BOX, grid: GRID, segbar: SEGBAR, mdash: MDASH, mtach: MTACH, sdash: SDASH, boxes: BOXES, atext: ATEXT, dial: DIAL, meter: METER, gmeter: GMETER, revarc: REVARC, tiles: TILES };

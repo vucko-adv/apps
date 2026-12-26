@@ -65,7 +65,7 @@ const GROUPS = [
         ['redFrom', 'Red zone from', 'Auto: BMW\'s, 6500 petrol, 5000 diesel'],
         ['yellowFrom', 'Yellow zone from', 'Auto: 500 under the red'],
         ['shiftBefore', 'Shift point', 'before the red zone'],
-        ['shiftFlash', 'Shift flash', 'Apex: the rev band flashes toward the shift point'],
+        ['shiftFlash', 'Shift flash', 'Apex: the rev band flashes toward the shift point · Horizon: rings light up'],
         ['coldGuard', 'Cold-engine rev guard', 'both zones lower while the oil is cold'],
     ] },
     { name: 'Units and time', about: 'US units: the themes show mph, mi and °F where they can; some dials still have km/h drawn on.', rows: [

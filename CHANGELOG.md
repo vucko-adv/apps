@@ -4,6 +4,11 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 26 2026
 
+- **Zeiger 0.103.7** (not tried in a car yet):
+  - The black box top right, a third test. A log from the car: Auto Hold's state comes about once a second, so at every stop the theme lay over BMW's lamp for up to a second after it lit, in every theme. The corner now opens from 12 km/h down, whatever Auto Hold says, and shuts 1.5 s after going faster. Mapa as before: its ground still covers the lamp.
+  - `statusAutoH` in the car: AUTOH_AKTIVIERT_UND_HAELT_FAHRZEUG_NICHT while Auto Hold is on but not holding.
+  - Horizon: a shift light, eight thin rings round the rev counter's middle, the first 1750 rpm before the shift point, the last at it, the last two red; the "Shift flash" setting turns it off. Petrol and diesel. New effect layer "shiftrings" in shared/, no picture, one small message when a ring goes on or off.
+
 - **Zeiger 0.103.6** (Horizon only; not tried in a car yet):
   - The speedometer goes to 330 km/h, a figure every 30; mph stays 0-200.
   - All the rev counter's figures are white, the diesel's too; the red zone alone marks the limit.

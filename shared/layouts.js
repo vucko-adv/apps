@@ -45,6 +45,7 @@ const TYPES = {
     segments: ['picture', 'measure', 'segs', 'steps'],
     bandflash: ['geo', 'top', 'bandH', 'stages'],
     ringtint: ['r0', 'r1'],
+    shiftrings: ['r0', 'pitch', 'ringW'],
     glowbg: ['glow'],
 };
 const CLASSES = ['ambient', 'content', 'overlay', 'alert'];

@@ -2,8 +2,8 @@
   "id": "zeiger",
   "title": "Zeiger",
   "description": "Zeiger is in beta: custom themes for the BMW instrument cluster, from 80s LCD dashes to photo themes. A hobby project by an enthusiast, made to make every drive a little nicer and to give back to the community that keeps custom iDrive apps going. Not made by or connected with BMW. Improved all the time.",
-  "whatsNew": "Horizon redrawn in its details: the speedometer goes to 330 km/h, all the rev counter's figures are white, the pointers and the notches have blunt tips. The fuel and coolant scales are new, set further out with a soft grey glow, and the range and the coolant temperature stand beside them.",
-  "version": "0.103.6",
+  "whatsNew": "Horizon has a shift light: yellow rings light up from the middle of the rev counter as the revs near the shift point, the last two red (Shift flash turns it off). And a third try at the small black box in the top right corner: the theme leaves that corner already when the car slows down, before the parking brake or Auto Hold lamp can light.",
+  "version": "0.103.7",
   "vendor": "custom",
   "loggingId": "OAZG",
   "maxDiskUsage": 67108864,
@@ -703,7 +703,7 @@
     },
     {
       "key": "shiftFlash",
-      "label": "Shift flash (Apex, VFD): the rev band flashes 500 rpm before the shift point, brighter 250 before, red at it",
+      "label": "Shift flash. Apex, VFD: the rev band flashes 500 rpm before the shift point, brighter 250 before, red at it. Horizon: rings light up from 1750 rpm before it, red at it",
       "type": "bool",
       "default": true
     },

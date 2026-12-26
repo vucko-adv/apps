@@ -187,6 +187,15 @@
  *             orange halfway to the red, red from the red, and flashing red 5 times a second from "flashOver" (250) rpm
  *             past the red zone's start. "mode": "glow": a red halo instead (r0 under the band, fading out to r1),
  *             its strength growing with the rpm from half the yellow zone's start to the red's.
+ *   shiftrings effect layer (shaders.js shiftrings; Zeiger 0.103.7, Horizon): shift light rings round the layer's middle,
+ *             lit one after another from the innermost out: the first "from" (1750) rpm before the shift point, the last
+ *             at it (redline less "shiftBefore", lower while the engine is cold), evenly between; none below, nor in
+ *             the start animation. "count" (8) rings, the outermost "red" (2) in the second colour; "r0" the innermost
+ *             ring's middle radius, "pitch" ring to ring, "ringW" its width, "halo" (2.5) each side, "core" (1.4) the
+ *             lighter line in its middle (0 none), all px; "start" (270) / "sweep" (219.6) degrees clockwise from 12
+ *             o'clock, cut into "parts" (8) with "gap" (2.6) px between; "alpha" ([0.5, 1]) the innermost and the
+ *             outermost ring that isn't red; "colors" ([[255, 198, 30], [255, 34, 51]]). One uniform when the number
+ *             of lit rings changes, nothing otherwise. Usually with "toggle": "shiftFlash".
  *   bandflash effect layer (shaders.js bandflash; Zeiger addition, Apex Sport): Apex's rev band (its blocks, the shape of
  *             its pictures) flashing in one colour toward the shift point: "stages" [[rpm from the shift point, colour
  *             role], ...] in rising order ([[-500, 'fg'], [-250, 'accent'], [0, 'hot']]: white, yellow, red), the last
@@ -394,11 +403,12 @@ const GEAR_LETTER = [1380, 660, 80, 60];
 // the gear letter, a layer's box counts even where nothing of it is drawn. So the theme is cut round the lamp too (_gearCut)
 // and what it draws there is small layers of their own ("lampPatch"), hidden while the lamp may be lit. (0.62.0's window was always open: a black patch, taken for a bigger box.)
 const LAMP_WINDOW = [1828, 200, 92, 76], LAMP_CUT = 1;                     // LAMP_CUT: the cut-out's id (the pop-ups' is 0)
-const LAMP_EVERY_MS = 200, LAMP_SHUT_MS = 1500, LAMP_BLIND_MS = 60000, LAMP_MOVING_KMH = 5;
+const LAMP_EVERY_MS = 200, LAMP_SHUT_MS = 1500, LAMP_BLIND_MS = 60000, LAMP_MOVING_KMH = 12;   // (0.103.7; 5 before) open from this speed down, so the theme is off the lamp before Auto Hold can light it: the car says so up to a second after
 const REBUILD_SOON_MS = 30;      // setting changes this close together make one rebuild (_rebuildSoon)
 // (0.75) effect layers a Customise pick keeps when the same one is in the same place (_ownKey): their uniforms are sent
 // again when the widget is made
-const KEEP_EFFECTS = { glowbg: true, ringtint: true, shiftbar: true, arc: true, revbar: true, lights: true, box: true, grid: true, segbar: true,
+const RINGS_BACK_RPM = 40;       // a shiftrings ring goes out this far under the rpm it lit at, so it doesn't flicker there
+const KEEP_EFFECTS = { glowbg: true, ringtint: true, shiftrings: true, shiftbar: true, arc: true, revbar: true, lights: true, box: true, grid: true, segbar: true,
     mdash: true, mtach: true, sdash: true, boxes: true, dial: true, meter: true, gmeter: true, revarc: true, tiles: true };
 // (0.88.2, the user: Apex's white head faded in rectangles) the head's brightness in 12 steps (4 before: 16 px bands)
 const HEAD_STEPS = 12;
@@ -1205,8 +1215,8 @@ class HudApp {
 
     /**
      * (0.103.4) The window over BMW's parking brake / Auto Hold lamp (LAMP_WINDOW), setting "lampWindow": "auto" open (a
-     * cut-out through every layer, the phone's map too) while the parking brake is on or moving, while Auto Hold is on at a
-     * standstill (0.103.5: at every standstill in a car that doesn't say), and at the start until the car has said; "open" always, no layer's box over it either (openWins); "off" never.
+     * cut-out through every layer, the phone's map too) while the parking brake is on or moving, at a standstill and under
+     * LAMP_MOVING_KMH (0.103.7: whatever Auto Hold says, before only while it was on), and at the start until the car has said; "open" always, no layer's box over it either (openWins); "off" never.
      */
     _lampWindow(now) {
         if (this.target !== 'panel' || now - (this.lampAt || 0) < LAMP_EVERY_MS) return;
@@ -1214,8 +1224,8 @@ class HudApp {
         if (!this.lampFrom) this.lampFrom = now;
         const mode = this.setting('lampWindow') || 'auto', d = this.car.data(), known = !!(this.cdata && this.cdata.still);
         const moving = !d.demo && isNum(d.speed) && d.speed >= LAMP_MOVING_KMH, b = known ? this._cdRead('epb') : { on: null, text: 'none yet' };
-        const hold = this._holdOn(), told = this._holdKnown();
-        const lit = b.on === true || b.text === '2' || (!moving && (hold || !told || (b.on === null && (known || now - this.lampFrom < LAMP_BLIND_MS))));
+        const hold = this._holdOn(), told = this._holdKnown(), slow = !d.demo && isNum(d.speed) && !moving;
+        const lit = b.on === true || b.text === '2' || (!moving && (slow || hold || !told || (b.on === null && (known || now - this.lampFrom < LAMP_BLIND_MS))));
         if (lit) this.lampLit = now;
         const open = mode === 'open' || (mode !== 'off' && this.setting('demo') !== 'on' && (lit || (!!this.lampOpen && now - (this.lampLit || 0) < LAMP_SHUT_MS)));
         if (open === !!this.lampOpen) return;
@@ -1223,7 +1233,7 @@ class HudApp {
         const [x, y, w, h] = LAMP_WINDOW;
         this._clientAt(0).cutout('panel', open ? { x, y, w, h } : null, LAMP_CUT);
         this._lampPatches();
-        this.log.info('brake lamp window ' + (open ? 'open' : 'shut') + ' (' + mode + ', parking brake ' + b.text + ', Auto Hold ' + (hold ? 'on' : told ? 'off' : 'not told') + (moving ? ', moving' : ', standing') + ')');
+        this.log.info('brake lamp window ' + (open ? 'open' : 'shut') + ' (' + mode + ', parking brake ' + b.text + ', Auto Hold ' + (hold ? 'on' : told ? 'off' : 'not told') + (moving ? ', moving' : slow && d.speed > 0 ? ', slow' : ', standing') + ')');
     }
 
     /** (0.81.0) GapVehicleDrivingAhead: the gap in m while measured (LEAD_*); the finer DataFrontVehicle wins while fresh. */
@@ -4613,6 +4623,15 @@ class HudApp {
             c.uniform(ref, 'u_fade', [w.mode === 'glow' ? 1 : 0]);
             c.uniform(ref, 'u_fill', [w.r1 + 8, 0]);
             c.uniform(ref, 'u_color2', [1, 1, 1]);
+        } else if (w.type === 'shiftrings') {
+            const n = (v, d) => (isNum(v) ? v : d), al = w.alpha || [0.5, 1], cs = w.colors || [[255, 198, 30], [255, 34, 51]], rad = Math.PI / 180;
+            c.uniform(ref, 'u_size', [w.w, w.h]);
+            c.uniform(ref, 'u_n', [n(w.count, 8), n(w.red, 2), 0, n(w.parts, 8)]);
+            c.uniform(ref, 'u_r', [w.r0, w.pitch, w.ringW, n(w.halo, 2.5)]);
+            c.uniform(ref, 'u_arc', [n(w.start, 270) * rad, n(w.sweep, 219.6) * rad, n(w.gap, 2.6), w.core === 0 ? -1 : n(w.core, 1.4)]);
+            c.uniform(ref, 'u_a', al);
+            c.uniform(ref, 'u_color', rgb(cs[0]));
+            c.uniform(ref, 'u_red', rgb(cs[1]));
         } else if (w.type === 'lights') {
             c.uniform(ref, 'u_size', [w.w, w.h]);
             c.uniform(ref, 'u_n', [w.count || 12]);
@@ -5748,6 +5767,14 @@ class HudApp {
             const col = [null, cs[0], cs[1], cs[2], null, null][st];
             if (col) x.c.uniform(x.ref, 'u_color', rgb(col));
             x.c.uniform(x.ref, 'u_alpha', [col && a0 > 0 ? a0 : 0]);
+        } else if (w.type === 'shiftrings') {
+            const rpm = this._raw('rpm'), n = isNum(w.count) ? w.count : 8, from = isNum(w.from) ? w.from : 1750;
+            const lo = this._shift().rpm - from, at = (v) => (v < lo ? 0 : Math.min(n, 1 + Math.floor((v - lo) * (n - 1) / from)));
+            let lit = this.intro || !isNum(rpm) ? 0 : at(rpm);
+            if (lit < x.last && !this.intro && isNum(rpm)) lit = Math.min(x.last, at(rpm + RINGS_BACK_RPM));
+            if (!force && lit === x.last) return;
+            x.last = lit;
+            x.c.uniform(x.ref, 'u_n', [n, isNum(w.red) ? w.red : 2, lit, isNum(w.parts) ? w.parts : 8]);
         } else if (w.type === 'lights') {
             const rpm = this._raw('rpm'), sp = this._shift(), n = w.count || 12;
             // the lights fill from "from" rpm (3000) up to the shift point; a "from" at or past it means the last 500 rpm
