@@ -2,6 +2,15 @@
 
 Newest first. Dates are when the build was pushed.
 
+## Dec 26 2026
+
+- **Zeiger 0.103.6** (Horizon only; not tried in a car yet):
+  - The speedometer goes to 330 km/h, a figure every 30; mph stays 0-200.
+  - All the rev counter's figures are white, the diesel's too; the red zone alone marks the limit.
+  - The big pointers: the red starts next to the figures, the tip is blunt and ends just inside the marks. The scales' white notches are blunt too, with a black slot.
+  - The fuel and coolant scales are new, in the big dials' style: further out from the dials, the figures inside, a soft grey glow in place of the red one, longer and stouter pointers.
+  - The range and the coolant temperature stand beside their scales, the units in the figures' own font.
+
 ## Dec 25 2026
 
 - **Zeiger 0.103.5** (the black box top right, a second test; not tried in a car yet): 0.103.4 left the box there. It only kept the theme's pixels off BMW's lamp; the layers' boxes still reached over it, and at the gear letter that alone was enough for the black box.
