@@ -2,6 +2,13 @@
 
 Newest first. Dates are when the build was pushed.
 
+## Dec 28 2026
+
+- **Zeiger 0.103.10** (Horizon, petrol and diesel; not tried in a car yet):
+  - The car ahead is a new grey sedan.
+  - The fuel use bar has its 0 and 30 (60 mpg) beside it, centred in its field, the average alone below.
+  - The green line at the cruise control's speed is stronger.
+
 ## Dec 26 2026
 
 - **Zeiger 0.103.9** (not tried in a car yet): a drive with 0.103.8 showed a bigger black box on E39 at every stop, gone when moving: not BMW's, but our own opening over its parking brake lamp.
