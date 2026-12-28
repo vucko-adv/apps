@@ -19,9 +19,9 @@ Ten themes, most also in a diesel version (the rev scale to 6000, set by **Engin
 
 <p align="center"><img src="docs/images/zeiger-corsa.png" width="900" alt="Corsa: oil and water bars and two small rings left, a red M rev counter in the middle, the speedometer right"></p>
 
-**Vintage**: an LCD from 1985, with a dot-matrix rpm band, TURBO and ECON bars beside the big segment speed, oil, water and fuel bars, and the range, average speed, clock and gear in windows along the bottom. Four colours, a Customise pick: green, cyan, ice or white.
+**Vintage**: an LCD from 1985, with a dot-matrix rpm band over the big segment speed, the water, oil and fuel bars in a window on the left and the cruise control or ACC, with its set speed and distance, on the right. Small windows along the bottom show the outside temperature, the clock, the camera's speed limit, a BC trip computer (range, fuel use, average speed, boost, power or tyre pressures), the drive mode and the gear. Four colours, a Customise pick: green, cyan, ice or white.
 
-<p align="center"><img src="docs/images/zeiger-vintage-cyan.png" width="900" alt="Vintage in cyan"></p>
+<p align="center"><img src="docs/images/zeiger-vintage-cyan.png" width="900" alt="Vintage in cyan: a dot-matrix rpm band, the speed in big segments, water, oil and fuel bars left and the cruise control window right"></p>
 
 **VFD**: a late-80s fluorescent display: the speed in big segments, fuel and coolant bars, a long rev scale, and teal windows along the bottom with the gear, oil and outside temperature, the clock and a BC trip computer (range, fuel use, average speed, power, tyre pressures). ACC and cruise control show the set speed and the gap; the camera's speed limit sits above SPEED. Five colours: mint, ice, blue, white or green.
 
@@ -43,13 +43,13 @@ Ten themes, most also in a diesel version (the rev scale to 6000, set by **Engin
 
 <p align="center"><img src="docs/images/zeiger-mist.png" width="900" alt="The Mist theme"></p>
 
-**Ember**: an old BMW at night in a field, its cabin glowing red; the speed with a hairline rev line that turns amber and red, the gear and drive mode, range, clock and outside temperature, in a warm white above the car. Since 0.50.0 the speed limit the car's camera reads sits beside the speed in a small black and white sign. Three photos, a Customise pick: Ember's car, Sunrise's hills or Peaks' sunlit ridges (by day and by night).
+**Ember**: an old BMW at night in a field, its cabin glowing red; the speed with a hairline rev line that turns amber and red, the gear and drive mode, range, clock and outside temperature, in a warm white above the car. The speed limit the car's camera reads sits beside the speed. Three photos, a Customise pick: Ember's car, Sunrise's hills or Peaks' sunlit ridges (by day and by night).
 
 <p align="center"><img src="docs/images/zeiger-ember.png" width="900" alt="The Ember theme"></p>
 
 <p align="center"><img src="docs/images/zeiger-peaks.png" width="900" alt="Ember on Peaks' photo"></p>
 
-**Concours**: three classic round gauges set in a leather dash. In the middle a pearl rev counter in a deep gold bezel with raised green numbers; on the left boost, oil and fuel seen through windows in the face; on the right the speedometer to 300 km/h with gold marks and the gear in a small digital screen. By day polished metal; at night the light comes from behind the bezels and falls in over the dials. BMW's M badge pressed into the middle dial; the needles move on a spring, as a real gauge's. Customise: a dark green middle dial, the speedometer's small numbers, and day, night or by the sun.
+**Concours**: three classic round gauges set in a leather dash. In the middle a pearl rev counter in a deep gold bezel with raised green numbers; on the left boost, oil and fuel seen through windows in the face; on the right the speedometer to 300 km/h with gold marks and the gear in a small digital screen. By day polished metal; at night the light comes from behind the bezels and falls in over the dials. BMW's M badge pressed into the middle dial; the needles move on a spring, as a real gauge's. Customise: a dark green middle dial, and day, night or by the sun.
 
 <p align="center"><img src="docs/images/zeiger-concours.png" width="900" alt="The Concours theme"></p>
 
