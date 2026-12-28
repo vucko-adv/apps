@@ -282,6 +282,9 @@
  * "hostMap"'s "stop": { any of its fields } (Zeiger 0.103.8, Mapa): used instead while BMW's parking brake lamp may be lit
  * (_lampWindow: under LAMP_MOVING_KMH), so the phone's map doesn't lie over the lamp (its w to x 1828, a map layout of that size
  * with the same safe area: the picture stays where it is). A widget's "mapStop": true: shows only then, over the map.
+ * arc: "travel": { "ms", "min" } (Zeiger 0.104.0, Horizon's green line at the cruise control's speed): its "signal" moves
+ * instead of jumping, eased at both ends: from the arc's "min" when it gets a value, to each new one, back to "min" when it
+ * goes; "min" ms for the smallest change, "ms" for the whole scale. The arcs of one signal move as one.
  * arc: "trackColor" (role or [r, g, b, a], else "track"); "spring" with "measure" (speed, rpm, ...) and "min" / "max"
  * moves it as the spring needles do (the Lab's Needle motion, every NEEDLE_FAST_MS; Zeiger 0.60.0, Horizon's sweeps).
  * Layout "nightSetting": "<setting>" (Zeiger 0.49.0, Concours): that setting at "day" or "night" holds "@night" there,
@@ -470,7 +473,7 @@ const CLOCK_RAW = { clockH: true, clockM: true, clockS: true };   // _raw()'s cl
 const CRUISE_RAW = { accOn: true, accRdy: true, accBars: true, ccOn: true, ccRdy: true };   // _raw()'s cruise names
 // (0.90.7, VFD car test Dec 16 2026) states, not amounts (0 / 1, 1 + ACC's distance): a segments bar on one lights at
 // once. Eased as a bar is, 0 -> 1 crept up on a step of 1 and reached it only after ~10 s (VFD's ACC car)
-const STATE_RAW = { accOn: true, accRdy: true, accBars: true, ccOn: true, ccRdy: true, noPassing: true, noPassEnd: true, nextLimitOn: true, leadOn: true, parkBrake: true, autoHold: true, tyreLowAny: true, coolantHot: true };
+const STATE_RAW = { accOn: true, accRdy: true, accBars: true, ccOn: true, ccRdy: true, noPassing: true, noPassEnd: true, nextLimitOn: true, leadOn: true, leadCruise: true, parkBrake: true, autoHold: true, tyreLowAny: true, coolantHot: true };
 // a segments bar's measure eased toward the car's value (120 ms), states at once; near enough snaps (it never quite gets there)
 function easeBar(x, raw, now, measure) {
     const dt = x.t ? Math.min(500, now - x.t) : 0;
@@ -2766,9 +2769,11 @@ class HudApp {
         if (name === 'nextLimitOn') return isNum(this._raw('nextLimit')) ? 1 : 0;
         // (0.81.0) the car ahead: its gap (m), the time gap (s, from LEAD_MIN_KMH), the closing speed (km/h, + closing), 1
         // while one is seen; demo: 32 m
-        if (name === 'leadGap' || name === 'leadTime' || name === 'leadRel' || name === 'leadOn') {
+        if (name === 'leadGap' || name === 'leadTime' || name === 'leadRel' || name === 'leadOn' || name === 'leadCruise') {
             const L = this._leadNow();
             if (name === 'leadOn') return L ? 1 : 0;
+            // (0.104.0) the same only while the cruise control holds, with ACC or without; not in standby (Horizon's car)
+            if (name === 'leadCruise') { const c = L ? this._cruiseNow() : null; return c && c.active ? 1 : 0; }
             if (!L) return null;
             if (name === 'leadGap') return L.gap;
             if (name === 'leadRel') return L.rel;
@@ -4818,7 +4823,8 @@ class HudApp {
     /** (0.83.4) The fast work only for a theme that uses it: the needle timer (every NEEDLE_FAST_MS) while a widget has a
      *  "spring", the rpm read between the car's notifications (rpmFast) while an rpm needle or spring bar shows it. */
     _fastSet(shown) {
-        const springs = shown.some((w) => !!w.spring);
+        const springs = shown.some((w) => !!w.spring || (w.type === 'arc' && !!w.travel));
+        this.travels = {};
         this.rpmFast = shown.some((w) => w.measure === 'rpm' && (w.type === 'needle' || !!w.spring));
         if (springs && !this.needleTimer && this.started) this.needleTimer = setInterval(() => this._guard('needles', () => this._needleTick()), NEEDLE_FAST_MS);
         else if (!springs && this.needleTimer) { clearInterval(this.needleTimer); this.needleTimer = null; }
@@ -4856,13 +4862,13 @@ class HudApp {
 
     _springs(now) {
         this.widgets.forEach((x) => {
-            if (!x.w.spring) return;
+            if (!x.w.spring && !(x.w.travel && x.w.type === 'arc' && this._travelling(x.w.signal, now))) return;
             // the socket to cluster-render full: nothing more queued behind it (the spring keeps the time, the next tick catches up)
             if (x.c && x.c.blocked) return;
             try {
                 if (x.w.type === 'needle') this._updateNeedle(x, now, false);
                 else if (x.w.type === 'segments') this._updateSegments(x, now, false);
-                else if (x.w.type === 'arc') this._updateArcMove(x, now, false);
+                else if (x.w.type === 'arc') { if (x.w.spring) this._updateArcMove(x, now, false); else this._updateArcTravel(x, now, false, false); }
             } catch (e) { this._widgetError(x, e); }
         });
     }
@@ -5106,6 +5112,38 @@ class HudApp {
         const w = x.w, v = this._move(x, this._needleValue(w.measure), now);
         const mn = isNum(w.min) ? w.min : 0, mx = isNum(w.max) ? w.max : 1;
         const q = isNum(v) && mx !== mn ? Math.round(Math.min(1, Math.max(0, (v - mn) / (mx - mn))) * 4000) / 4000 : 0;
+        if (!force && q === x.last) return;
+        x.last = q;
+        x.c.uniform(x.ref, 'u_value', [q]);
+    }
+
+    /** (0.104.0) Whether the "travel" arcs of a signal are on their way (the needle timer moves them only then). */
+    _travelling(sig, now) { const g = this.travels && this.travels[sig]; return !!(g && (g.on || g.movedAt === now)); }   // (the last step: its other arcs too)
+
+    /**
+     * (0.104.0) An arc with "travel": one motion for each signal, so arcs over each other stay together. read (the tick, 20
+     * a second): the signal read again, a new target starts from where the line is now; between ticks it only moves on.
+     */
+    _updateArcTravel(x, now, force, read) {
+        const w = x.w, mn = isNum(w.min) ? w.min : 0, mx = isNum(w.max) ? w.max : 1, all = this.travels || (this.travels = {});
+        let g = all[w.signal];
+        if (!g || (read && g.readAt !== now)) {
+            const raw = this._raw(w.signal), to = isNum(raw) ? Math.min(mx, Math.max(mn, raw)) : mn;
+            if (!g) g = all[w.signal] = { from: to, to, at: to, t0: now, ms: 0, on: false };   // a new theme: where it belongs
+            else if (to !== g.to) {
+                const least = isNum(w.travel.min) ? w.travel.min : 350, most = isNum(w.travel.ms) ? w.travel.ms : 900;
+                g.from = g.at; g.to = to; g.t0 = now; g.on = true;
+                g.ms = least + Math.max(0, most - least) * Math.sqrt(Math.min(1, Math.abs(to - g.from) / ((mx - mn) || 1)));
+            }
+            g.readAt = now;
+        }
+        if (g.on && g.movedAt !== now) {
+            const f = g.ms > 0 ? Math.min(1, Math.max(0, (now - g.t0) / g.ms)) : 1;
+            g.at = g.from + (g.to - g.from) * f * f * (3 - 2 * f);
+            g.movedAt = now;
+            if (f >= 1) { g.at = g.to; g.on = false; }
+        }
+        const q = mx !== mn ? Math.round((g.at - mn) / (mx - mn) * 4000) / 4000 : 0;
         if (!force && q === x.last) return;
         x.last = q;
         x.c.uniform(x.ref, 'u_value', [q]);
@@ -5637,6 +5675,8 @@ class HudApp {
             x.c.uniform(x.ref, 'u_flash', [this.flash ? 1 : 0]);
         } else if (w.type === 'arc' && w.spring) {
             this._updateArcMove(x, now, force);
+        } else if (w.type === 'arc' && w.travel) {
+            this._updateArcTravel(x, now, force, true);
         } else if (w.type === 'arc' || w.type === 'meter') {
             // a meter with a "slot" (Dyno) shows the bar of whatever sensor that readout slot shows (TILE_BAR)
             let sig = w.signal, mn = w.min, mx = w.max, ab = false;
