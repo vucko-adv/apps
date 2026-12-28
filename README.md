@@ -9,11 +9,11 @@ Hand-drawn gauges, speedometer and rev counter skins that replace the stock clus
 <a href="#install">Install</a> · <a href="#themes">Themes</a> · <a href="#which-cars">Which cars</a> · <a href="apps/zeiger/README.md">Settings and details</a> · <a href="CHANGELOG.md">Changelog</a>
 </p>
 
-Eight themes, most also in a diesel version (the rev scale to 6000, set by **Engine** in the settings), in metric or imperial units. Most themes have their own Customise picks: colours, photos and what the side readouts show.
+Ten themes, most also in a diesel version (the rev scale to 6000, set by **Engine** in the settings), in metric or imperial units. Most themes have their own Customise picks: colours, photos and what the side readouts show.
 
 ## Themes
 
-**Horizon**: two big dials with notched white scales and red pointers going into silver, the speedometer left with the camera's speed limit under it and the rev counter right with the gear and the drive mode under it. Between them, under the M, are the speed in big figures and the cruise control's set speed, and a road running to the horizon that shows the distance set for the adaptive cruise control and, when the BMW reports one, the car ahead. The yellow and red zones start lower while the oil is cold and move up as it warms. Fuel and coolant scales follow the dials in the bottom corners, with the range, the clock, a fuel use bar with marks at the use now and at the average and the outside temperature along the bottom.
+**Horizon**: two big dials with notched white scales and red pointers going into silver, the speedometer left with the camera's speed limit under it and the rev counter right with the gear and the drive mode under it. Between them, under the M, are the speed in big figures and the cruise control's set speed, and a road running to the horizon that shows the distance set for the adaptive cruise control and, while the cruise control holds the speed and the BMW reports one, the car ahead. A green line round the speedometer runs to the set speed. The yellow and red zones start lower while the oil is cold and move up as it warms. Fuel and coolant scales follow the dials in the bottom corners, with the range, the clock, a fuel use bar with marks at the use now and at the average and the outside temperature along the bottom.
 
 **Corsa**: Horizon's sporty sibling. The M rev counter in the middle with a polished hub, the speedometer to 300 on the right with the speed and the camera's speed limit in it, and on the left oil and water bars over two small rings. Customise picks what the rings show (power, torque, average speed, fuel use, g-force, tyre pressures, boost or a clock), the rev counter's colour (white, black or red) and the background.
 
@@ -52,6 +52,16 @@ Eight themes, most also in a diesel version (the rev scale to 6000, set by **Eng
 **Concours**: three classic round gauges set in a leather dash. In the middle a pearl rev counter in a deep gold bezel with raised green numbers; on the left boost, oil and fuel seen through windows in the face; on the right the speedometer to 300 km/h with gold marks and the gear in a small digital screen. By day polished metal; at night the light comes from behind the bezels and falls in over the dials. BMW's M badge pressed into the middle dial; the needles move on a spring, as a real gauge's. Customise: a dark green middle dial, the speedometer's small numbers, and day, night or by the sun.
 
 <p align="center"><img src="docs/images/zeiger-concours.png" width="900" alt="The Concours theme"></p>
+
+**E39**: after the instrument cluster of the E39 M5: grey dials in silver rings to 300 km/h and 8000 rpm, the oil temperature in the rev counter and warm-up lights round it that go out as the oil warms. Red dot-matrix displays show the range, clock, outside temperature, averages, speed limit, cruise control, gear and tyre pressures. At night the numbers and needles light up yellow; day and night switch by themselves or are held in Customise.
+
+<p align="center"><img src="docs/images/zeiger-e39.png" width="900" alt="The E39 theme by day: grey dials in silver rings and red dot-matrix displays"></p>
+
+<p align="center"><img src="docs/images/zeiger-e39-night.png" width="900" alt="The E39 theme at night: yellow numbers and needles"></p>
+
+**Mapa**: the phone's map (CarPlay or Android Auto) over the whole cluster with the speed on it, and one bar below with the range, speed limit, cruise control, outside temperature, clock, average fuel use, drive mode and oil temperature. No rev counter. The map comes through the separate **Maps on cluster** app; without a map the speed stands large in the middle.
+
+<p align="center"><img src="docs/images/zeiger-mapa.png" width="900" alt="The Mapa theme: a map over the whole cluster, the speed on it and a bar of readouts below (the map here is a drawing)"></p>
 
 ## Which cars
 
