@@ -46,6 +46,7 @@ const TYPES = {
     bandflash: ['geo', 'top', 'bandH', 'stages'],
     ringtint: ['r0', 'r1'],
     shiftrings: ['r0', 'pitch', 'ringW'],
+    figdim: ['measure', 'max', 'steps', 'r0', 'r1'],
     glowbg: ['glow'],
 };
 const CLASSES = ['ambient', 'content', 'overlay', 'alert'];

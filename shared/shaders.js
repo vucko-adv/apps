@@ -1612,4 +1612,41 @@ void main() {
 }
 `;
 
-module.exports = { segfx: SEGFX, glowbg: GLOWBG, ringtint: RINGTINT, shiftrings: SHIFTRINGS, texpic: TEXPIC, texpatch: TEXPATCH, curtain: CURTAIN, bandflash: BANDFLASH, shiftbar: SHIFTBAR, arc: ARC, revbar: REVBAR, lights: LIGHTS, fill: FILL, box: BOX, grid: GRID, segbar: SEGBAR, mdash: MDASH, mtach: MTACH, sdash: SDASH, boxes: BOXES, atext: ATEXT, dial: DIAL, meter: METER, gmeter: GMETER, revarc: REVARC, tiles: TILES };
+const FIGDIM = `// A scale's figures grey, white by the pointer (Zeiger 0.105.0, Horizon), a cluster-render "effect" layer (GLSL ES 1.00):
+// the face's near-black over the band the figures stand in, less over the figure the pointer is at and its neighbours. A
+// figure has one shade (each pixel takes its nearest figure's). Only the value changes.
+//   u_size  the layer's size px (the dial's centre in its middle)
+//   u_r     the band's inner and outer radius (px)
+//   u_arc   start, sweep (radians, clockwise from 12 o'clock), covered before the start and past the end (radians)
+//   u_n     steps on the scale (figures less one), reach (steps), the curve's power
+//   u_u     the value in steps (0 at the first figure; far below: none, every figure grey)
+//   u_color rgb 0..1, the cover's opacity where nothing is lit
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 v_uv;
+uniform vec2 u_size;
+uniform vec2 u_r;
+uniform vec4 u_arc;
+uniform vec3 u_n;
+uniform float u_u;
+uniform vec4 u_color;
+const float PI = 3.14159265;
+const float TAU = 6.28318531;
+void main() {
+    gl_FragColor = vec4(0.0);
+    vec2 p = vec2(v_uv.x - 0.5, 0.5 - v_uv.y) * u_size;   // px from the middle, +y up
+    float r = length(p * (1.0 / 256.0)) * 256.0;
+    float band = clamp((r - u_r.x) / 1.5 + 0.5, 0.0, 1.0) * clamp((u_r.y - r) / 1.5 + 0.5, 0.0, 1.0);
+    if (band <= 0.0) return;
+    float a = mod(atan(p.x, p.y) - u_arc.x + u_arc.z + 2.0 * TAU, TAU) - u_arc.z;   // from the scale's start
+    if (a > u_arc.y + u_arc.w) return;
+    float d = abs(u_u - clamp(floor(a / u_arc.y * u_n.x + 0.5), 0.0, u_n.x));
+    float t = d >= u_n.y ? 0.0 : pow(max(cos(PI * 0.5 * d / u_n.y), 0.0001), u_n.z);
+    gl_FragColor = vec4(u_color.rgb, u_color.a * band * (1.0 - t));
+}
+`;
+
+module.exports = { figdim: FIGDIM, segfx: SEGFX, glowbg: GLOWBG, ringtint: RINGTINT, shiftrings: SHIFTRINGS, texpic: TEXPIC, texpatch: TEXPATCH, curtain: CURTAIN, bandflash: BANDFLASH, shiftbar: SHIFTBAR, arc: ARC, revbar: REVBAR, lights: LIGHTS, fill: FILL, box: BOX, grid: GRID, segbar: SEGBAR, mdash: MDASH, mtach: MTACH, sdash: SDASH, boxes: BOXES, atext: ATEXT, dial: DIAL, meter: METER, gmeter: GMETER, revarc: REVARC, tiles: TILES };

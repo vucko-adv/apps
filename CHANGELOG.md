@@ -4,6 +4,10 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 28 2026
 
+- **Zeiger 0.105.0** (Horizon, petrol and diesel; not tried in a car yet):
+  - Bigger dials with longer scales (0 and 8 stand lower), bigger inner rings, a wider road and a wider fuel use panel. The shift light fills the bigger ring.
+  - The scales' numbers are light grey; the one at the pointer is white and its neighbours partly, changing gradually as the pointer moves. New effect layer "figdim" in shared/: no picture, one small message a dial only while its pointer moves.
+
 - **Zeiger 0.104.0** (Horizon, petrol and diesel; not tried in a car yet):
   - The green line on the speedometer sweeps from 0 to the cruise control's speed when it starts, on to each new speed (10 km/h in about half a second), and back to 0 when it stops or waits. New arc field "travel" in shared/; messages only while it moves.
   - The car ahead shows only while the cruise control holds the speed, not in standby (measure "leadCruise").

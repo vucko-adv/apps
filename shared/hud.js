@@ -196,6 +196,13 @@
  *             o'clock, cut into "parts" (8) with "gap" (2.6) px between; "alpha" ([0.5, 1]) the innermost and the
  *             outermost ring that isn't red; "colors" ([[255, 198, 30], [255, 34, 51]]). One uniform when the number
  *             of lit rings changes, nothing otherwise. Usually with "toggle": "shiftFlash".
+ *   figdim    effect layer (shaders.js figdim; Zeiger 0.105.0, Horizon): a scale's white figures shown grey, white by the
+ *             pointer: the face's near-black ("color" [4, 5, 8], "alpha" 0.39) over the band "r0" .. "r1" px round the
+ *             layer's middle, clear at the figure the value is at, partly at those less than "reach" (2) steps away (cos
+ *             to the power "pow", 1.3). "measure", "max" (its value at the scale's end, 0 at the start), "steps" (figures
+ *             less one), "start" (270) / "sweep" (219.6) degrees clockwise from 12 o'clock, "past" ([6, 9]) degrees
+ *             covered before the start and past the end. Follows the value of the needle with the same measure as it is
+ *             shown (spring, start animation). One uniform, at the tick, when it moved FIGDIM_STEP of a step.
  *   bandflash effect layer (shaders.js bandflash; Zeiger addition, Apex Sport): Apex's rev band (its blocks, the shape of
  *             its pictures) flashing in one colour toward the shift point: "stages" [[rpm from the shift point, colour
  *             role], ...] in rising order ([[-500, 'fg'], [-250, 'accent'], [0, 'hot']]: white, yellow, red), the last
@@ -414,7 +421,8 @@ const REBUILD_SOON_MS = 30;      // setting changes this close together make one
 // (0.75) effect layers a Customise pick keeps when the same one is in the same place (_ownKey): their uniforms are sent
 // again when the widget is made
 const RINGS_BACK_RPM = 40;       // a shiftrings ring goes out this far under the rpm it lit at, so it doesn't flicker there
-const KEEP_EFFECTS = { glowbg: true, ringtint: true, shiftrings: true, shiftbar: true, arc: true, revbar: true, lights: true, box: true, grid: true, segbar: true,
+const FIGDIM_STEP = 1 / 32;       // (0.105.0) a figdim's value is sent in steps this fine (of the way from figure to figure)
+const KEEP_EFFECTS = { figdim: true, glowbg: true, ringtint: true, shiftrings: true, shiftbar: true, arc: true, revbar: true, lights: true, box: true, grid: true, segbar: true,
     mdash: true, mtach: true, sdash: true, boxes: true, dial: true, meter: true, gmeter: true, revarc: true, tiles: true };
 // (0.88.2, the user: Apex's white head faded in rectangles) the head's brightness in 12 steps (4 before: 16 px bands)
 const HEAD_STEPS = 12;
@@ -4679,6 +4687,13 @@ class HudApp {
             c.uniform(ref, 'u_a', al);
             c.uniform(ref, 'u_color', rgb(cs[0]));
             c.uniform(ref, 'u_red', rgb(cs[1]));
+        } else if (w.type === 'figdim') {
+            const n = (v, d) => (isNum(v) ? v : d), rad = Math.PI / 180, ps = w.past || [6, 9];
+            c.uniform(ref, 'u_size', [w.w, w.h]);
+            c.uniform(ref, 'u_r', [w.r0, w.r1]);
+            c.uniform(ref, 'u_arc', [n(w.start, 270) * rad, n(w.sweep, 219.6) * rad, ps[0] * rad, ps[1] * rad]);
+            c.uniform(ref, 'u_n', [w.steps, n(w.reach, 2), n(w.pow, 1.3)]);
+            c.uniform(ref, 'u_color', rgb(w.color || [4, 5, 8]).concat(n(w.alpha, 0.39)));
         } else if (w.type === 'lights') {
             c.uniform(ref, 'u_size', [w.w, w.h]);
             c.uniform(ref, 'u_n', [w.count || 12]);
@@ -5858,6 +5873,15 @@ class HudApp {
             if (!force && lit === x.last) return;
             x.last = lit;
             x.c.uniform(x.ref, 'u_n', [n, isNum(w.red) ? w.red : 2, lit, isNum(w.parts) ? w.parts : 8]);
+        } else if (w.type === 'figdim') {
+            // the needle's own value as it is drawn; a theme without one: the measure eased as a bar's
+            let nd = null;
+            this.widgets.forEach((o) => { if (!nd && o.w.type === 'needle' && o.w.measure === w.measure && !o.w.slide) nd = o; });
+            const v = nd ? nd.value : easeBar(x, this._needleValue(w.measure), now, w.measure);
+            const u = isNum(v) ? Math.round(Math.min(1, Math.max(0, v / w.max)) * w.steps / FIGDIM_STEP) * FIGDIM_STEP : -99;
+            if (!force && u === x.last) return;
+            x.last = u;
+            x.c.uniform(x.ref, 'u_u', [u]);
         } else if (w.type === 'lights') {
             const rpm = this._raw('rpm'), sp = this._shift(), n = w.count || 12;
             // the lights fill from "from" rpm (3000) up to the shift point; a "from" at or past it means the last 500 rpm
