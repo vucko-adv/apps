@@ -12,14 +12,13 @@ Redraws the whole instrument cluster with a hand-drawn theme. Open **Zeiger** fr
 
 An LCD from 1985, drawn in code by `cluster-design/vintage2/build.html` (`?v=green`, `?v=cyan`), one layout in two colourings: Green cream readouts on dark green windows, Cyan cyan fluorescent readouts on dark teal windows. Slanted digits over ghost 8s, P R N D S M and the gear, oil / water / fuel bars under pixel icons, scanlines, and a 2.5 s self-test at power-on.
 
-- **Rpm:** a dot-matrix band (286 dot columns, ghost dots unlit, orange from 5200, red from about 6750) over a tick scale with dot-matrix numbers.
-- **TURBO** (left of the speed): a lamp over a boost bar of 16 rising segments, 0.1 bar each.
-- **ECON** (right of the speed): two halves of 8 segments growing from the middle outward.
-  - Green: `econEco`, the engine load under 35 % of its peak torque; coasting fills it.
-  - Red: `econLoad`, the load over it; full torque fills it.
-- **Bottom:** three dot-matrix strips: the outside temperature, the range and average speed, the clock.
+- **Rpm:** a dot-matrix band (286 dot columns, ghost dots unlit, yellow from 6000, red from 6500 on a warm petrol engine) over a tick scale with dot-matrix numbers.
+- **Left window:** water, oil and fuel as bars with their values.
+- **Middle window:** the speed in slanted segment digits.
+- **Right window:** the cruise control or ACC: the set speed, and with ACC the distance set and the car ahead.
+- **Bottom row** (since 0.91.0, in place of the TURBO and ECON bars and the dot strips): the outside temperature, the clock, the camera's speed limit, the BC page (`vfdBc`, shared with VFD; the car's BC button turns the pages), the drive mode and P R N D S M.
 - **Roundel:** drawn in code in the theme's colours (BMW's white quadrants lit, its blue ones the windows' ghost colour).
-- **Size:** 6.7 MiB in 23 layers on 3 connections, each.
+- **Size:** 3.6 MiB in 55 layers on 3 connections.
 - **Layers:** each face piece holds only its own pixels (a piece's box may take in the end of another, which was then drawn twice).
 
 ## VFD

@@ -4,6 +4,12 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 28 2026
 
+- **Zeiger 0.105.1** (Horizon, petrol and diesel; not tried in a car yet):
+  - The dials are a little smaller: in 0.105.0 the hood over the cluster cut their tops (180-210 km/h, 3000-3500 rpm).
+  - The road's edges end cleanly at the bottom, without the faint dark corner beside them.
+  - The numbers by the pointer are whiter.
+  - Vintage's description in the app's README is as the theme is since 0.91.0.
+
 - **Zeiger 0.105.0** (Horizon, petrol and diesel; not tried in a car yet):
   - Bigger dials with longer scales (0 and 8 stand lower), bigger inner rings, a wider road and a wider fuel use panel. The shift light fills the bigger ring.
   - The scales' numbers are light grey; the one at the pointer is white and its neighbours partly, changing gradually as the pointer moves. New effect layer "figdim" in shared/: no picture, one small message a dial only while its pointer moves.
