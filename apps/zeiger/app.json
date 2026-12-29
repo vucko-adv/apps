@@ -2,8 +2,8 @@
   "id": "zeiger",
   "title": "Zeiger",
   "description": "Zeiger is in beta: custom themes for the BMW instrument cluster, from 80s LCD dashes to photo themes. A hobby project by an enthusiast, made to make every drive a little nicer and to give back to the community that keeps custom iDrive apps going. Not made by or connected with BMW. Improved all the time.",
-  "whatsNew": "Horizon: new inner ring, glass pointer tails, chrome hub, narrower numbers and an outlined M badge. Settings are simpler, and the small black square at the top right is gone from the themes (Mapa follows).",
-  "version": "1.0.0",
+  "whatsNew": "Mapa: a new choice in Customise. Sharp is the map as before; Smooth moves more fluently, with a softer picture and larger streets. After installing, disconnect and connect the phone once.",
+  "version": "1.1.0",
   "vendor": "custom",
   "loggingId": "OAZG",
   "maxDiskUsage": 67108864,
@@ -1207,6 +1207,22 @@
         [
           "night",
           "Night"
+        ]
+      ]
+    },
+    {
+      "key": "mapaMotion",
+      "label": "Mapa: map",
+      "type": "choice",
+      "default": "sharp",
+      "options": [
+        [
+          "sharp",
+          "Sharp"
+        ],
+        [
+          "smooth",
+          "Smooth"
         ]
       ]
     },

@@ -59,7 +59,7 @@ Ten themes, most also in a diesel version (the rev scale to 6000, set by **Engin
 
 <p align="center"><img src="docs/images/zeiger-e39-night.png" width="900" alt="The E39 theme at night: yellow numbers and needles"></p>
 
-**Mapa**: the phone's map (CarPlay or Android Auto) over the whole cluster with the speed on it, and one bar below with the range, speed limit, cruise control, outside temperature, clock, average fuel use, drive mode and oil temperature. No rev counter. The map comes through the separate **Maps on cluster** app; without a map the speed stands large in the middle.
+**Mapa**: the phone's map (CarPlay or Android Auto) over the whole cluster with the speed on it, and one bar below with the range, speed limit, cruise control, outside temperature, clock, average fuel use, drive mode and oil temperature. No rev counter. The map comes through the separate **Maps on cluster** app; without a map the speed stands large in the middle. In Customise the map can be **Sharp** or **Smooth** (softer, but it moves more fluently).
 
 <p align="center"><img src="docs/images/zeiger-mapa.png" width="900" alt="The Mapa theme: a map over the whole cluster, the speed on it and a bar of readouts below (the map here is a drawing)"></p>
 

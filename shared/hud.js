@@ -289,6 +289,8 @@
  * "hostMap"'s "stop": { any of its fields } (Zeiger 0.103.8, Mapa): used instead while BMW's parking brake lamp may be lit
  * (_lampWindow: under LAMP_MOVING_KMH), so the phone's map doesn't lie over the lamp (its w to x 1828, a map layout of that size
  * with the same safe area: the picture stays where it is). A widget's "mapStop": true: shows only then, over the map.
+ * With setting "mapaMotion" at "smooth" (Zeiger 1.1.0) the map comes in the layout "<layout>_smooth" instead: the same shape in
+ * fewer px, stretched over the same rect, so each frame is less to send to the cluster and more of them come a second.
  * arc: "travel": { "ms", "min" } (Zeiger 0.104.0, Horizon's green line at the cruise control's speed): its "signal" moves
  * instead of jumping, eased at both ends: from the arc's "min" when it gets a value, to each new one, back to "min" when it
  * goes; "min" ms for the smallest change, "ms" for the whole scale. The arcs of one signal move as one.
@@ -986,6 +988,7 @@ class HudApp {
             if (PLACE_KEYS.indexOf(key) >= 0) this._guard('place', () => this._place());
             else if (LIVE_KEYS.indexOf(key) >= 0) this.widgets.forEach((x) => { x.last = null; });
             else if (QUIET_KEYS.indexOf(key) >= 0) { /* the home-screen widget's, the probe's: not the cluster's */ }
+            else if (key === 'mapaMotion') { if (this.hosting) this._guard('map host', () => this._hostMap()); }      // nothing to rebuild
             else if (key === this.bcCycle && this.bcLive) this._guard('bc page', () => this._bcShow());
             else if (key === 'modeLooks') { if (this._lookSig() !== this.lookSig) this._rebuildSoon(); }      // another mode's: nothing to show now
             else if (key !== 'demo') this._rebuildSoon(); else this._status();
@@ -1249,8 +1252,11 @@ class HudApp {
     }
 
     _hostMap() {
-        const s = this.hostSpec;
-        if (s) this.client.host(this.target, Object.assign({}, s, this.mapShort ? s.stop : {}, { target: 'map' }));
+        if (!this.hostSpec) return;
+        const o = Object.assign({}, this.hostSpec, this.mapShort ? this.hostSpec.stop : {}, { target: 'map' });
+        // (1.1.0) the smaller picture of the same shape (cluster-map-layouts.json), the rect stays
+        if (typeof o.layout === 'string' && this.setting('mapaMotion') === 'smooth') o.layout += '_smooth';
+        this.client.host(this.target, o);
     }
 
     /** (0.103.4) Auto Hold as the car sends it (statusAutoH): true unless off or no value. Its values are not known yet: logged. */

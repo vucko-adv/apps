@@ -111,6 +111,8 @@ const CUSTOM = {
     concours: { key: 'concours', rows: [['Face', 'Middle dial'], ['Left', 'Left dial']] },
     // (0.100.0) E39's day and night faces: by the sun, or held (the layouts' "nightSetting")
     e39: { key: 'e39', rows: [['Light', 'Lighting']] },
+    // (1.1.0) Mapa: the phone's map in full, or smaller and stretched for more frames a second
+    mapa: { key: 'mapa', rows: [['Motion', 'Map']] },
     // 0.50.4: Vintage Green and Vintage Cyan in one theme; the trip computer's page (the BC button steps it)
     vintage: { key: 'vintage', rows: [['Color', 'Colour'], ['=vfdBc', 'BC page']] },
     vfd: { key: 'vfd', rows: [['Color', 'Colour'], ['Bc', 'BC page']] },

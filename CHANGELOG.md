@@ -4,6 +4,9 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 29 2026
 
+- **Zeiger 1.1.0** (not tried in a car yet):
+  - Mapa has a Customise: the map **Sharp** (as before, drawn at the cluster's full size) or **Smooth**, a smaller picture stretched over the same place. The link to the cluster carries less than half as much for each frame, so the map moves more fluently; it is softer and its streets are larger. How fluent it gets also depends on the phone's map app. Disconnect and connect the phone once after installing.
+
 - **Zeiger 1.0.0** (the number after 0.105.2, Zeiger is still in beta; not tried in a car yet):
   - Horizon, petrol and diesel: a larger inner ring with a white line and red marks, pointers with a longer glass tail and a larger chrome hub, narrower scale numbers, the M badge as an outline; the shift light fills up to the new ring.
   - The black square at the top right was Zeiger's own opening for BMW's parking brake lamp: the themes cover that spot by default now, also in cars that saved the old choice (Lab: "BMW's parking brake lamp"). Over the phone's map in Mapa the square can still show.
