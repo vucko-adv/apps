@@ -4,6 +4,11 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 29 2026
 
+- **Zeiger 1.0.0** (the number after 0.105.2, Zeiger is still in beta; not tried in a car yet):
+  - Horizon, petrol and diesel: a larger inner ring with a white line and red marks, pointers with a longer glass tail and a larger chrome hub, narrower scale numbers, the M badge as an outline; the shift light fills up to the new ring.
+  - The black square at the top right was Zeiger's own opening for BMW's parking brake lamp: the themes cover that spot by default now, also in cars that saved the old choice (Lab: "BMW's parking brake lamp"). Over the phone's map in Mapa the square can still show.
+  - Settings: "Theme position" is gone, every theme sits where it belongs; the BC button is in the Cluster group; the warnings' texts are general, for every theme that shows the value; the cold-engine rev guard is always on; North America stands left of Europe.
+
 - **Zeiger 0.105.2** (Horizon, petrol and diesel; not tried in a car yet):
   - The dials are pure black behind the numbers and the rev zones (a very dark blue-grey before).
   - The grey numbers are brighter; the ones by the pointers still turn white.

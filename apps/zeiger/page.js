@@ -44,21 +44,16 @@ const GROUPS = [
     { name: 'Cluster', about: 'How the themes show on the cluster.', rows: [
         ['startAnim', 'Start animation', 'when a theme first shows, never while moving'],
         ['weather', 'Today\'s weather', 'Dark Moon and its photos · needs the internet uplink'],
-        ['shiftX', 'Theme position', 'to the right of BMW\'s own cluster'],
+        // the BC button was a group of its own; Apex's left block (0.88.1): layout "bcCycle": "apexLeft"
+        ['bcButton', 'BC button', "changes Corsa's right ring, VFD's right window, Vintage's BC window, Apex's left block"],
         ['stripClear', 'Leave BMW\'s bottom strip clear', 'the theme stays as it is, cut above the strip'],
     ] },
-    // 0.82.1: 0.81.0's BC button had no row here (the page lists only these), so it could not be set
-    // (0.83.0) the tint of BMW's own cluster gone (the user: it made no sense on the car)
-    // (0.88.1) Apex's left block too (layout "bcCycle": "apexLeft", the user)
-    { name: 'BC button', about: "The BC button on the stalk changes Corsa's right ring, VFD's right window, Vintage's BC window and Apex's left block.", rows: [
-        ['bcButton', 'BC button', "Corsa's right ring, VFD's right window, Vintage's BC window, Apex's left block"],
-    ] },
-    { name: 'Warnings', about: 'Over its limit, the value flashes red on the cluster; a tyre under its pressure turns orange. Not during the start animation.', rows: [
-        ['warnOil', 'Oil temperature', 'flashes from', 'OIL', '#ffb23e'],
-        ['warnCoolant', 'Coolant temperature', 'flashes from', 'H₂O', '#59c7ff'],
-        ['warnBoost', 'Boost', 'Apex, Vintage · flashes from', 'BAR', '#c58cff'],
-        ['warnTyre', 'Tyre pressure', 'Apex, VFD · orange under', 'TPMS', '#7ee08a'],
-        ['limitOverBy', 'Speed limit', 'VFD · the limit turns red when over it by', 'LIM', '#ff6b5e'],
+    { name: 'Warnings', about: 'For every theme that shows the value. Not during the start animation.', rows: [
+        ['warnOil', 'Oil temperature', 'flashes red from', 'OIL', '#ffb23e'],
+        ['warnCoolant', 'Coolant temperature', 'flashes red from', 'H₂O', '#59c7ff'],
+        ['warnBoost', 'Boost', 'flashes red from', 'BAR', '#c58cff'],
+        ['warnTyre', 'Tyre pressure', 'turns orange under', 'TPMS', '#7ee08a'],
+        ['limitOverBy', 'Speed limit', 'turns red when over it by', 'LIM', '#ff6b5e'],
     ] },
     { name: 'Rev range', about: 'The rev bars\' yellow and red zones, and the shift point.', rows: [
         ['engine', 'Engine', 'petrol: scale to 8000 · diesel: scale to 6000'],
@@ -66,7 +61,6 @@ const GROUPS = [
         ['yellowFrom', 'Yellow zone from', 'Auto: 500 under the red'],
         ['shiftBefore', 'Shift point', 'before the red zone'],
         ['shiftFlash', 'Shift flash', 'Apex: the rev band flashes toward the shift point · Horizon: rings light up'],
-        ['coldGuard', 'Cold-engine rev guard', 'both zones lower while the oil is cold'],
     ] },
     { name: 'Units and time', about: 'US units: the themes show mph, mi and °F where they can; some dials still have km/h drawn on.', rows: [
         ['units', 'Units', 'speed, temperatures, pressure'],
@@ -87,7 +81,7 @@ const GROUPS = [
     { name: 'Lab', lab: true, about: 'Tests on the cluster for the people who help develop Zeiger.', rows: [
         ['demo', 'Demo data', 'made-up values while the car sends none'],
         ['gearLetter', 'Leave BMW\'s gear letter open', 'keeps BMW\'s black gear box away'],
-        ['lampWindow', 'BMW\'s parking brake lamp', 'top right; covered while lit, BMW blacks it out'],
+        ['lampWindow', 'BMW\'s parking brake lamp', 'top right; an opening for it shows as a black square'],
         ['calib', 'Calibration', 'a grid, the map frame or the car test theme on the cluster'],
         // (0.59.0) the needles' motion, to compare in the car (shared/hud.js _move)
         ['needleMotion', 'Needle motion', 'glide, raw, or classic as in 0.58'],
@@ -434,7 +428,6 @@ class Page {
         if (k === 'units') return v === 'us' ? 'mph · °F' : 'km/h · °C';
         if (k === 'warnOil' || k === 'warnCoolant') return v ? (this.us() ? Math.round(v * 9 / 5 + 32) + ' °F' : v + ' °C') : 'Off';
         if (k === 'warnBoost' || k === 'warnTyre') return v ? (this.us() ? Math.round(v * 14.5) + ' psi' : v.toFixed(1) + ' bar') : 'Off';
-        if (k === 'shiftX') return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v) + ' px';
         if (k === 'engine') return v === 'diesel' ? 'Diesel' : 'Petrol';
         if (k === 'redFrom') return v > 0 ? num(v) + ' rpm' : 'Auto · ' + num(this.hud.setting('redline'));
         if (k === 'yellowFrom') return v > 0 ? num(v) + ' rpm' : 'Auto · ' + num(this.hud.setting('yellowLine'));
@@ -446,8 +439,7 @@ class Page {
     }
     summary(g) {
         const on = (k) => this.get(k) === true;
-        if (g.name === 'Cluster') return 'start animation ' + (on('startAnim') ? 'on' : 'off') + ' · position ' + this.valueText('shiftX') + ' · strip ' + (on('stripClear') ? 'clear' : 'covered');
-        if (g.name === 'BC button') return 'BC button ' + (this.get('bcButton') === false ? 'off' : 'on');
+        if (g.name === 'Cluster') return 'start animation ' + (on('startAnim') ? 'on' : 'off') + ' · BC button ' + (this.get('bcButton') === false ? 'off' : 'on') + ' · strip ' + (on('stripClear') ? 'clear' : 'covered');
         if (g.name === 'Warnings') {
             const s = [['warnOil', 'oil'], ['warnCoolant', 'coolant'], ['warnBoost', 'boost'], ['warnTyre', 'tyres']].filter((x) => this.get(x[0])).map((x) => x[1] + ' ' + this.valueText(x[0]));
             if (this.get('limitOverBy') >= 0) s.push('limit +' + this.valueText('limitOverBy'));

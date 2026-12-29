@@ -2,8 +2,8 @@
   "id": "zeiger",
   "title": "Zeiger",
   "description": "Zeiger is in beta: custom themes for the BMW instrument cluster, from 80s LCD dashes to photo themes. A hobby project by an enthusiast, made to make every drive a little nicer and to give back to the community that keeps custom iDrive apps going. Not made by or connected with BMW. Improved all the time.",
-  "whatsNew": "Horizon: pure black dials with brighter numbers and thinner inner rings, no red glow round the hubs, and slimmer, all red fuel and coolant pointers.",
-  "version": "0.105.2",
+  "whatsNew": "Horizon: new inner ring, glass pointer tails, chrome hub, narrower numbers and an outlined M badge. Settings are simpler, and the small black square at the top right is gone from the themes (Mapa follows).",
+  "version": "1.0.0",
   "vendor": "custom",
   "loggingId": "OAZG",
   "maxDiskUsage": 67108864,
@@ -430,12 +430,12 @@
       "default": "eu",
       "options": [
         [
-          "eu",
-          "Europe"
-        ],
-        [
           "us",
           "North America"
+        ],
+        [
+          "eu",
+          "Europe"
         ]
       ]
     },
@@ -714,12 +714,6 @@
       "default": true
     },
     {
-      "key": "coldGuard",
-      "label": "Cold-engine rev guard",
-      "type": "bool",
-      "default": true
-    },
-    {
       "key": "showBoost",
       "label": "Show boost",
       "type": "bool",
@@ -735,7 +729,8 @@
       "key": "lampWindow",
       "label": "BMW's parking brake lamp",
       "type": "choice",
-      "default": "auto",
+      "default": "off",
+      "reset": 1,
       "options": [
         [
           "auto",
@@ -756,32 +751,6 @@
       "label": "Leave BMW's bottom strip clear",
       "type": "bool",
       "default": false
-    },
-    {
-      "key": "shiftX",
-      "label": "Theme position (px to the right)",
-      "type": "number",
-      "unit": "px",
-      "default": 0,
-      "steps": [
-        -20,
-        -16,
-        -12,
-        -10,
-        -8,
-        -6,
-        -4,
-        -2,
-        0,
-        2,
-        4,
-        6,
-        8,
-        10,
-        12,
-        16,
-        20
-      ]
     },
     {
       "key": "apexStyle",
@@ -1368,7 +1337,7 @@
     },
     {
       "key": "limitOverBy",
-      "label": "Speed limit warning (VFD): the limit turns red when the car is over it by more than this (European signs)",
+      "label": "Speed limit warning: the limit turns red when the car is over it by more than this (European signs)",
       "type": "choice",
       "default": 5,
       "options": [

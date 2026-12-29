@@ -214,7 +214,7 @@
  * Picture "stretch": true (Zeiger addition): the picture's own image (any size) drawn over the widget's whole rect by
  *   the GPU, e.g. a 64x8 gradient as a 640x720 shade, for the memory of its 64x8; an own layer, never packed.
  * Any widget: "toggle" may be a list, on while every one is (Zeiger addition).
- * Any widget: "fixed": true stays where the panel has it when "Theme position" moves the rest (Zeiger addition: the
+ * Any widget: "fixed": true stays where the panel has it when the layout's "shiftX" moves the rest (Zeiger addition: the
  *   black band over BMW's bottom strip). Layout: "ownStrip": true when it ends above BMW's own bottom strip itself
  *   (nothing below y 646 but a black band to 662, to 658 at x 1196-1424; Zeiger's Sunrise): BMW shows its strip and
  *   leaves out its black boxes, as Cluster Layouts (eroobeeroo) found on cars; "Leave BMW's bottom strip clear"
@@ -1676,7 +1676,7 @@ class HudApp {
         this.car.onSample((d, t) => this._gSample(d, t), () => { this.gBuf = []; this.gSm = null; this.resetG(); });
         this.resetG();
         this.score = new ShiftScore(this.car, () => ({
-            redline: this.setting('redline'), shiftBefore: this.setting('shiftBefore'), coldGuard: this.setting('coldGuard'),
+            redline: this.setting('redline'), shiftBefore: this.setting('shiftBefore'), coldGuard: true,
             yellow: this.setting('yellowLine'), coldStart: this.setting('engine') === 'diesel' ? 3000 : 3500,
         }), this.log);
     }
@@ -3834,14 +3834,13 @@ class HudApp {
             try { layout = this.layouts.load(layout.withMap); } catch (e) { this.log.warn('layout "' + layout.withMap + '" unusable (' + e.message + '); showing "' + name + '"'); }
         }
         this.problem = null;
-        // "Theme position" (cluster, Zeiger addition): px to the right (negative: left) for every widget but a
+        // A layout's "shiftX" (cluster, Zeiger addition): px to the right (negative: left) for every widget but a
         // full-width one (the black backdrop stays put, so BMW's own cluster never shows at an edge). A full-width
         // picture with "followsShift" (a scene whose middle has to stay under the readouts: Dark Moon's sun over the
         // speed, Map's window round the map) moves its pixels instead, the edge column repeated into the gap
         // A widget with "fixed": true stays where the panel has it (Sunrise's black band over BMW's strip, which doesn't move).
-        // A layout's own "shiftX" (Zeiger 0.30.1: Vintage's -12) is added, so the setting's 0 is every theme where it belongs.
-        const ownShift = this.target === 'panel' && isNum(layout.shiftX) ? layout.shiftX : 0;
-        const shiftX = ownShift + (this.target === 'panel' && this.ctx.settings.item('shiftX') ? Number(this.setting('shiftX')) || 0 : 0);
+        // (Vintage's -12.) The user's own setting "Theme position" is gone: every theme sits where it belongs.
+        const shiftX = this.target === 'panel' && isNum(layout.shiftX) ? layout.shiftX : 0;
         // A full-width fill's map window with "holeFollowsShift" moves too (Vintage Map: the window between its readouts;
         // waze-on-cluster's map stays put, so the window must stay inside the map's own rect)
         if (shiftX) {
