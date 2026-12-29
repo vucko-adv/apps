@@ -6,6 +6,7 @@ Newest first. Dates are when the build was pushed.
 
 - **Zeiger 1.1.0** (not tried in a car yet):
   - Mapa has a Customise: the map **Sharp** (as before, drawn at the cluster's full size) or **Smooth**, a smaller picture stretched over the same place. The link to the cluster carries less than half as much for each frame, so the map moves more fluently; it is softer and its streets are larger. How fluent it gets also depends on the phone's map app. Disconnect and connect the phone once after installing.
+  - Lab: Needle motion has a new choice to compare, **Calm**: the pointers of the themes with gliding needles keep turning when a reading from the car comes late, a little further behind the engine. Glide stays the default. The log says how unevenly the readings come.
 
 - **Zeiger 1.0.0** (the number after 0.105.2, Zeiger is still in beta; not tried in a car yet):
   - Horizon, petrol and diesel: a larger inner ring with a white line and red marks, pointers with a longer glass tail and a larger chrome hub, narrower scale numbers, the M badge as an outline; the shift light fills up to the new ring.

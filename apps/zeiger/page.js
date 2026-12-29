@@ -84,7 +84,7 @@ const GROUPS = [
         ['lampWindow', 'BMW\'s parking brake lamp', 'top right; an opening for it shows as a black square'],
         ['calib', 'Calibration', 'a grid, the map frame or the car test theme on the cluster'],
         // (0.59.0) the needles' motion, to compare in the car (shared/hud.js _move)
-        ['needleMotion', 'Needle motion', 'glide, raw, or classic as in 0.58'],
+        ['needleMotion', 'Needle motion', 'glide, calm (evens out late readings), raw, or classic'],
         ['rpmPoll', 'Read the revs every 40 ms', 'between the car\'s own updates'],
     ] },
     { name: 'Lab tools', lab: true, about: 'What the car and Zeiger say, listed here: a photo of the lines helps.', rows: [

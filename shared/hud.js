@@ -522,6 +522,10 @@ const NEEDLE_PLAY_MS = 100, NEEDLE_PLAY_AHEAD_MS = 140;
 // stands still between readings and never runs ahead of the car; a jump of GLIDE_JUMP of the dial or more (a gear
 // change) in GLIDE_MIN_MS. "raw": the newest reading as it is. "classic": 0.58's spring with the rpm drawn ahead, 30
 // a second. Glide and raw every NEEDLE_FAST_MS; a tick's messages on each connection go in one socket write (cork).
+// "calm" (1.1.0, to compare in the car): glide over the longest recent gap between readings instead of the average, so a late
+// reading finds the needle still turning (the revs falling stuttered). The gap kept is CALM_MAX_MS at most and falls back by
+// CALM_KEEP at each reading; one that came with a turn under CALM_STEP of the dial (steady revs: nothing to read) doesn't count.
+const CALM_MAX_MS = 160, CALM_KEEP = 0.95, CALM_STEP = 0.004;
 const GLIDE_STRETCH = 1.15, GLIDE_MIN_MS = 50, GLIDE_MAX_MS = 400, GLIDE_JUMP = 0.1, NEEDLE_FAST_MS = 16;
 // (0.59.0) the rpm also read with its getter this often, between the car's notifications (Lab, Rpm read every 40 ms since 0.83.5, 25 a second;
 // samagotia/idrive7 reads it every 10 ms), one read waiting at a time; how often it changes logged (MOTION_LOG_MS)
@@ -4807,8 +4811,8 @@ class HudApp {
     _cork() { this.clients.forEach((c) => { if (typeof c.cork === 'function') c.cork(); }); }
     _uncork() { this.clients.forEach((c) => { if (typeof c.uncork === 'function') c.uncork(); }); }
 
-    /** (0.59.0) The needles' motion, the Lab's Needle motion: 'glide' (the default), 'raw' or 'classic' (0.58). */
-    _motion() { const m = this.setting('needleMotion'); return m === 'raw' || m === 'classic' ? m : 'glide'; }
+    /** (0.59.0) The needles' motion, the Lab's Needle motion: 'glide' (the default), 'calm' (1.1.0), 'raw' or 'classic' (0.58). */
+    _motion() { const m = this.setting('needleMotion'); return m === 'raw' || m === 'classic' || m === 'calm' ? m : 'glide'; }
 
     /** a piece of work that took ms: named in the log's stall lines (kit/runtime/mgu.js, 0.50.14) */
     _slow(name, ms) { if (this.ctx && typeof this.ctx.slow === 'function') this.ctx.slow(name, ms); }
@@ -5056,11 +5060,13 @@ class HudApp {
             const gap = g.at ? now - g.at : 0;
             if (gap > 0 && gap < GLIDE_MAX_MS) g.every = g.every ? g.every * 0.8 + gap * 0.2 : gap;
             g.at = now;
-            this._motionCount(x, now);
-            const from = isNum(x.value) ? x.value : raw, span = this._span(x.w);
+            const from = isNum(x.value) ? x.value : raw, span = this._span(x.w), turns = span > 0 && Math.abs(raw - g.to) >= span * CALM_STEP;
+            this._motionCount(x, now, turns && gap < GLIDE_MAX_MS ? gap : 0);
+            g.gap = Math.max((g.gap || 0) * CALM_KEEP, turns && gap < GLIDE_MAX_MS ? Math.min(gap, CALM_MAX_MS) : 0);
+            const every = mode === 'calm' ? Math.max(g.every, g.gap) : g.every;
             const jump = span > 0 && Math.abs(raw - from) >= span * GLIDE_JUMP;
             g.from = from; g.to = raw; g.t0 = prev;
-            g.ms = mode === 'raw' ? 0 : jump ? GLIDE_MIN_MS : Math.round(Math.max(GLIDE_MIN_MS, Math.min(GLIDE_MAX_MS, g.every || 100)) * GLIDE_STRETCH);
+            g.ms = mode === 'raw' ? 0 : jump ? GLIDE_MIN_MS : Math.round(Math.max(GLIDE_MIN_MS, Math.min(GLIDE_MAX_MS, every || 100)) * GLIDE_STRETCH);
         }
         const f = g.ms > 0 ? Math.min(1, (now - g.t0) / g.ms) : 1;
         x.value = g.from + (g.to - g.from) * f;
@@ -5177,15 +5183,19 @@ class HudApp {
         return isNum(w.max) && isNum(w.min) ? Math.abs(w.max - w.min) : 0;
     }
 
-    /** (0.59.0) An rpm widget's new reading counted; once a minute, then every 10, the motion and its rates logged. */
-    _motionCount(x, now) {
+    /** (0.59.0) An rpm widget's new reading counted; once a minute, then every 10, the motion and its rates logged.
+     *  gap (1.1.0): ms since the reading before while the needle turns, 0: not counted. How uneven the readings come. */
+    _motionCount(x, now, gap) {
         if (x.w.measure !== 'rpm' || /_sh$/.test(String(x.w.id))) return;
         const st = this.motionStat || (this.motionStat = { at: now, n: 0, sets: 0, logged: false });
         st.n++;
+        if (gap > 0) { st.gaps = (st.gaps || 0) + 1; st.over60 = (st.over60 || 0) + (gap > 60 ? 1 : 0); st.over100 = (st.over100 || 0) + (gap > 100 ? 1 : 0); st.longest = Math.max(st.longest || 0, gap); }
         if (now - st.at < (st.logged ? MOTION_LOG_MS : MOTION_FIRST_LOG_MS)) return;
         const s = (now - st.at) / 1000, poll = typeof this.car.pollStats === 'function' ? this.car.pollStats('statusEngineSpeed2') : null;
         this.log.info('needles: ' + this._motion() + ', the rpm changed ' + (st.n / s).toFixed(1) + ' times a second, rpm needle turns sent ' +
-            (st.sets / s).toFixed(1) + ' a second' + (poll ? ', rpm read ' + poll : '') + (this.setting('rpmPoll') === 'off' ? ' (reading off)' : ''));
+            (st.sets / s).toFixed(1) + ' a second' + (poll ? ', rpm read ' + poll : '') + (this.setting('rpmPoll') === 'off' ? ' (reading off)' : '') +
+            (st.gaps ? ', while turning ' + st.gaps + ' gaps: ' + (100 * st.over60 / st.gaps).toFixed(1) + ' % over 60 ms, ' + (100 * st.over100 / st.gaps).toFixed(1) + ' % over 100 ms, longest ' + st.longest + ' ms' : ''));
+        st.gaps = st.over60 = st.over100 = st.longest = 0;
         st.at = now; st.n = 0; st.sets = 0; st.logged = true;
     }
 
