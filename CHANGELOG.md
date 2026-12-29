@@ -2,6 +2,15 @@
 
 Newest first. Dates are when the build was pushed.
 
+## Dec 29 2026
+
+- **Zeiger 0.105.2** (Horizon, petrol and diesel; not tried in a car yet):
+  - The dials are pure black behind the numbers and the rev zones (a very dark blue-grey before).
+  - The grey numbers are brighter; the ones by the pointers still turn white.
+  - Thinner inner rings; their red ticks start white at the white line. No red glow round the hubs.
+  - The fuel and coolant pointers are slimmer, as wide at the tip as a white tick, and red, a little whitish towards the big dials.
+  - The coolant's blue and red zones are half a segment each, like the fuel's red.
+
 ## Dec 28 2026
 
 - **Zeiger 0.105.1** (Horizon, petrol and diesel; not tried in a car yet):
